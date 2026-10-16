@@ -85,6 +85,17 @@ pub fn parse_storage_descriptor(buf: &[u8]) -> Option<(Option<String>, u32)> {
     Some((model, bus))
 }
 
+/// STORAGE_DEVICE_DESCRIPTOR: fabricante (VendorIdOffset no offset 12). Usado pela A6.
+/// "ATA" é um marcador genérico (disco SATA atrás de tradução SCSI), não um fabricante.
+pub fn parse_vendor(buf: &[u8]) -> Option<String> {
+    if buf.len() < 36 {
+        return None;
+    }
+    let v = read_cstr(buf, read_u32(buf, 12)?)?;
+    let v = v.trim().to_string();
+    (!v.is_empty() && !v.eq_ignore_ascii_case("ATA")).then_some(v)
+}
+
 /// STORAGE_DEVICE_DESCRIPTOR: número de série (SerialNumberOffset no offset 24).
 /// Usado SOMENTE pela A2 (identidade do dispositivo); a aba B não o expõe.
 /// Retorna `None` se ausente, vazio ou sem caracteres imprimíveis.

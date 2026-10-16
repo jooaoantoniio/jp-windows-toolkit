@@ -26,6 +26,8 @@ pub struct DiskProbe {
     /// Número de série informado pelo dispositivo. Usado APENAS pela A2;
     /// `read_disks` (aba B) não o repassa.
     pub serial: Option<String>,
+    /// Fabricante informado pelo dispositivo (A6). `None` se ausente ou genérico ("ATA").
+    pub vendor: Option<String>,
 }
 
 #[cfg(windows)]
@@ -51,6 +53,12 @@ pub(crate) mod device {
 
         /// Consulta DeviceIoControl; devolve os bytes retornados.
         pub fn ioctl(&self, code: u32, input: Option<&[u8]>, out_len: usize) -> Option<Vec<u8>> {
+            self.ioctl_result(code, input, out_len).ok()
+        }
+
+        /// Como `ioctl`, mas preserva o código de erro do Windows (GetLastError) em caso de falha,
+        /// para distinguir "não suportado" de "acesso negado" (A6).
+        pub fn ioctl_result(&self, code: u32, input: Option<&[u8]>, out_len: usize) -> Result<Vec<u8>, u32> {
             let mut out = vec![0u8; out_len];
             let mut returned: u32 = 0;
             let (in_ptr, in_len) = match input {
@@ -61,10 +69,10 @@ pub(crate) mod device {
                 DeviceIoControl(self.0, code, in_ptr, in_len, out.as_mut_ptr().cast(), out.len() as u32, &mut returned, std::ptr::null_mut())
             };
             if ok == 0 {
-                return None;
+                return Err(unsafe { windows_sys::Win32::Foundation::GetLastError() });
             }
             out.truncate(returned as usize);
-            Some(out)
+            Ok(out)
         }
     }
 
@@ -77,7 +85,7 @@ pub(crate) mod device {
 
 #[cfg(windows)]
 pub fn probe_disks() -> Vec<DiskProbe> {
-    use super::parse::{parse_disk_size, parse_removable, parse_seek_penalty, parse_serial, parse_storage_descriptor};
+    use super::parse::{parse_disk_size, parse_removable, parse_seek_penalty, parse_serial, parse_storage_descriptor, parse_vendor};
     use device::QueryHandle;
 
     const IOCTL_STORAGE_QUERY_PROPERTY: u32 = 0x002D_1400;
@@ -100,6 +108,7 @@ pub fn probe_disks() -> Vec<DiskProbe> {
         let descriptor = raw_descriptor.as_deref().and_then(parse_storage_descriptor);
         let removable = raw_descriptor.as_deref().and_then(parse_removable);
         let serial = raw_descriptor.as_deref().and_then(parse_serial);
+        let vendor = raw_descriptor.as_deref().and_then(parse_vendor);
         let seek_penalty = h
             .ioctl(IOCTL_STORAGE_QUERY_PROPERTY, Some(&query(STORAGE_DEVICE_SEEK_PENALTY_PROPERTY)), 12)
             .and_then(|b| parse_seek_penalty(&b));
@@ -108,7 +117,7 @@ pub fn probe_disks() -> Vec<DiskProbe> {
 
         let Some(size_bytes) = size else { continue }; // sem mídia (ex.: leitor de cartão vazio)
         let (model, bus_code) = descriptor.unwrap_or((None, 0));
-        disks.push(DiskProbe { number: n, model, bus_code, removable, seek_penalty, size_bytes, serial });
+        disks.push(DiskProbe { number: n, model, bus_code, removable, seek_penalty, size_bytes, serial, vendor });
     }
     disks
 }

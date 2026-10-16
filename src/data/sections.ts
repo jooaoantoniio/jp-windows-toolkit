@@ -23,7 +23,7 @@ export const SECTIONS: Section[] = [
       { id: "remover-boot", code: "A3", title: "Remover Boot", description: "Gerenciar entradas de inicialização.", icon: "boot", risk: "critico", status: "interface" },
       { id: "backup-drivers", code: "A4", title: "Backup Drivers", description: "Salvar drivers do sistema.", icon: "chip", risk: "escrita", status: "interface" },
       { id: "backup-usuario", code: "A5", title: "Backup Usuário", description: "Mover ou salvar pastas do usuário.", icon: "user", risk: "escrita", status: "interface" },
-      { id: "saude-hd", code: "A6", title: "Saúde do HD", description: "Verificar informações S.M.A.R.T. do HD/SSD.", icon: "gauge", risk: "leitura", status: "interface" },
+      { id: "saude-hd", code: "A6", title: "Saúde do HD", description: "Verificar informações S.M.A.R.T. do HD/SSD.", icon: "gauge", risk: "leitura", status: "disponivel" },
     ],
   },
   {

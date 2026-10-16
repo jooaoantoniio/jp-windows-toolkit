@@ -478,9 +478,67 @@
   min-width: 0;
 }
 
-.disk-card__title .mono {
+.disk-card__sub {
   font-size: var(--fs-caption);
   color: var(--text-dim);
+}
+
+/* Dado não informado pelo disco: texto explícito, nunca "0". */
+.disk-card__na {
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+.disk-card__foot {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.disk-card__source {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.disk-card__unavailable {
+  margin: var(--space-4) 0 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.disk-card__notes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.disk-card__notes li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2);
+}
+
+.disk-card__notes svg {
+  margin-top: 2px;
+  color: var(--warning);
+}
+
+.disk-card__attrs summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--accent-text);
+}
+
+.disk-card__attrs[open] summary {
+  margin-bottom: var(--space-2);
+}
+
+.disk-card__attrs .disk-card__source {
+  margin-top: var(--space-2);
 }
 
 .disk-card__metrics {

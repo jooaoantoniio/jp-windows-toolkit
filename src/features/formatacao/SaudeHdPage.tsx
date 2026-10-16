@@ -1,62 +1,142 @@
 import { useState } from "react";
+import { Icon } from "../../components/common/Icon";
 import { Badge } from "../../components/feature/Badge";
 import { EmptyState } from "../../components/feature/EmptyState";
+import { useCurrentFeature } from "../../components/feature/FeatureContext";
 import { Notice } from "../../components/feature/Notice";
 import { Panel } from "../../components/feature/Panel";
 import { PendingAction } from "../../components/feature/PendingAction";
-import { DiskCard, HEALTH_STATUS, type DiskHealthStatus, type DiskInfo } from "./DiskCard";
+import { readDiskHealth } from "../../health/api";
+import { HEALTH_STATUS, type DiskHealthStatus } from "../../health/assess";
+import { readDisks, type ReadState } from "../../health/reader";
+import type { DiskHealth } from "../../health/types";
+import { useSessionState } from "../../lib/sessionState";
+import { useLog } from "../../logging/LogProvider";
+import { DiskCard } from "./DiskCard";
 import "./formatacao.css";
 
 /**
- * Disco FICTÍCIO usado só para visualizar o layout.
- * O estado é "não verificado" de propósito: nem um exemplo afirma que um disco está saudável.
+ * Disco FICTÍCIO usado só para visualizar o layout. É exibido com o selo "Exemplo · dados fictícios"
+ * e nunca recebe avaliação de saúde.
  */
-const EXAMPLE_DISK: DiskInfo = {
-  id: "exemplo-0",
+const EXAMPLE_DISK: DiskHealth = {
+  number: 9,
   model: "Disco de exemplo",
-  mediaType: "SSD NVMe",
-  capacity: "512 GB",
-  bus: "PCIe",
-  temperatureC: 38,
-  powerOnHours: 1250,
-  reallocatedSectors: 0,
-  status: "nao-verificado",
-  source: "exemplo",
+  vendor: "Fabricante fictício",
+  sizeBytes: 512_110_190_592,
+  bus: "SATA",
+  mediaType: "SSD",
+  removable: false,
+  smart: {
+    status: "available",
+    source: "ata-smart",
+    predictFailure: false,
+    metrics: {
+      temperatureC: 38,
+      powerOnHours: 1250,
+      powerCycles: 310,
+      reallocatedSectors: 0,
+      pendingSectors: null,
+      uncorrectableSectors: null,
+      reportedUncorrectable: 0,
+      crcErrors: 0,
+      mediaErrors: null,
+      unsafeShutdowns: null,
+      percentageUsed: null,
+      availableSpare: null,
+      criticalWarning: null,
+    },
+    attributes: [],
+    detail: null,
+    errorCode: null,
+  },
 };
 
-const STATUS_ORDER: DiskHealthStatus[] = ["nao-verificado", "ok", "atencao", "critico"];
+const STATUS_ORDER: DiskHealthStatus[] = ["nao-verificado", "sem-alerta", "atencao", "critico", "nao-suportado", "sem-permissao", "erro"];
 
 export function SaudeHdPage() {
-  // Somente dados reais entram nesta lista (vazia até a integração).
-  const [realDisks] = useState<DiskInfo[]>([]);
+  const logger = useLog();
+  const { feature, runtime } = useCurrentFeature();
+  const prefix = `[${feature.code}]`;
+  const desktop = runtime === "tauri";
+  // A última leitura fica guardada na sessão (volta ao sair e entrar na tela); nada é lido automaticamente.
+  // "Lendo" fica só no componente: sair da tela durante a leitura não deixa a sessão presa em "carregando".
+  const [read, setRead] = useSessionState<ReadState>("a6.read", { status: "never" });
+  const [loading, setLoading] = useState(false);
   const [showExample, setShowExample] = useState(false);
+
+  const readNow = async () => {
+    setLoading(true);
+    try {
+      setRead(await readDisks(readDiskHealth, logger, prefix));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const disks = read.status === "ok" ? read.report.disks : [];
+  const withSmart = disks.filter((d) => d.smart.status === "available").length;
+  const needsAdmin = disks.some((d) => d.smart.status === "needsAdmin");
 
   return (
     <div className="stack">
-      <Notice variant="info" title="Nenhum disco foi verificado.">
-        O estado de saúde só será exibido após uma leitura real do S.M.A.R.T. Esta tela nunca presume que um disco
-        está saudável.
+      <Notice variant="safe" title="Somente leitura.">
+        "Ler discos" faz apenas consultas ao Windows: nada é gravado, nenhum teste de superfície, reparo ou CHKDSK é
+        executado. O estado de saúde só é mostrado com dados realmente informados pelo disco; esta tela nunca afirma que
+        um disco está saudável.
       </Notice>
 
       <Panel
         title="Discos detectados"
         icon="disk"
-        badge={<Badge kind={realDisks.length ? "real" : "pending"}>{realDisks.length} com dados reais</Badge>}
+        badge={read.status === "ok" ? <Badge kind="real">{withSmart} com S.M.A.R.T. lido</Badge> : <Badge kind="pending">Não lido</Badge>}
         actions={
-          <PendingAction size="sm" icon="search" label="Ler discos" reason="leitura S.M.A.R.T. ainda não implementada." />
+          desktop ? (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => void readNow()} disabled={loading} aria-busy={loading}>
+              <Icon name="search" size={13} />
+              {loading ? "Lendo…" : read.status === "ok" ? "Ler novamente" : "Ler discos"}
+            </button>
+          ) : (
+            <PendingAction size="sm" icon="search" label="Ler discos" reason="disponível apenas no aplicativo desktop." />
+          )
         }
       >
-        {realDisks.length === 0 ? (
-          <EmptyState icon="disk" title="Nenhum disco lido">
-            A leitura de discos e atributos S.M.A.R.T. ainda não foi implementada. Nenhuma informação abaixo descreve
-            os discos deste computador.
-          </EmptyState>
-        ) : (
+        {read.status === "ok" ? (
           <div className="stack">
-            {realDisks.map((d) => (
-              <DiskCard key={d.id} disk={d} />
-            ))}
+            <p className="text-dim text-small" style={{ margin: 0 }}>
+              Lido em {new Date(read.report.readAtMs).toLocaleString("pt-BR")} ·{" "}
+              {read.report.elevated === null
+                ? "privilégios não identificados"
+                : read.report.elevated
+                  ? "app executado como administrador"
+                  : "app sem privilégios de administrador"}
+            </p>
+            {needsAdmin && (
+              <Notice variant="warn" title="Algumas consultas exigem administrador.">
+                O Windows negou a leitura em pelo menos um disco. O app não solicita elevação nesta versão; esses discos
+                aparecem como "Requer administrador", sem valores.
+              </Notice>
+            )}
+            {disks.length === 0 ? (
+              <EmptyState icon="disk" title="Nenhum disco físico encontrado">
+                O Windows não informou discos que possam ser consultados.
+              </EmptyState>
+            ) : (
+              disks.map((d) => <DiskCard key={d.number} disk={d} />)
+            )}
           </div>
+        ) : read.status === "error" ? (
+          <Notice variant="warn" title="Não foi possível ler os discos.">
+            {read.message}
+          </Notice>
+        ) : (
+          <EmptyState icon="disk" title={loading ? "Lendo discos…" : read.status === "unavailable" ? "Indisponível" : "Nenhum disco lido"}>
+            {loading
+              ? "Consultando os discos (somente leitura)."
+              : desktop
+                ? 'Clique em "Ler discos" para consultar os discos deste computador.'
+                : "A leitura de discos funciona apenas no aplicativo desktop."}
+          </EmptyState>
         )}
       </Panel>
 
@@ -75,7 +155,7 @@ export function SaudeHdPage() {
         <Panel title="Exemplo de interface" icon="monitor" badge={<Badge kind="example">Fictício</Badge>}>
           <div className="stack">
             <p className="text-dim text-small" style={{ margin: 0 }}>
-              Mostra como um disco será exibido. Os valores são inventados e marcados como exemplo.
+              Mostra como um disco é exibido. Os valores são inventados, marcados como exemplo e não recebem avaliação.
             </p>
             <label className="check-label">
               <input
@@ -90,7 +170,7 @@ export function SaudeHdPage() {
         </Panel>
       </div>
 
-      {showExample && <DiskCard disk={EXAMPLE_DISK} />}
+      {showExample && <DiskCard disk={EXAMPLE_DISK} example />}
     </div>
   );
 }

@@ -1,48 +1,57 @@
-import { Icon } from "../../components/common/Icon";
-import { Badge, type BadgeKind } from "../../components/feature/Badge";
+import { Icon, type IconName } from "../../components/common/Icon";
+import { Badge } from "../../components/feature/Badge";
+import { assessDisk, HEALTH_STATUS } from "../../health/assess";
+import type { DiskHealth, HealthMetrics } from "../../health/types";
+import { formatGiB } from "../../lib/format";
 
-export type DiskHealthStatus = "nao-verificado" | "ok" | "atencao" | "critico";
+const n = (v: number) => v.toLocaleString("pt-BR");
 
-/** Formato dos dados de disco que o backend fornecerá no futuro. */
-export interface DiskInfo {
-  id: string;
-  model: string;
-  mediaType: "HDD" | "SSD SATA" | "SSD NVMe" | "Desconhecido";
-  capacity: string;
-  bus: string;
-  temperatureC: number | null;
-  powerOnHours: number | null;
-  reallocatedSectors: number | null;
-  status: DiskHealthStatus;
-  /** `real` = lido do sistema; `exemplo` = dado fictício para visualizar a interface. */
-  source: "real" | "exemplo";
+/** Indicadores exibidos por origem dos dados. */
+type Metric = { key: keyof HealthMetrics; label: string; icon: IconName; format: (v: number) => string };
+const ATA_METRICS: Metric[] = [
+  { key: "temperatureC", label: "Temperatura", icon: "thermometer", format: (v) => `${v} °C` },
+  { key: "powerOnHours", label: "Horas ligado", icon: "clock", format: (v) => `${n(v)} h` },
+  { key: "powerCycles", label: "Ciclos de liga/desliga", icon: "power", format: n },
+  { key: "reallocatedSectors", label: "Setores realocados", icon: "alert", format: n },
+  { key: "pendingSectors", label: "Setores pendentes", icon: "alert", format: n },
+  { key: "uncorrectableSectors", label: "Setores incorrigíveis", icon: "alert", format: n },
+  { key: "reportedUncorrectable", label: "Erros incorrigíveis", icon: "alert", format: n },
+  { key: "crcErrors", label: "Erros de CRC (cabo/porta)", icon: "alert", format: n },
+];
+const NVME_METRICS: Metric[] = [
+  { key: "temperatureC", label: "Temperatura", icon: "thermometer", format: (v) => `${v} °C` },
+  { key: "powerOnHours", label: "Horas ligado", icon: "clock", format: (v) => `${n(v)} h` },
+  { key: "powerCycles", label: "Ciclos de liga/desliga", icon: "power", format: n },
+  { key: "percentageUsed", label: "Vida útil consumida", icon: "gauge", format: (v) => `${v}%` },
+  { key: "availableSpare", label: "Reserva disponível", icon: "gauge", format: (v) => `${v}%` },
+  { key: "mediaErrors", label: "Erros de mídia", icon: "alert", format: n },
+  { key: "unsafeShutdowns", label: "Desligamentos inseguros", icon: "power", format: n },
+  { key: "criticalWarning", label: "Aviso crítico", icon: "alert", format: (v) => (v === 0 ? "Nenhum" : `Código ${v}`) },
+];
+
+const MEDIA_LABEL: Record<DiskHealth["mediaType"], string> = { HDD: "HDD", SSD: "SSD", Desconhecido: "Tipo não identificado" };
+
+/** Valor real, ou "Não informado" — nunca 0 no lugar de um dado ausente. */
+function metricText(m: Metric, metrics: HealthMetrics): string | null {
+  const v = metrics[m.key];
+  return v === null ? null : m.format(v);
 }
 
-export const HEALTH_STATUS: Record<DiskHealthStatus, { label: string; kind: BadgeKind; detail: string }> = {
-  "nao-verificado": {
-    label: "Não verificado",
-    kind: "pending",
-    detail: "Nenhuma leitura S.M.A.R.T. foi feita. Nenhuma conclusão sobre a saúde do disco.",
-  },
-  ok: { label: "OK", kind: "ok", detail: "Leitura real sem atributos críticos fora do limite." },
-  atencao: { label: "Atenção", kind: "warn", detail: "Atributos indicam desgaste ou setores realocados/pendentes." },
-  critico: { label: "Crítico", kind: "error", detail: "Falha prevista pelo S.M.A.R.T. Faça backup imediatamente." },
-};
-
-const fmt = (v: number | null, suffix: string) => (v === null ? "—" : `${v.toLocaleString("pt-BR")} ${suffix}`);
-
-export function DiskCard({ disk }: { disk: DiskInfo }) {
-  const status = HEALTH_STATUS[disk.status];
-  const example = disk.source === "exemplo";
+export function DiskCard({ disk, example = false }: { disk: DiskHealth; example?: boolean }) {
+  const a = assessDisk(disk);
+  const status = HEALTH_STATUS[a.status];
+  const s = disk.smart;
+  const metrics = s.source === "nvme-log" ? NVME_METRICS : ATA_METRICS;
+  const subtitle = [`Disco ${disk.number}`, MEDIA_LABEL[disk.mediaType], disk.bus ?? "Barramento não informado", formatGiB(disk.sizeBytes)];
 
   return (
     <article className={`disk-card${example ? " is-example" : ""}`}>
       <header className="disk-card__head">
-        <Icon name="disk" size={20} />
+        <Icon name={disk.bus === "USB" ? "usb" : "disk"} size={20} />
         <div className="disk-card__title">
-          <strong>{disk.model}</strong>
-          <span className="mono">
-            {disk.mediaType} · {disk.capacity} · {disk.bus}
+          <strong>{disk.model ?? "Modelo não informado"}</strong>
+          <span className="disk-card__sub">
+            {subtitle.join(" · ")} · Fabricante: {disk.vendor ?? <span className="disk-card__na">não informado</span>}
           </span>
         </div>
         {example ? (
@@ -50,38 +59,98 @@ export function DiskCard({ disk }: { disk: DiskInfo }) {
             Exemplo · dados fictícios
           </Badge>
         ) : (
-          <Badge kind="real">Dado real</Badge>
+          <Badge kind="real" title="Lido deste computador agora">
+            Dado real
+          </Badge>
+        )}
+        {/* O exemplo nunca recebe avaliação: nem um disco fictício é dado como saudável. */}
+        {example ? (
+          <Badge kind="pending">Sem avaliação</Badge>
+        ) : (
+          <Badge kind={status.kind} title={status.detail}>
+            {status.label}
+          </Badge>
         )}
       </header>
 
-      <dl className="disk-card__metrics">
-        <div>
-          <dt>
-            <Icon name="thermometer" size={13} /> Temperatura
-          </dt>
-          <dd>{fmt(disk.temperatureC, "°C")}</dd>
+      {s.status === "available" ? (
+        <>
+          <dl className="disk-card__metrics">
+            {metrics.map((m) => {
+              const text = metricText(m, s.metrics);
+              return (
+                <div key={m.key}>
+                  <dt>
+                    <Icon name={m.icon} size={13} /> {m.label}
+                  </dt>
+                  <dd>{text ?? <span className="disk-card__na" title="O disco não informa este dado">Não informado</span>}</dd>
+                </div>
+              );
+            })}
+          </dl>
+          <div className="disk-card__foot">
+            <p className="disk-card__source">
+              Fonte: {s.source === "nvme-log" ? "log de saúde NVMe" : "tabela S.M.A.R.T. (ATA)"}
+              {s.predictFailure !== null && ` · Falha prevista pelo disco: ${s.predictFailure ? "SIM" : "não"}`}
+            </p>
+            {!example && a.reasons.length > 0 && (
+              <ul className="disk-card__notes is-reason">
+                {a.reasons.map((r) => (
+                  <li key={r}>
+                    <Icon name="alertCircle" size={13} />
+                    {r}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {a.missing.length > 0 && (
+              <p className="disk-card__source">
+                Não informados por este disco: {a.missing.join(", ")}. Isso é comum em SSDs e não indica defeito.
+              </p>
+            )}
+            {s.attributes.length > 0 && (
+              <details className="disk-card__attrs">
+                <summary>Atributos S.M.A.R.T. brutos ({s.attributes.length})</summary>
+                <div className="data-table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Atributo</th>
+                        <th>Atual</th>
+                        <th>Pior</th>
+                        <th>Valor bruto</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {s.attributes.map((t) => (
+                        <tr key={t.id}>
+                          <td className="mono">{t.id}</td>
+                          <td>{t.name ?? <span className="disk-card__na">Específico do fabricante</span>}</td>
+                          <td>{t.current}</td>
+                          <td>{t.worst}</td>
+                          <td className="mono">{n(t.raw)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="disk-card__source">
+                  Os significados e limites dos atributos variam por fabricante. Os limites de falha não são lidos nesta versão.
+                </p>
+              </details>
+            )}
+          </div>
+        </>
+      ) : (
+        <div className="disk-card__foot">
+          <p className="disk-card__unavailable">
+            {s.detail}
+            {s.errorCode !== null && <span className="mono"> (código {s.errorCode})</span>}
+          </p>
+          <p className="disk-card__source">Nenhum valor S.M.A.R.T. é exibido para este disco.</p>
         </div>
-        <div>
-          <dt>
-            <Icon name="clock" size={13} /> Horas ligado
-          </dt>
-          <dd>{fmt(disk.powerOnHours, "h")}</dd>
-        </div>
-        <div>
-          <dt>
-            <Icon name="alert" size={13} /> Setores realocados
-          </dt>
-          <dd>{fmt(disk.reallocatedSectors, "")}</dd>
-        </div>
-        <div>
-          <dt>
-            <Icon name="gauge" size={13} /> Estado
-          </dt>
-          <dd>
-            <Badge kind={status.kind}>{status.label}</Badge>
-          </dd>
-        </div>
-      </dl>
+      )}
     </article>
   );
 }

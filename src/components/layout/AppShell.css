@@ -1,0 +1,45 @@
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  height: 100vh;
+  background: var(--bg);
+}
+
+.app-shell__main {
+  display: grid;
+  /* Coluna explícita: impede que conteúdo sem quebra (ex.: barra do console) alargue a área. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--topbar-height) minmax(0, 1fr) var(--console-height);
+  min-width: 0;
+  min-height: 0;
+  transition: grid-template-rows 0.25s var(--ease);
+}
+
+.app-shell__main.is-console-collapsed {
+  grid-template-rows: var(--topbar-height) minmax(0, 1fr) var(--console-collapsed);
+}
+
+/* Camada de conteúdo (como no Windows 11): fundo próprio, borda e canto superior esquerdo arredondado. */
+.app-shell__stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: var(--radius);
+  background: var(--bg-content);
+}
+
+.app-shell__content {
+  height: 100%;
+  overflow-y: auto;
+  padding: 28px var(--space-6) var(--space-6);
+}
+
+@media (max-width: 900px) {
+  .app-shell__content {
+    padding: 20px;
+  }
+}

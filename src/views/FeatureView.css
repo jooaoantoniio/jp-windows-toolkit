@@ -1,0 +1,105 @@
+.feature-view {
+  --fv-accent: var(--accent-text);
+  --fv-soft: var(--accent-soft);
+
+  display: grid;
+  gap: var(--space-4);
+  max-width: 1000px;
+  margin: 0 auto;
+  animation: feature-in 0.22s var(--ease);
+}
+
+/* Um único azul de destaque; ações críticas em vermelho (ver FeatureCard.css). */
+.feature-view.risk-critico,
+.feature-view.accent-purple {
+  --fv-accent: var(--error);
+  --fv-soft: var(--error-soft);
+}
+
+.feature-view.accent-cyan,
+.feature-view.accent-green,
+.feature-view.accent-yellow {
+  --fv-accent: var(--accent-text);
+  --fv-soft: var(--accent-soft);
+}
+
+/* Voltar: botão sutil (sem fundo até o hover) */
+.feature-view__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: start;
+  min-height: 32px;
+  padding: 0 10px 0 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-body);
+  color: var(--text);
+  transition: background 0.1s;
+}
+
+.feature-view__back:hover {
+  background: var(--subtle-hover);
+}
+
+.feature-view__back:active {
+  background: var(--subtle-active);
+  color: var(--text-dim);
+}
+
+.feature-view__esc {
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-bottom-color: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-dim);
+}
+
+.feature-view__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.feature-view__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius);
+  background: var(--fv-soft);
+  color: var(--fv-accent);
+}
+
+.feature-view__heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.feature-view__eyebrow {
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.feature-view__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.feature-view__desc {
+  margin: 2px 0 0;
+  color: var(--text-dim);
+}
+
+@keyframes feature-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}

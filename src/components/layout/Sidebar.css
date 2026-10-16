@@ -1,0 +1,213 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--bg-sidebar);
+}
+
+/* Marca */
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--topbar-height);
+  padding: 0 var(--space-4);
+}
+
+.sidebar__logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.sidebar__brand-text {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.sidebar__title {
+  font-size: var(--fs-caption);
+  color: var(--text);
+}
+
+.sidebar__subtitle {
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+/* Navegação (NavigationView do Windows 11) */
+.sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-3) var(--space-2) var(--space-2);
+}
+
+.sidebar__nav-label {
+  padding: 0 var(--space-3) var(--space-2);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.sidebar__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--fs-body);
+  text-align: left;
+  transition: background 0.1s;
+}
+
+.sidebar__item:hover {
+  background: var(--subtle-hover);
+}
+
+.sidebar__item:active {
+  background: var(--subtle-active);
+  color: var(--text-dim);
+}
+
+.sidebar__item.is-active {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+/* Indicador azul à esquerda do item selecionado */
+.sidebar__item.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: translateY(-50%);
+}
+
+.sidebar__icon {
+  flex: none;
+  color: var(--text);
+}
+
+.sidebar__item.is-active .sidebar__icon {
+  color: var(--accent-text);
+}
+
+.sidebar__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tecla de atalho exibida à direita do item */
+.sidebar__key {
+  flex: none;
+  min-width: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-bottom-color: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 18px;
+  text-align: center;
+  color: var(--text-dim);
+}
+
+/* Rodapé */
+.sidebar__footer {
+  margin-top: auto;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.sidebar__status {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-caption);
+}
+
+.sidebar__status div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sidebar__status dt {
+  color: var(--text-dim);
+}
+
+.sidebar__status dd {
+  margin: 0;
+  color: var(--text);
+}
+
+.sidebar__status dd.is-ok,
+.sidebar__status dd.is-warn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sidebar__status dd.is-ok::before,
+.sidebar__status dd.is-warn::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.sidebar__status dd.is-ok::before {
+  background: var(--success);
+}
+
+.sidebar__status dd.is-warn::before {
+  background: var(--warning);
+}
+
+/* Botão de reinício (apenas visual): secundário com texto vermelho. */
+.sidebar__restart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-bottom-color: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--error);
+  white-space: nowrap;
+  transition: background 0.1s;
+}
+
+.sidebar__restart:hover {
+  background: var(--error-soft);
+}
+
+.sidebar__restart:active {
+  background: var(--panel-raised);
+}

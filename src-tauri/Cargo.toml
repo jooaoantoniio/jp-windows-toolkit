@@ -1,0 +1,41 @@
+[package]
+name = "jp-windows-toolkit"
+version = "0.1.0"
+description = "JP Windows Toolkit"
+authors = ["João Antônio"]
+edition = "2021"
+
+[lib]
+# Nome com sufixo _lib para evitar conflito com o binário no Windows.
+name = "jp_windows_toolkit_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Plugin oficial do Tauri para abrir links no navegador padrão. Versão fixada (publicada em 29/09/2026).
+# Usado apenas pela API Rust: a interface NÃO recebe permissões "opener:*".
+tauri-plugin-opener = "=2.7.0"
+
+# APIs do Windows (somente leitura). Mesma versão já usada pelo Tauri; apenas o módulo necessário.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_System_SystemInformation",
+  "Win32_System_Registry",
+  "Win32_System_Threading",
+  "Win32_System_IO",
+  "Win32_System_Diagnostics_Debug",
+  "Win32_Storage_FileSystem",
+  "Win32_UI_Controls_Dialogs",
+  "Win32_Devices_DeviceAndDriverInstallation",
+  "Win32_System_Com",
+  "Win32_NetworkManagement_IpHelper",
+  "Win32_NetworkManagement_Ndis",
+  "Win32_Networking_WinSock",
+] }

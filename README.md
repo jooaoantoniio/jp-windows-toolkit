@@ -1,0 +1,156 @@
+# JP Windows Toolkit
+
+Aplicativo desktop para Windows voltado a técnicos de informática: preparação para formatação, diagnóstico, manutenção e backup de computadores.
+
+> **Status:** Etapa 1 (estrutura e interface). Os cartões ainda **não executam nenhuma ação no sistema**: mostram um aviso de "em desenvolvimento" e registram o evento no console. O botão "Reiniciar PC" é apenas visual.
+
+## Tecnologias
+
+- [Tauri 2](https://tauri.app) (janela desktop + backend em Rust)
+- React 18 + TypeScript
+- Vite 5
+- CSS puro com variáveis (tema em `src/styles/theme.css`)
+
+## Pré-requisitos
+
+| Ferramenta | Para quê | Obrigatório para |
+|---|---|---|
+| Node.js 18+ (testado com 24) | Frontend | `npm run dev` |
+| WebView2 Runtime | Renderizar a janela | `tauri dev` / app final (já vem no Windows 11) |
+| Rust (via rustup, toolchain MSVC) | Backend Tauri | `tauri dev` / `tauri build` |
+| Visual Studio Build Tools 2022, carga **"Desenvolvimento para desktop com C++"** (MSVC + Windows SDK) | Compilador/linker usado pelo Rust | `tauri dev` / `tauri build` |
+
+### Instalando Rust e Build Tools (manual)
+
+1. Baixe e instale o **Visual Studio Build Tools**: <https://visualstudio.microsoft.com/visual-cpp-build-tools/>
+   Marque a carga **Desenvolvimento para desktop com C++** (inclui MSVC e Windows 10/11 SDK).
+2. Instale o Rust: <https://rustup.rs> (use as opções padrão, toolchain `stable-x86_64-pc-windows-msvc`).
+3. Abra um **novo** terminal e confira:
+   ```powershell
+   rustc --version
+   cargo --version
+   ```
+
+## Instalação das dependências do projeto
+
+```powershell
+npm install
+```
+
+Isso baixa as bibliotecas para a pasta `node_modules` do projeto (nada é instalado globalmente).
+
+## Executando
+
+### Apenas a interface, no navegador (não precisa de Rust)
+
+```powershell
+npm run dev
+```
+
+Abra <http://localhost:1420>. A barra lateral indicará **Ambiente: Navegador**.
+
+### Como aplicativo desktop (precisa de Rust + Build Tools)
+
+Antes da primeira execução, gere os ícones a partir de `app-icon.svg`:
+
+```powershell
+npm run tauri:icon
+```
+
+Depois:
+
+```powershell
+npm run tauri:dev
+```
+
+A primeira compilação do Rust demora alguns minutos.
+
+## Scripts
+
+| Script | Descrição |
+|---|---|
+| `npm run dev` | Servidor Vite na porta 1420 |
+| `npm run build` | Checa tipos e gera o frontend em `dist/` |
+| `npm run preview` | Serve o conteúdo de `dist/` |
+| `npm run typecheck` | Apenas checagem de tipos TypeScript |
+| `npm test` | Executa os testes de `tests/` (use `npm test -- nome` para filtrar) |
+| `npm run tauri:icon` | Gera os ícones em `src-tauri/icons/` |
+| `npm run tauri:dev` | Abre o app desktop em modo desenvolvimento |
+| `npm run tauri:build` | Gera o instalador (NSIS) em `src-tauri/target/release/bundle/` |
+
+## Estrutura
+
+```
+├── index.html
+├── tests/                    # Testes automatizados (*.test.ts), executados por "npm test"
+├── scripts/run-tests.mjs     # Executor dos testes (usa o esbuild do Vite; sem dependências extras)
+├── app-icon.svg              # Ícone-fonte (gerar com npm run tauri:icon)
+├── src/
+│   ├── main.tsx              # Ponto de entrada React
+│   ├── App.tsx               # Estado global e composição da tela
+│   ├── components/
+│   │   ├── layout/           # AppShell, Sidebar, TopBar
+│   │   ├── cards/            # FeatureCard, FeatureGrid
+│   │   ├── console/          # LogConsole (reutilizável), LogLine
+│   │   ├── common/           # Icon, Toast, ConfirmDialog (reservado p/ ações críticas)
+│   │   └── feature/          # Blocos das telas: Panel, Notice, Badge, PendingAction, DestinationField...
+│   ├── features/
+│   │   ├── index.ts          # Registro: id do cartão -> tela
+│   │   ├── formatacao/       # A1 Baixar ISOs (integrada: abre as páginas oficiais da Microsoft;
+│   │   │                     #   não baixa arquivos). A2 Pendrive Virtual: fase de identificação
+│   │   │                     #   (somente leitura; "Gravar" desabilitado). A3–A6: somente interface
+│   │   ├── sistema/          # B1 Diagnóstico do Sistema (interface)
+│   │   ├── manutencao/       # C1–C5: tela genérica, prévias por ferramenta, ações e estados
+│   │   └── uteis/            # D1–D8: tela genérica de programas e recursos do Windows
+│   ├── apps/                 # Detecção de programas instalados (instalado / disponível / não verificado)
+│   ├── media/                # A2: tipos, validação, chamadas e regras de revisão (sem gravação)
+│   ├── launchers/            # Abertura de links externos validados por domínio
+│   ├── system/               # Camada de acesso ao sistema: tipos, provedores, hook de coleta
+│   ├── operations/           # Operações assíncronas: estados, progresso, cancelamento, erros
+│   │                         #   e contrato previsto com o backend (backendContract.ts)
+│   ├── views/                # SectionView (grade de cartões), FeatureView (moldura das telas)
+│   ├── data/                 # sections.ts, windowsIsos.ts, maintenanceActions.ts, cleanupPlan.ts,
+│   │                         #   appCatalog.ts (páginas oficiais), utilityTools.ts
+│   ├── lib/validation/       # Validações locais: fonte oficial (URL) e pasta de destino
+│   ├── logging/
+│   │   ├── LogProvider.tsx   # Estado dos logs + hooks useLog() / useLogEntries()
+│   │   ├── levels.ts         # Níveis, etiquetas e formatação (fonte única)
+│   │   └── backendBridge.ts  # Escuta eventos "toolkit:log" vindos do Rust
+│   ├── lib/runtime.ts        # Detecção Tauri x navegador e chamadas ao backend
+│   ├── styles/               # theme.css (tokens) e global.css
+│   └── types/                # Tipos compartilhados
+└── src-tauri/
+    ├── Cargo.toml
+    ├── tauri.conf.json
+    ├── capabilities/default.json  # Permissões mínimas (core:default)
+    └── src/                  # main.rs, lib.rs (comandos "ping", "get_system_drive", "get_system_snapshot",
+                              #   "open_official_link"), logging.rs (contrato de logs),
+                              #   media/ (A2: seleção/inspeção de ISO e identificação de discos,
+                              #   somente leitura; NENHUMA operação de gravação),
+                              #   official_links.rs (lista fixa de páginas oficiais da aba D; plugin opener
+                              #   usado só pelo Rust, sem permissões "opener:*" para a interface),
+                              #   system_drive.rs (unidade do Windows),
+                              #   system/ (leitura da aba B: registro, memória, discos, unidades, rede;
+                              #   somente leitura, sem administrador, sem número de série nem MAC)
+```
+
+## Navegação
+
+- Menu lateral **[A] Formatação**, **[B] Sistema**, **[C] Manutenção**, **[D] Úteis**. As teclas `A`–`D` também trocam de módulo.
+- Cartões em **ciano** são funções comuns; cartões em **roxo** são funções críticas (boot, partições, serviços). O rodapé de cada cartão indica o impacto (somente leitura, altera arquivos, crítico).
+- O console inferior mostra os eventos da interface e uma barra de status (estado, painel, ambiente). Pode ser recolhido, copiado e limpo.
+
+## Princípios de segurança
+
+- Funções de **somente leitura** serão implementadas primeiro.
+- Toda ação que altera arquivos exige confirmação; ações **críticas** (boot, partições, serviços) exigirão confirmação explícita com resumo do que será feito.
+- O backend só expõe comandos registrados explicitamente em `lib.rs`, e a janela só recebe as permissões listadas em `capabilities/`.
+
+## Roadmap
+
+1. ✅ Estrutura, layout e console de logs
+2. Diagnóstico (somente leitura): sistema, discos/S.M.A.R.T., drivers, programas, rede
+3. Backup: drivers, pastas do usuário, perfis Wi-Fi
+4. Manutenção: limpeza, SFC/DISM, Windows Update (com confirmação)
+5. Formatação: mídia de boot, entradas de boot
+6. Ícone final, instalador e assinatura

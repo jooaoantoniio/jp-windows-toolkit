@@ -1,0 +1,10 @@
+import { isLogLevel } from "../src/logging/levels";
+import { isBackendLogPayload } from "../src/logging/backendBridge";
+let fail = 0;
+const check = (n: string, c: boolean) => { if (!c) fail++; console.log(`${c ? "PASS" : "FAIL"}  ${n}`); };
+for (const ok of ["info", "success", "warning", "error"]) check(`nível "${ok}" aceito`, isLogLevel(ok));
+for (const bad of ["toString", "__proto__", "constructor", "INFO", "", 1, null]) check(`nível ${JSON.stringify(bad)} recusado`, !isLogLevel(bad));
+check("payload do backend com level=toString recusado", !isBackendLogPayload({ level: "toString", message: "x" }));
+check("payload válido aceito", isBackendLogPayload({ level: "info", message: "x", operation: "saude-hd", timestamp: 1 }));
+console.log(fail === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${fail} FALHA(S)`);
+process.exit(fail ? 1 : 0);

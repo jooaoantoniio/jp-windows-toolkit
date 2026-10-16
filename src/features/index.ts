@@ -1,0 +1,39 @@
+import type { ComponentType } from "react";
+import { BackupDriversPage } from "./formatacao/BackupDriversPage";
+import { BackupUsuarioPage } from "./formatacao/BackupUsuarioPage";
+import { BaixarIsosPage } from "./formatacao/BaixarIsosPage";
+import { PendriveVirtualPage } from "./formatacao/PendriveVirtualPage";
+import { RemoverBootPage } from "./formatacao/RemoverBootPage";
+import { SaudeHdPage } from "./formatacao/SaudeHdPage";
+import { ToolDetailPage } from "./manutencao/ToolDetailPage";
+import { DiagnosticoSistemaPage } from "./sistema/DiagnosticoSistemaPage";
+import { AppDetailPage } from "./uteis/AppDetailPage";
+
+/**
+ * Registro das telas de função, indexado pelo `id` do cartão (ver data/sections.ts).
+ * Para adicionar uma tela: crie o componente e registre-o aqui.
+ */
+export const FEATURE_PAGES: Partial<Record<string, ComponentType>> = {
+  "baixar-isos": BaixarIsosPage,
+  "pendrive-virtual": PendriveVirtualPage,
+  "remover-boot": RemoverBootPage,
+  "backup-drivers": BackupDriversPage,
+  "backup-usuario": BackupUsuarioPage,
+  "saude-hd": SaudeHdPage,
+  diagnostico: DiagnosticoSistemaPage,
+  // Manutenção: uma tela genérica, alimentada por data/maintenanceActions.ts.
+  "limpeza-turbo": ToolDetailPage,
+  bitlocker: ToolDetailPage,
+  anydesk: ToolDetailPage,
+  ativacao: ToolDetailPage,
+  "buscar-drivers": ToolDetailPage,
+  // Úteis: uma tela genérica, alimentada por data/utilityTools.ts e data/appCatalog.ts.
+  "pack-apps": AppDetailPage,
+  rufus: AppDetailPage,
+  ccleaner: AppDetailPage,
+  cpuz: AppDetailPage,
+  hwmonitor: AppDetailPage,
+  "bateria-info": AppDetailPage,
+  easybcd: AppDetailPage,
+  "driver-rede-off": AppDetailPage,
+};

@@ -1,0 +1,336 @@
+/* Estilos das telas do painel Manutenção (Fluent / Windows 11). */
+
+/* ---------- Ações ---------- */
+.action-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.action-row {
+  --kind: var(--success);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--kind);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+
+.action-row.kind-alteracao {
+  --kind: var(--warning);
+}
+
+.action-row.kind-instalacao {
+  --kind: var(--error);
+}
+
+.action-row__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.action-row__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: var(--fs-body);
+}
+
+.action-row__desc {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.action-row__side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* ---------- Limpeza Turbo ---------- */
+.cleanup-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cleanup-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  cursor: pointer;
+  transition: background 0.1s, border-color 0.1s;
+}
+
+.cleanup-item:hover {
+  background: var(--panel-hover);
+  border-color: var(--border-strong);
+}
+
+.cleanup-item .checkbox {
+  margin-top: 2px;
+}
+
+.cleanup-item__text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.cleanup-item__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cleanup-item__path {
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+.cleanup-item__note {
+  font-size: 12px;
+  color: var(--warning);
+}
+
+.cleanup-item__size {
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Buscar Drivers ---------- */
+.driver-note {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--warning);
+}
+
+.source-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source-list li {
+  display: flex;
+  gap: 12px;
+}
+
+.source-list__num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.source-list__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-body);
+}
+
+.source-list__detail {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+@media (max-width: 900px) {
+  .action-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .action-row__side {
+    justify-content: space-between;
+  }
+}
+
+/* Seletor de estado do exemplo */
+.mt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mt-chip {
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-bottom-color: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  font-size: 13px;
+  color: var(--text);
+}
+
+.mt-chip:hover {
+  background: var(--panel-hover);
+}
+
+.mt-chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* ---------- Visualização da operação ---------- */
+.op-view {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+
+.op-view.is-example {
+  border: 1px dashed color-mix(in srgb, var(--error) 55%, var(--border));
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 14px, color-mix(in srgb, var(--error) 4%, transparent) 14px 28px),
+    var(--panel);
+}
+
+.op-view__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.op-view__elapsed {
+  margin-left: auto;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.op-view__progress {
+  display: grid;
+  gap: 6px;
+}
+
+/* Barra de progresso (ProgressBar do Windows 11: trilho fino, barra azul). */
+.op-progress {
+  --bar: var(--accent);
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: #e0e0e0;
+  overflow: hidden;
+}
+
+.op-view.is-cancelling .op-progress,
+.op-view.is-cancelled .op-progress {
+  --bar: var(--warning);
+}
+
+.op-view.is-failed .op-progress {
+  --bar: var(--error);
+}
+
+.op-view.is-succeeded .op-progress {
+  --bar: var(--success);
+}
+
+.op-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bar);
+  transition: width 0.3s var(--ease);
+}
+
+.op-progress.is-indeterminate > span {
+  width: 35%;
+  animation: op-indeterminate 1.4s ease-in-out infinite;
+}
+
+@keyframes op-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.op-view__stage {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.op-view__error {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--error-soft);
+  font-size: 13px;
+}
+
+.op-view__error svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--error);
+}
+
+.op-view__error .mono {
+  font-size: var(--fs-caption);
+  color: var(--error);
+}
+
+.op-view__hint {
+  margin-top: 2px;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.op-view__idle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.op-view__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.op-view__percent {
+  font-variant-numeric: tabular-nums;
+}

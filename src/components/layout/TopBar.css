@@ -1,0 +1,76 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: 0 var(--space-6);
+  background: var(--bg);
+}
+
+/* Trilha de navegação: "Formatação › Pendrive Virtual" */
+.topbar__path {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--fs-body);
+}
+
+.topbar__root {
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.topbar__sep {
+  flex: none;
+  color: var(--text-faint);
+}
+
+.topbar__current {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.topbar__meta {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-5);
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.topbar__hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.topbar__hint kbd {
+  min-width: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-bottom-color: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  color: var(--text);
+}
+
+.topbar__clock {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .topbar__hint {
+    display: none;
+  }
+}

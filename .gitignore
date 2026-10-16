@@ -1,0 +1,20 @@
+# Dependências
+node_modules/
+
+# Build do frontend
+dist/
+
+# Build do Rust / Tauri
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Logs e temporários
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editor (mantém as configurações compartilhadas do VS Code)
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json

@@ -1,0 +1,130 @@
+/* Cartão de ferramenta no estilo "SettingsCard" do Windows 11: branco, borda fina, sem brilho. */
+.feature-card {
+  /* Ícone azul por padrão; vermelho para ações críticas. */
+  --card-accent: var(--accent-text);
+  --card-soft: var(--accent-soft);
+
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-height: 120px;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  transition:
+    background 0.1s,
+    border-color 0.1s;
+}
+
+.feature-card.risk-critico {
+  --card-accent: var(--error);
+  --card-soft: var(--error-soft);
+}
+
+/*
+ * Cores de destaque por cartão (dados em sections.ts): no Fluent há um único azul de destaque.
+ * Ciano, verde e amarelo usam o azul; roxo (ações críticas) usa o vermelho de erro.
+ */
+.feature-card.accent-cyan,
+.feature-card.accent-green,
+.feature-card.accent-yellow {
+  --card-accent: var(--accent-text);
+  --card-soft: var(--accent-soft);
+}
+
+.feature-card.accent-purple {
+  --card-accent: var(--error);
+  --card-soft: var(--error-soft);
+}
+
+.feature-card:hover {
+  background: var(--panel-hover);
+  border-color: var(--border-strong);
+}
+
+.feature-card:active {
+  background: var(--panel-raised);
+}
+
+.feature-card__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  background: var(--card-soft);
+  color: var(--card-accent);
+}
+
+.feature-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+}
+
+.feature-card__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: 2px;
+}
+
+.feature-card__title {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.feature-card__code {
+  flex: none;
+  font-size: var(--fs-caption);
+  color: var(--text-faint);
+}
+
+.feature-card__desc {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.feature-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: auto;
+  padding-top: var(--space-3);
+  font-size: var(--fs-caption);
+}
+
+.feature-card__risk {
+  color: var(--text-faint);
+}
+
+.feature-card.risk-critico .feature-card__risk {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.feature-card__status {
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  line-height: 20px;
+  color: var(--text-dim);
+}
+
+.feature-card__status.is-interface {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}

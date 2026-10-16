@@ -1,0 +1,300 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  line-height: 1.43;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Foco por teclado no estilo Fluent: anel escuro com respiro claro. */
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* Barras de rolagem finas e discretas */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #c2c2c2;
+  border: 4px solid transparent;
+  border-radius: 12px;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: #8a8a8a;
+}
+
+/* Fonte monoespaçada: somente dados técnicos (caminhos, IDs, comandos, logs). */
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Texto apenas para leitores de tela */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Botões ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  font-weight: 400;
+  font-size: var(--fs-body);
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: background 0.1s, border-color 0.1s, color 0.1s;
+}
+
+/* Desabilitado (Fluent): cores apagadas, sem transparência. */
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.btn:disabled {
+  color: var(--text-disabled);
+}
+
+.btn-sm {
+  min-height: 28px;
+  padding: 3px 10px;
+  font-size: 13px;
+}
+
+/* Secundário (padrão do Windows 11): branco com borda sutil. */
+.btn-ghost {
+  border-color: var(--border);
+  border-bottom-color: var(--border-strong);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--panel-hover);
+}
+
+.btn-ghost:active:not(:disabled) {
+  background: var(--bg-content);
+  color: var(--text-dim);
+}
+
+.btn-ghost:disabled {
+  color: var(--text-disabled);
+  background: var(--panel-raised);
+}
+
+/* Primário: azul de destaque. */
+.btn-primary {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  border-color: var(--accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  background: var(--accent-pressed);
+  border-color: var(--accent-pressed);
+}
+
+.btn-primary:disabled {
+  background: #bfbfbf;
+  border-color: #bfbfbf;
+}
+
+/* Perigo: vermelho do sistema, reservado a ações destrutivas. */
+.btn-danger {
+  background: var(--panel);
+  border-color: color-mix(in srgb, var(--error) 45%, var(--border));
+  color: var(--error);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--error-soft);
+}
+
+/* Estado de carregamento: o texto do botão já informa ("Lendo…"); o cursor indica espera. */
+.btn[aria-busy="true"] {
+  cursor: progress;
+}
+
+/* ---------- Campos ---------- */
+input,
+textarea,
+select {
+  font: inherit;
+  user-select: text;
+}
+
+.input {
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  border-bottom-color: var(--border-control-bottom);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  transition: border-color 0.1s, background 0.1s;
+}
+
+.input:hover:not(:disabled) {
+  background: var(--panel-raised);
+}
+
+.input::placeholder {
+  color: var(--text-faint);
+}
+
+/* Foco do campo: linha inferior azul de 2px (padrão Fluent). */
+.input:focus {
+  outline: none;
+  background: var(--panel);
+  border-bottom-color: var(--accent);
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+
+.input:disabled {
+  color: var(--text-disabled);
+  background: var(--panel-raised);
+  border-color: var(--border);
+}
+
+/* Caixa de seleção */
+.checkbox {
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid var(--border-control-bottom);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  cursor: pointer;
+  transition: background 0.1s, border-color 0.1s;
+}
+
+.checkbox:hover:not(:disabled) {
+  background: var(--panel-raised);
+}
+
+.checkbox:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.checkbox:checked:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.checkbox:checked::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  margin-top: -2px;
+  border: solid var(--text-on-accent);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+
+.checkbox:disabled {
+  cursor: default;
+  border-color: var(--border-strong);
+  background: var(--panel-raised);
+}
+
+/* Botão de opção (rádio) */
+input[type="radio"] {
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid var(--border-control-bottom);
+  border-radius: 50%;
+  background: var(--panel);
+  cursor: pointer;
+  transition: border-color 0.1s, background 0.1s;
+}
+
+input[type="radio"]:hover:not(:disabled) {
+  background: var(--panel-raised);
+}
+
+input[type="radio"]:checked {
+  border: 5px solid var(--accent);
+  background: var(--text-on-accent);
+}
+
+input[type="radio"]:checked:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+}
+
+input[type="radio"]:disabled {
+  cursor: not-allowed;
+  border-color: var(--border-strong);
+  background: var(--panel-raised);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,474 @@
+/* Blocos compartilhados pelas telas de funções (estilo Fluent / Windows 11). */
+
+/* ---------- Painel (cartão de conteúdo) ---------- */
+.panel {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.panel__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.panel__title svg {
+  color: var(--accent-text);
+}
+
+.panel__actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.panel__body {
+  padding: var(--space-4);
+}
+
+/* ---------- Selos (fundo suave + texto escuro do mesmo tom) ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+  border-color: var(--border);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--text-dim);
+}
+
+.badge-real {
+  border-color: transparent;
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.badge-example {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--error) 50%, var(--border));
+  background: var(--panel);
+  color: var(--error);
+}
+
+.badge-pending {
+  border-color: transparent;
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.badge-ok {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.badge-warn {
+  border-color: transparent;
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.badge-error {
+  border-color: transparent;
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+/* ---------- Avisos (InfoBar do Windows 11) ---------- */
+.notice {
+  --notice: var(--info);
+  --notice-bg: #f6f6f6;
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--notice-bg);
+}
+
+.notice-safe {
+  --notice: var(--success);
+  --notice-bg: var(--success-soft);
+}
+
+.notice-info {
+  --notice: var(--info);
+  --notice-bg: #f6f6f6;
+}
+
+.notice-warn {
+  --notice: var(--warning);
+  --notice-bg: var(--warning-soft);
+}
+
+.notice__icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--notice);
+}
+
+.notice__title {
+  font-weight: 600;
+  font-size: var(--fs-body);
+  color: var(--text);
+}
+
+.notice__body {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.notice__body ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+/* ---------- Estado vazio ---------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 28px var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+  text-align: center;
+}
+
+.empty-state__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+.empty-state__title {
+  font-weight: 600;
+}
+
+.empty-state__body {
+  max-width: 460px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* ---------- Ação pendente (botão desabilitado com cadeado) ---------- */
+.pending-action {
+  border: 1px solid var(--border);
+  background: var(--panel-raised);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+.pending-action:hover {
+  color: var(--text-faint);
+}
+
+.pending-action__lock {
+  opacity: 0.8;
+}
+
+/* ---------- Faixa de fatos (administrador, impacto, cancelamento...) ---------- */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.facts > div {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.facts dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.facts .badge {
+  justify-self: start;
+}
+
+.facts dd.facts__note {
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+/* ---------- Listas de documentação ---------- */
+.doc-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.doc-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+}
+
+.doc-list svg {
+  margin-top: 2px;
+  color: var(--accent-text);
+}
+
+.doc-list.is-risk svg {
+  color: var(--warning);
+}
+
+.doc-list.is-never svg {
+  color: var(--error);
+}
+
+.doc-steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.doc-steps li::marker {
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+/* ---------- Ações de link externo ---------- */
+.link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: none;
+}
+
+/* ---------- Campos ---------- */
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field__label {
+  font-size: var(--fs-body);
+  color: var(--text);
+}
+
+.field__row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.field__hint {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+/* ---------- Lista de validação ---------- */
+.validation-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 10px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+  list-style: none;
+  font-size: 13px;
+}
+
+.validation-item {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: start;
+  gap: var(--space-2);
+}
+
+.validation-item svg {
+  margin-top: 2px;
+}
+
+.validation-item.is-ok svg {
+  color: var(--success);
+}
+
+.validation-item.is-warning svg {
+  color: var(--warning);
+}
+
+.validation-item.is-error svg {
+  color: var(--error);
+}
+
+.validation-item__label {
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.validation-item__detail {
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+.validation-item__detail::before {
+  content: "— ";
+  color: var(--text-faint);
+}
+
+/* ---------- Tabela ---------- */
+.data-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table th {
+  padding: 8px var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-raised);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  text-align: left;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 8px var(--space-3);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.data-table tbody tr:hover td {
+  background: var(--panel-hover);
+}
+
+.data-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table__empty td {
+  padding: 0;
+}
+
+.data-table__empty:hover td {
+  background: none;
+}
+
+.data-table__empty .empty-state {
+  border: 0;
+  border-radius: 0;
+}
+
+/* ---------- Utilitários de layout ---------- */
+.stack {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.toolbar__spacer {
+  flex: 1;
+}
+
+.text-dim {
+  color: var(--text-dim);
+}
+
+.text-small {
+  font-size: 13px;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px var(--space-4);
+  margin: 0;
+  font-size: 13px;
+}
+
+.kv dt {
+  color: var(--text-dim);
+}
+
+.kv dd {
+  margin: 0;
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .field__row {
+    flex-direction: column;
+  }
+}

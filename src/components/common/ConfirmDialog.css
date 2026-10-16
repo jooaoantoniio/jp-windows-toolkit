@@ -1,0 +1,77 @@
+/* Diálogo modal no estilo ContentDialog do Windows 11. */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: rgba(0, 0, 0, 0.3);
+  animation: confirm-fade 0.15s ease-out;
+}
+
+.confirm-dialog {
+  --dialog-accent: var(--accent-text);
+  --dialog-soft: var(--accent-soft);
+
+  width: min(440px, 100%);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-dialog);
+  animation: confirm-pop 0.2s var(--ease);
+}
+
+.confirm-dialog.is-danger {
+  --dialog-accent: var(--error);
+  --dialog-soft: var(--error-soft);
+}
+
+.confirm-dialog__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--dialog-soft);
+  color: var(--dialog-accent);
+}
+
+.confirm-dialog__title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-subtitle);
+  font-weight: 600;
+}
+
+.confirm-dialog__message {
+  margin: 0 0 var(--space-5);
+  color: var(--text);
+}
+
+/* Área de botões em faixa cinza, como no Windows 11 */
+.confirm-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
+  padding: var(--space-5);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--bg);
+}
+
+@keyframes confirm-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes confirm-pop {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}

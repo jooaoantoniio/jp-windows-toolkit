@@ -1,0 +1,58 @@
+//! Backend do JP Windows Toolkit.
+//!
+//! Comandos expostos à interface:
+//! - `ping`: teste de comunicação;
+//! - `get_system_drive`: unidade onde o Windows está instalado (leitura);
+//! - `get_system_snapshot`: leitura do computador para a aba B (leitura);
+//! - `open_official_link`: abre no navegador padrão a página oficial de um
+//!   programa da aba D, a partir de um identificador da lista fixa;
+//! - `select_iso` / `clear_iso` / `list_media_candidates`: A2, fase de
+//!   identificação (somente leitura; nenhuma operação de gravação existe).
+//!
+//! Novas operações devem ser adicionadas em módulos separados, começando pelas
+//! de somente leitura, e registradas explicitamente em `generate_handler!`.
+//!
+//! Plugins: `opener` é usado apenas pelo Rust. A interface não recebe
+//! permissões `opener:*` (ver capabilities/default.json).
+
+mod logging;
+mod media;
+mod official_links;
+mod system;
+mod system_drive;
+
+#[tauri::command]
+fn ping() -> String {
+    format!("JP Windows Toolkit backend v{}", env!("CARGO_PKG_VERSION"))
+}
+
+#[tauri::command]
+fn get_system_drive() -> Result<system_drive::SystemDriveInfo, String> {
+    system_drive::read_system_drive()
+}
+
+/// Coleta em uma thread de bloqueio, para não travar a interface.
+#[tauri::command]
+async fn get_system_snapshot() -> Result<system::SystemSnapshot, String> {
+    tauri::async_runtime::spawn_blocking(system::collect)
+        .await
+        .map_err(|e| format!("Falha ao executar a leitura do sistema: {e}"))
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .manage(media::MediaState::default())
+        .invoke_handler(tauri::generate_handler![
+            ping,
+            get_system_drive,
+            get_system_snapshot,
+            official_links::open_official_link,
+            media::select_iso,
+            media::clear_iso,
+            media::list_media_candidates
+        ])
+        .run(tauri::generate_context!())
+        .expect("erro ao iniciar o JP Windows Toolkit");
+}

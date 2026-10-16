@@ -1,0 +1,70 @@
+/* Estilos das telas do painel Úteis (Fluent / Windows 11). */
+
+.app-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+
+/* Estados de demonstração: borda tracejada vermelha, como nas outras telas. */
+.app-row.is-demo {
+  border: 1px dashed color-mix(in srgb, var(--error) 55%, var(--border));
+}
+
+.app-row__main {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.app-row__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.app-row__publisher {
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.app-row__meta,
+.app-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.app-row__license {
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.app-row__url {
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+@media (max-width: 900px) {
+  .app-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

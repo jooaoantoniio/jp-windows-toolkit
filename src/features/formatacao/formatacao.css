@@ -1,0 +1,520 @@
+/* Estilos específicos das telas do painel Formatação (Fluent / Windows 11). */
+
+.panel-footer {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.prose {
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.prose p {
+  margin: 0 0 10px;
+}
+
+.prose p:last-child {
+  margin-bottom: 0;
+}
+
+.prose strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.search-input {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+}
+
+.search-input svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+.search-input .input {
+  padding-left: 32px;
+}
+
+/* ---------- Baixar ISOs ---------- */
+/* Escolha do sistema */
+.iso-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.iso-choice {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  text-align: left;
+  transition: border-color 0.1s, background 0.1s;
+}
+
+.iso-choice:hover {
+  border-color: var(--border-strong);
+  background: var(--panel-hover);
+}
+
+.iso-choice.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.iso-choice__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.iso-choice__notes {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* Arquitetura de referência */
+.iso-arch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.iso-arch__opt {
+  padding: 3px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  font-size: 13px;
+  color: var(--text);
+}
+
+.iso-arch__opt:hover {
+  background: var(--panel-hover);
+}
+
+.iso-arch__opt.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* Endereço de origem e estado da operação */
+.iso-origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+  font-size: 12px;
+}
+
+.iso-origin > svg {
+  flex: none;
+  color: var(--log-success);
+}
+
+.iso-origin.is-invalid > svg {
+  color: var(--log-error);
+}
+
+.iso-origin__label {
+  color: var(--text-dim);
+}
+
+.iso-origin__url {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.iso-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ---------- Pendrive Virtual: dispositivos ---------- */
+.media-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.media-row {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--log-warning);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+
+.media-row.is-blocked {
+  border-left-color: var(--log-error);
+  opacity: 0.85;
+}
+
+/* Selecionado pelo técnico: destaque azul suave (seleção do Windows). */
+.media-row.is-checked {
+  border-color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.media-row__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.media-row.is-blocked .media-row__head {
+  cursor: not-allowed;
+}
+
+.media-row__radio {
+  margin: 0;
+}
+
+.media-row__title {
+  flex: 1;
+  min-width: 180px;
+  font-size: var(--fs-body);
+}
+
+.media-row__facts {
+  display: grid;
+  grid-template-columns: repeat(4, auto 1fr);
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 11.5px;
+}
+
+.media-row__facts dt {
+  color: var(--text-faint);
+}
+
+.media-row__facts dd {
+  margin: 0;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+/* Capacidade: GiB numa linha (sem quebra) e os bytes exatos abaixo, menores. */
+.media-cap {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.media-cap__gib {
+  white-space: nowrap;
+}
+
+.media-cap__bytes {
+  font-size: 10.5px;
+  color: var(--text-faint);
+}
+
+/* Identificadores (longos): uma linha por item. */
+.media-row__facts.is-ids {
+  grid-template-columns: auto 1fr;
+}
+
+.media-row__missing {
+  color: var(--log-warning);
+  font-style: italic;
+}
+
+.media-row__notes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+
+.media-row__notes li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+}
+
+.media-row__notes svg {
+  margin-top: 2px;
+}
+
+.media-row__notes.is-reason svg {
+  color: var(--log-error);
+}
+
+.media-row__notes.is-warning svg {
+  color: var(--log-warning);
+}
+
+@media (max-width: 1100px) {
+  .media-row__facts {
+    grid-template-columns: auto 1fr;
+  }
+}
+
+/* ---------- Pendrive ---------- */
+.req-list,
+.step-list,
+.legend-list,
+.folder-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.req-list li {
+  display: flex;
+  gap: 12px;
+}
+
+.req-list li > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent-text);
+}
+
+.req-list__title {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.req-list__detail {
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.step-list {
+  gap: 8px;
+}
+
+.step-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+}
+
+.step-list__num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.step-list__label {
+  flex: 1;
+  font-size: 13px;
+}
+
+/* ---------- Legendas ---------- */
+.legend-list li {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  align-items: start;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.legend-list .badge {
+  justify-self: start;
+}
+
+/* ---------- Backup usuário ---------- */
+.folder-list {
+  gap: 6px;
+}
+
+.folder-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  cursor: pointer;
+  transition: border-color 0.1s, background 0.1s;
+}
+
+.folder-item:hover {
+  border-color: var(--border-strong);
+  background: var(--panel-hover);
+}
+
+.folder-item.is-checked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.folder-item__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--panel-raised);
+  color: var(--text-dim);
+}
+
+.folder-item.is-checked .folder-item__icon {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.folder-item__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.folder-item__label {
+  font-weight: 600;
+  font-size: var(--fs-body);
+}
+
+.folder-item__path {
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+.folder-item__size {
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+/* ---------- Saúde do HD ---------- */
+.disk-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+
+/* O exemplo é visualmente diferente de um dado real: borda tracejada e listras. */
+.disk-card.is-example {
+  border: 1px dashed color-mix(in srgb, var(--error) 55%, var(--border));
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 14px, color-mix(in srgb, var(--error) 4%, transparent) 14px 28px),
+    var(--panel);
+}
+
+.disk-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.disk-card__head > svg {
+  flex: none;
+  color: var(--accent-text);
+}
+
+.disk-card.is-example .disk-card__head > svg {
+  color: var(--error);
+}
+
+.disk-card__title {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.disk-card__title .mono {
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.disk-card__metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px;
+}
+
+.disk-card__metrics dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.disk-card__metrics dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .iso-choices {
+    grid-template-columns: 1fr;
+  }
+
+  .disk-card__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .legend-list li {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

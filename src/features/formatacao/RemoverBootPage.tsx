@@ -1,22 +1,61 @@
+import { useState } from "react";
+import { Icon } from "../../components/common/Icon";
 import { Badge, type BadgeKind } from "../../components/feature/Badge";
-import { EmptyState } from "../../components/feature/EmptyState";
+import { useCurrentFeature } from "../../components/feature/FeatureContext";
 import { Notice } from "../../components/feature/Notice";
 import { Panel } from "../../components/feature/Panel";
 import { PendingAction } from "../../components/feature/PendingAction";
+import { readBootEntries } from "../../boot/api";
+import { loadBootEntries, type BootReadState } from "../../boot/reader";
+import { useSessionState } from "../../lib/sessionState";
+import { useLog } from "../../logging/LogProvider";
+import { BootEntriesTable } from "./BootEntriesTable";
 import "./formatacao.css";
 
 const LEGEND: { kind: BadgeKind; label: string; detail: string }[] = [
-  { kind: "ok", label: "Em uso", detail: "Entrada do sistema que está em execução." },
+  { kind: "ok", label: "Em uso", detail: "Entrada desta inicialização, confirmada pelo identificador informado pelo Windows." },
   { kind: "neutral", label: "Padrão", detail: "Entrada iniciada automaticamente pelo Gerenciador de Inicialização." },
-  { kind: "warn", label: "Possivelmente órfã", detail: "Aponta para um disco, partição ou VHD que não foi encontrado." },
-  { kind: "pending", label: "Não verificada", detail: "Estado inicial; nenhuma conclusão sem leitura real." },
+  { kind: "neutral", label: "Menu nº", detail: "Posição no menu do Gerenciador de Inicialização do Windows." },
+  { kind: "warn", label: "UEFI", detail: "Entrada mantida pelo firmware (NVRAM). Alterá-la afeta a UEFI do computador." },
+  { kind: "pending", label: "Fora dos menus", detail: "Existe no BCD, mas não aparece em nenhum menu." },
+  { kind: "pending", label: "Possivelmente órfã", detail: "Não avaliada nesta versão: exige interpretar o disco/partição de cada entrada." },
 ];
 
 export function RemoverBootPage() {
+  const logger = useLog();
+  const { feature, runtime } = useCurrentFeature();
+  const prefix = `[${feature.code}]`;
+  const desktop = runtime === "tauri";
+  // A última leitura fica na sessão; nada é lido automaticamente ao abrir a tela.
+  const [read, setRead] = useSessionState<BootReadState>("a3.read", { status: "never" });
+  const [loading, setLoading] = useState(false);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      setRead(await loadBootEntries(readBootEntries, logger, prefix));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const report = read.status === "ok" ? read.report : null;
+  const badge =
+    report === null ? (
+      <Badge kind="pending">Não lido</Badge>
+    ) : report.status === "ok" ? (
+      <Badge kind="real">{report.entries.length} entrada(s) lida(s)</Badge>
+    ) : report.status === "needsAdmin" ? (
+      <Badge kind="warn">Requer administrador</Badge>
+    ) : (
+      <Badge kind="error">Não lido</Badge>
+    );
+
   return (
     <div className="stack">
       <Notice variant="safe" title="Tela somente leitura.">
-        Esta tela não remove entradas, não edita o BCD e não modifica o carregador de inicialização.
+        "Carregar lista" apenas consulta o BCD: nenhuma entrada é removida ou editada, e o carregador de inicialização, a
+        partição EFI e a UEFI não são modificados.
       </Notice>
 
       <div className="grid-2">
@@ -32,7 +71,8 @@ export function RemoverBootPage() {
               ferramentas de mídia virtual. Elas apontam para locais que já não existem.
             </p>
             <p>
-              Em computadores UEFI, o firmware também mantém suas próprias entradas (NVRAM), separadas do BCD.
+              Em computadores UEFI, o firmware também mantém suas próprias entradas (NVRAM), separadas do BCD. Ler o BCD
+              exige executar o app como administrador.
             </p>
           </div>
         </Panel>
@@ -52,37 +92,63 @@ export function RemoverBootPage() {
       <Panel
         title="Diagnóstico (somente leitura)"
         icon="search"
-        badge={<Badge kind="pending">Integração pendente</Badge>}
+        badge={badge}
         actions={
-          <PendingAction
-            size="sm"
-            icon="search"
-            label="Executar diagnóstico"
-            reason="leitura do BCD ainda não implementada (será somente leitura e exigirá permissão de administrador)."
-          />
+          desktop ? (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => void load()} disabled={loading} aria-busy={loading}>
+              <Icon name="search" size={13} />
+              {loading ? "Lendo…" : report ? "Recarregar lista" : "Carregar lista"}
+            </button>
+          ) : (
+            <PendingAction size="sm" icon="search" label="Carregar lista" reason="disponível apenas no aplicativo desktop." />
+          )
         }
       >
-        <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Identificador</th>
-                <th>Descrição</th>
-                <th>Dispositivo</th>
-                <th>Tipo</th>
-                <th>Situação</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="data-table__empty">
-                <td colSpan={5}>
-                  <EmptyState icon="boot" title="Nenhuma entrada lida">
-                    O diagnóstico ainda não foi implementado. Nenhuma informação do BCD foi consultada.
-                  </EmptyState>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div className="stack">
+          {report && (
+            <dl className="kv">
+              <dt>Firmware</dt>
+              <dd>{report.firmware ?? <span className="boot-na">Não identificado</span>}</dd>
+              <dt>Entrada atual</dt>
+              <dd>
+                {report.currentId ? <span className="mono">{report.currentId}</span> : <span className="boot-na">Não informada pelo Windows</span>}
+                {report.status === "ok" && report.currentId && !report.currentFound && " (não encontrada no BCD lido)"}
+              </dd>
+              {report.status === "ok" && (
+                <>
+                  <dt>Tempo do menu</dt>
+                  <dd>{report.timeoutSeconds !== null ? `${report.timeoutSeconds} s` : <span className="boot-na">Não informado</span>}</dd>
+                </>
+              )}
+              <dt>Lido em</dt>
+              <dd>
+                {new Date(report.readAtMs).toLocaleString("pt-BR")} ·{" "}
+                {report.elevated === null ? "privilégios não identificados" : report.elevated ? "app como administrador" : "app sem privilégios de administrador"}
+              </dd>
+            </dl>
+          )}
+          {report?.status === "needsAdmin" && (
+            <Notice variant="warn" title="Requer administrador.">
+              {report.detail}
+            </Notice>
+          )}
+          {read.status === "error" && (
+            <Notice variant="warn" title="Não foi possível carregar a lista.">
+              {read.message}
+            </Notice>
+          )}
+          <BootEntriesTable report={report} />
+          {report?.status === "ok" && report.hiddenObjects > 0 && (
+            <p className="text-dim text-small" style={{ margin: 0 }}>
+              {report.hiddenObjects} objeto(s) de configuração do BCD (configurações herdadas e dispositivos) não são
+              entradas de menu e não são listados.
+            </p>
+          )}
+          <div className="toolbar">
+            <span className="text-dim text-small">A remoção de entradas não está disponível nesta etapa.</span>
+            <span className="toolbar__spacer" />
+            <PendingAction label="Remover entrada" icon="trash" reason="remoção de entradas BCD não implementada nesta etapa (somente leitura)." />
+          </div>
         </div>
       </Panel>
 

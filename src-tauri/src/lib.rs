@@ -15,6 +15,7 @@
 //! Plugins: `opener` é usado apenas pelo Rust. A interface não recebe
 //! permissões `opener:*` (ver capabilities/default.json).
 
+mod bcd;
 mod health;
 mod logging;
 mod media;
@@ -53,7 +54,8 @@ pub fn run() {
             media::select_iso,
             media::clear_iso,
             media::list_media_candidates,
-            health::read_disk_health
+            health::read_disk_health,
+            bcd::read_boot_entries
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o JP Windows Toolkit");

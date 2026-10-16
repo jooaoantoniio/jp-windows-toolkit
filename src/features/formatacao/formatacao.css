@@ -576,3 +576,30 @@
     gap: 4px;
   }
 }
+
+/* ---------- Remover Boot (A3) ---------- */
+.boot-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.boot-alias {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.boot-id {
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+.boot-na {
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+.data-table tr.is-current td {
+  background: var(--accent-soft);
+}

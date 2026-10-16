@@ -23,6 +23,11 @@ function parseEntry(v: unknown): BootEntry | null {
   if (!(v.objectType === null || (nonNegInt(v.objectType) && v.objectType <= 0xffffffff))) return null;
   if (!posIntOrNull(v.menuPosition) || !posIntOrNull(v.firmwarePosition)) return null;
   if (typeof v.isDefault !== "boolean" || typeof v.inToolsMenu !== "boolean" || typeof v.isCurrent !== "boolean") return null;
+  if (typeof v.removable !== "boolean" || !Array.isArray(v.protections) || !v.protections.every((p) => typeof p === "string" && p.trim() !== "")) return null;
+  if (!(v.role === null || v.role === "recovery" || v.role === "resume")) return null;
+  // "Removível" ⇔ nenhuma proteção; e nunca para entradas essenciais ou de finalidade incerta (2ª camada).
+  if (v.removable !== (v.protections.length === 0)) return null;
+  if (v.removable && !isRemovableShape(kind, v)) return null;
   return {
     id: v.id,
     alias: v.alias as string | null,
@@ -37,7 +42,32 @@ function parseEntry(v: unknown): BootEntry | null {
     firmwarePosition: v.firmwarePosition as number | null,
     inToolsMenu: v.inToolsMenu,
     isCurrent: v.isCurrent,
+    removable: v.removable,
+    protections: [...(v.protections as string[])],
+    role: v.role as "recovery" | "resume" | null,
   };
+}
+
+/** Uma entrada só pode ser "removível" se for um Carregador do Windows comum, identificado e sem vínculos. */
+function isRemovableShape(kind: string, v: Obj): boolean {
+  return (
+    kind === "osloader" &&
+    v.isCurrent === false &&
+    v.isDefault === false &&
+    v.inToolsMenu === false &&
+    v.alias === null &&
+    typeof v.description === "string" &&
+    v.description.trim() !== "" &&
+    v.role === null
+  );
+}
+
+/**
+ * A futura remoção deverá passar por aqui: só uma entrada "removível" de uma leitura completa,
+ * com a entrada em execução confirmada. Nesta versão, nenhuma remoção é executada.
+ */
+export function canRemove(entry: BootEntry, report: BcdReport): boolean {
+  return report.status === "ok" && report.currentFound && entry.removable && entry.protections.length === 0 && isRemovableShape(entry.kind, entry as unknown as Obj);
 }
 
 export function parseBcdReport(v: unknown): BcdReport | null {
@@ -64,6 +94,8 @@ export function parseBcdReport(v: unknown): BcdReport | null {
   if (current.length === 1 && current[0].id !== v.currentId) return null;
   if (defaults.length === 1 && defaults[0].id !== v.defaultId) return null;
   if (v.currentFound !== (current.length === 1)) return null;
+  // Sem a entrada em execução confirmada, nada pode ser removível.
+  if (!v.currentFound && list.some((e) => e.removable)) return null;
 
   return {
     readAtMs: v.readAtMs,

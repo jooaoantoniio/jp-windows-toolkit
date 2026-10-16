@@ -11,8 +11,32 @@ function Situation({ e }: { e: BootEntry }) {
   if (e.inToolsMenu) badges.push(<Badge key="tools" kind="neutral">Ferramentas</Badge>);
   if (e.firmwarePosition !== null) badges.push(<Badge key="fw" kind="neutral">Firmware nº {e.firmwarePosition}</Badge>);
   if (e.kind === "firmware") badges.push(<Badge key="uefi" kind="warn" title="Entrada mantida pelo firmware (NVRAM)">UEFI</Badge>);
+  if (e.role === "recovery") badges.push(<Badge key="re" kind="ok" title="Ambiente de Recuperação do Windows">Recuperação (WinRE)</Badge>);
+  if (e.role === "resume") badges.push(<Badge key="rs" kind="ok" title="Usada para voltar da hibernação">Hibernação</Badge>);
   if (badges.length === 0) badges.push(<Badge key="out" kind="pending">Fora dos menus</Badge>);
-  return <span className="boot-badges">{badges}</span>;
+  return (
+    <div className="boot-situation">
+      <span className="boot-badges">{badges}</span>
+      {e.removable ? (
+        <span className="boot-protect is-removable">
+          <Badge kind="neutral" title="Passou em todas as proteções. A remoção não está disponível nesta versão.">
+            Removível (desabilitado)
+          </Badge>
+        </span>
+      ) : (
+        <span className="boot-protect">
+          <Badge kind="error" title="Remoção bloqueada">
+            Protegida
+          </Badge>
+          <ul className="boot-reasons">
+            {e.protections.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </span>
+      )}
+    </div>
+  );
 }
 
 export function BootEntriesTable({ report }: { report: BcdReport | null }) {

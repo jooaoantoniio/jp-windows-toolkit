@@ -9,6 +9,7 @@
 //! entrada usada nesta inicialização (NtQuerySystemInformation, SystemBootEnvironmentInformation).
 
 mod parse;
+mod protect;
 
 use parse::{build_store, BootEntry, RawObject};
 use serde::Serialize;

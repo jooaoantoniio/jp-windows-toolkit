@@ -23,6 +23,12 @@ export interface BootEntry {
   inToolsMenu: boolean;
   /** Entrada usada nesta inicialização (identificador informado pelo Windows). */
   isCurrent: boolean;
+  /** Passou em TODAS as proteções. Mesmo assim, a remoção continua desabilitada nesta versão. */
+  removable: boolean;
+  /** Motivos do bloqueio (vazio somente quando `removable`). */
+  protections: string[];
+  /** Papel identificado: ambiente de recuperação (WinRE/WinPE) ou retomada da hibernação. */
+  role: "recovery" | "resume" | null;
 }
 
 export interface BcdReport {

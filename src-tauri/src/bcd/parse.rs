@@ -60,6 +60,12 @@ pub struct BootEntry {
     pub in_tools_menu: bool,
     /// É a entrada usada nesta inicialização (identificador informado pelo Windows).
     pub is_current: bool,
+    /// Passa em TODAS as proteções (ver protect.rs). A remoção continua desabilitada nesta versão.
+    pub removable: bool,
+    /// Motivos do bloqueio (vazio somente se `removable`).
+    pub protections: Vec<String>,
+    /// Papel identificado: "recovery" (WinRE/WinPE) ou "resume" (hibernação).
+    pub role: Option<&'static str>,
 }
 
 /// Resultado da interpretação (o estado da leitura fica no módulo pai).
@@ -158,7 +164,7 @@ fn as_string(v: Option<&RawValue>) -> Option<String> {
     }
 }
 
-fn as_list(v: Option<&RawValue>) -> Vec<String> {
+pub(super) fn as_list(v: Option<&RawValue>) -> Vec<String> {
     match v {
         Some(RawValue::MultiSz(l)) => l.iter().filter_map(|s| normalize_guid(s)).collect(),
         Some(RawValue::Sz(s)) => normalize_guid(s).into_iter().collect(),
@@ -244,6 +250,9 @@ pub fn build_store(objects: &[RawObject], current_id: Option<&str>) -> ParsedSto
             firmware_position: pos(&fw_order, &id),
             in_tools_menu: tools.contains(&id),
             is_current: current_id == Some(id.as_str()),
+            removable: false,
+            protections: Vec::new(),
+            role: None,
             id,
         });
     }
@@ -261,6 +270,7 @@ pub fn build_store(objects: &[RawObject], current_id: Option<&str>) -> ParsedSto
     };
     entries.sort_by_key(rank);
     let current_found = current_id.is_some_and(|c| entries.iter().any(|e| e.id == c));
+    super::protect::apply(objects, &mut entries, current_found);
     ParsedStore { entries, default_id, timeout_seconds, hidden_objects: hidden, current_found }
 }
 

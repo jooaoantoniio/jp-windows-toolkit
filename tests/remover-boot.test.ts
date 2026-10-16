@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
 import { readBootEntries, type BcdResult } from "../src/boot/api";
 import { loadBootEntries, type BootLogger } from "../src/boot/reader";
-import { parseBcdReport } from "../src/boot/validate";
+import { canRemove, parseBcdReport } from "../src/boot/validate";
 import { BootEntriesTable } from "../src/features/formatacao/BootEntriesTable";
 
 let fail = 0;
@@ -20,7 +20,7 @@ const BOOTMGR = "{9dea862c-5cdd-4e70-acc1-f32b344d4795}";
 const entry = (o: Record<string, unknown>): Record<string, unknown> => ({
   id: CUR, alias: null, description: "Windows 11", kind: "osloader", kindLabel: "Carregador do Windows", objectType: 0x10200003,
   path: "\\WINDOWS\\system32\\winload.efi", systemRoot: "\\WINDOWS", isDefault: false, menuPosition: null, firmwarePosition: null,
-  inToolsMenu: false, isCurrent: false, ...o,
+  inToolsMenu: false, isCurrent: false, removable: false, protections: ["Teste: protegida."], role: null, ...o,
 });
 const okReport = (o: Record<string, unknown> = {}): Record<string, unknown> => ({
   readAtMs: 1, status: "ok", detail: null, errorCode: null, elevated: true, firmware: "UEFI", currentId: CUR, currentFound: true,
@@ -65,7 +65,8 @@ const bad: [string, unknown][] = [
 for (const [n, v] of bad) check(`recusado: ${n}`, parseBcdReport(v) === null);
 
 console.log("--- Exibição (tabela renderizada) ---");
-const text = (r: unknown) => renderToStaticMarkup(createElement(BootEntriesTable, { report: r as never })).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+const text = (r: unknown) =>
+  renderToStaticMarkup(createElement(BootEntriesTable, { report: r as never })).replace(/<[^>]+>/g, " ").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ");
 const t = text(ok);
 check("identificador, alias, descrição e tipo exibidos", t.includes("{bootmgr}") && t.includes(BOOTMGR) && t.includes("Windows Boot Manager") && t.includes("Carregador do Windows"));
 check("entrada atual marcada 'Em uso' + 'Padrão' + 'Menu nº 1'", /Windows 11 .*Em uso Padrão Menu nº 1/.test(t));
@@ -106,6 +107,55 @@ check("console: falha registrada como erro", rErr.status === "error" && d.lines.
 const e = mk();
 const rNa = await loadBootEntries(readBootEntries, e.log, "[A3]");
 check("fora do desktop: indisponível", rNa.status === "unavailable" && e.lines.some(([lv, , o]) => lv === "warning" && (o as { tag?: string }).tag === "indisponivel"));
+
+console.log("--- Proteções (dados sintéticos) ---");
+const WINRE = "{20000000-0000-4000-8000-000000000001}";
+const RESUME = "{30000000-0000-4000-8000-000000000001}";
+const OLDOS = "{10000000-0000-4000-8000-000000000002}";
+const protReport = (extra: Record<string, unknown>[] = [], o: Record<string, unknown> = {}) =>
+  okReport({
+    entries: [
+      ...(okReport().entries as Record<string, unknown>[]).slice(0, 2).map((e) => ({ ...e, protections: ["Essencial."] })),
+      entry({ id: WINRE, description: "Windows Recovery Environment", role: "recovery", protections: ['Ambiente de Recuperação (WinRE) usado por "Windows 11".', "Inicia um ambiente WinPE/WinRE (recuperação do Windows)."] }),
+      entry({ id: RESUME, description: "Windows Resume Application", kind: "resume", kindLabel: "Retomada da hibernação", role: "resume", protections: ["Retomada da hibernação do Windows.", 'Retomada da hibernação usada por "Windows 11".'] }),
+      entry({ id: OLDOS, description: "Windows 10 (instalação antiga)", menuPosition: 2, removable: true, protections: [] }),
+      ...extra,
+    ],
+    ...o,
+  });
+const pr = parseBcdReport(protReport());
+check("leitura com proteções aceita", pr?.entries.length === 5);
+const winre = pr?.entries.find((e) => e.id === WINRE);
+check("WinRE: protegido, papel 'recovery', motivos preservados", winre?.removable === false && winre.role === "recovery" && winre.protections.length === 2);
+check("hibernação: protegida, papel 'resume'", pr?.entries.find((e) => e.id === RESUME)?.removable === false && pr?.entries.find((e) => e.id === RESUME)?.role === "resume");
+const old = pr!.entries.find((e) => e.id === OLDOS)!;
+check("Windows antigo sem vínculos: removível (só elegível)", old.removable && old.protections.length === 0 && canRemove(old, pr!));
+check("canRemove é falso para entrada protegida", !canRemove(winre!, pr!) && !canRemove(pr!.entries.find((e) => e.isCurrent)!, pr!));
+// 2ª camada: o frontend recusa a resposta inteira se o backend marcar algo essencial como removível.
+const tamper: [string, Record<string, unknown>][] = [
+  ["removível COM motivos", entry({ id: "{70000000-0000-4000-8000-000000000001}", removable: true, protections: ["x"] })],
+  ["protegida SEM motivos", entry({ id: "{70000000-0000-4000-8000-000000000002}", removable: false, protections: [] })],
+  ["WinRE marcado removível", entry({ id: "{70000000-0000-4000-8000-000000000003}", role: "recovery", removable: true, protections: [] })],
+  ["hibernação marcada removível", entry({ id: "{70000000-0000-4000-8000-000000000004}", kind: "resume", kindLabel: "Retomada", removable: true, protections: [] })],
+  ["firmware (UEFI) marcado removível", entry({ id: "{70000000-0000-4000-8000-000000000005}", kind: "firmware", kindLabel: "UEFI", removable: true, protections: [] })],
+  ["{bootmgr} marcado removível", entry({ id: "{70000000-0000-4000-8000-000000000006}", alias: "{bootmgr}", kind: "bootmgr", kindLabel: "Gerenciador", removable: true, protections: [] })],
+  ["tipo desconhecido marcado removível", entry({ id: "{70000000-0000-4000-8000-000000000007}", kind: "unknown", kindLabel: "?", removable: true, protections: [] })],
+  ["legado marcado removível", entry({ id: "{70000000-0000-4000-8000-000000000008}", kind: "legacy", kindLabel: "NTLDR", removable: true, protections: [] })],
+  ["sem descrição marcado removível", entry({ id: "{70000000-0000-4000-8000-000000000009}", description: null, removable: true, protections: [] })],
+  ["ferramenta marcada removível", entry({ id: "{70000000-0000-4000-8000-00000000000a}", inToolsMenu: true, removable: true, protections: [] })],
+  ["motivo vazio", entry({ id: "{70000000-0000-4000-8000-00000000000b}", protections: ["  "] })],
+  ["papel desconhecido", entry({ id: "{70000000-0000-4000-8000-00000000000c}", role: "boot" })],
+];
+for (const [n, e] of tamper) check(`recusado: ${n}`, parseBcdReport(protReport([e])) === null);
+check("recusado: entrada atual/padrão marcada removível", parseBcdReport(okReport({ entries: [entry({ isCurrent: true, isDefault: true, menuPosition: 1, removable: true, protections: [] })] })) === null);
+check("recusado: removível sem a entrada atual confirmada", parseBcdReport(okReport({ currentFound: false, defaultId: null, entries: [entry({ id: OLDOS, removable: true, protections: [] })] })) === null);
+const tp = text(pr);
+check("tabela: WinRE com selo 'Recuperação (WinRE)', 'Protegida' e motivo", /Windows Recovery Environment .*Recuperação \(WinRE\).*Protegida .*usado por "Windows 11"/.test(tp));
+check("tabela: hibernação com selo 'Hibernação' e 'Protegida'", /Windows Resume Application .*Hibernação .*Protegida/.test(tp));
+check("tabela: elegível aparece como 'Removível (desabilitado)', sem botão", tp.includes("Removível (desabilitado)") && !/<button/.test(renderToStaticMarkup(createElement(BootEntriesTable, { report: pr }))));
+const lp = mk();
+await loadBootEntries(async () => ({ status: "ok", report: pr! }), lp.log, "[A3]");
+check("console: resumo das proteções", lp.lines.some(([lv, m]) => lv === "success" && /Proteções: 4 protegida\(s\), 1 elegível\(is\) para remoção futura \(remoção desabilitada\)/.test(m)));
 
 console.log("--- Código: somente leitura ---");
 const page = read("src/features/formatacao/RemoverBootPage.tsx");

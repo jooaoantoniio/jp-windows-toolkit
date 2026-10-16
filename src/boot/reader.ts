@@ -50,9 +50,11 @@ export async function loadBootEntries(query: () => Promise<BcdResult>, log: Boot
       const inMenu = rep.entries.filter((e) => e.menuPosition !== null).length;
       const current = rep.entries.find((e) => e.isCurrent);
       const def = rep.entries.find((e) => e.isDefault);
+      const removable = rep.entries.filter((e) => e.removable).length;
       log.success(
         `${prefix} ${rep.entries.length} entrada(s) lida(s), ${inMenu} no menu do Windows. ` +
-          `Atual: ${current ? entryName(current) : "não identificada"}. Padrão: ${def ? entryName(def) : "não informada"}.`,
+          `Atual: ${current ? entryName(current) : "não identificada"}. Padrão: ${def ? entryName(def) : "não informada"}. ` +
+          `Proteções: ${rep.entries.length - removable} protegida(s), ${removable} elegível(is) para remoção futura (remoção desabilitada).`,
         op,
       );
       if (rep.currentId && !rep.currentFound) {

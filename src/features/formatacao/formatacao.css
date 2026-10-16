@@ -603,3 +603,21 @@
 .data-table tr.is-current td {
   background: var(--accent-soft);
 }
+
+.boot-situation {
+  display: grid;
+  gap: 6px;
+}
+
+.boot-protect {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.boot-reasons {
+  margin: 0;
+  padding-left: 16px;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}

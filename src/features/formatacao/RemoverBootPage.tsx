@@ -17,7 +17,11 @@ const LEGEND: { kind: BadgeKind; label: string; detail: string }[] = [
   { kind: "neutral", label: "Padrão", detail: "Entrada iniciada automaticamente pelo Gerenciador de Inicialização." },
   { kind: "neutral", label: "Menu nº", detail: "Posição no menu do Gerenciador de Inicialização do Windows." },
   { kind: "warn", label: "UEFI", detail: "Entrada mantida pelo firmware (NVRAM). Alterá-la afeta a UEFI do computador." },
-  { kind: "pending", label: "Fora dos menus", detail: "Existe no BCD, mas não aparece em nenhum menu." },
+  { kind: "ok", label: "Recuperação (WinRE)", detail: "Ambiente de Recuperação do Windows: protegido, mesmo fora dos menus." },
+  { kind: "ok", label: "Hibernação", detail: "Retomada da hibernação do Windows: protegida, mesmo fora dos menus." },
+  { kind: "pending", label: "Fora dos menus", detail: "Existe no BCD, mas não aparece em nenhum menu (não significa que sobrou)." },
+  { kind: "error", label: "Protegida", detail: "Remoção bloqueada; os motivos aparecem na própria linha. Na dúvida, a entrada é protegida." },
+  { kind: "neutral", label: "Removível (desabilitado)", detail: "Passou em todas as proteções. A remoção ainda não está disponível." },
   { kind: "pending", label: "Possivelmente órfã", detail: "Não avaliada nesta versão: exige interpretar o disco/partição de cada entrada." },
 ];
 

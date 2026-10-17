@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server.browser";
 import { FeatureContext } from "../src/components/feature/FeatureContext";
 import { SECTIONS } from "../src/data/sections";
 import { listDevices, type DeviceResult } from "../src/devices/api";
-import { filterDevices, loadDevices, summarize, type DeviceLogger } from "../src/devices/inventory";
+import { emptyHint, filterDevices, loadDevices, summarize, type DeviceLogger } from "../src/devices/inventory";
 import { parseDeviceReport } from "../src/devices/validate";
 import { FEATURE_PAGES } from "../src/features";
 import { DispositivosDriversPage } from "../src/features/sistema/DispositivosDriversPage";
@@ -72,6 +72,11 @@ check("busca por INF", JSON.stringify(names({ query: "OEM4", status: "todos", sh
 check("busca por ID da instância", JSON.stringify(names({ query: "ven_10ec", status: "todos", showHidden: false })) === JSON.stringify(["Controlador Ethernet"]));
 const hiddenProblem = parseDeviceReport(report([{ ...noDriver(), hidden: true }]))!.devices;
 check("dispositivo com problema nunca é escondido pela opção de ocultos", filterDevices(hiddenProblem, { query: "", status: "todos", showHidden: false }).length === 1);
+
+check("contagem de 'Todos' respeita ocultos (igual à tabela)", filterDevices(all, { query: "", status: "todos", showHidden: false }).length === 3 && filterDevices(all, { query: "", status: "todos", showHidden: true }).length === 5);
+check("tabela vazia em 'Exigem atenção' não sugere mostrar ocultos", !emptyHint("atencao", "", false).body.includes("ocultos") && emptyHint("atencao", "", false).body.includes("nenhum dispositivo"));
+check("tabela vazia por busca cita o termo", emptyHint("todos", " razer ", false).body.includes('"razer"'));
+check("tabela vazia sem ocultos sugere a opção", emptyHint("ok", "", false).body.includes("Mostrar ocultos"));
 
 console.log("--- Fluxo de 'Atualizar lista' ---");
 const mkLog = () => {

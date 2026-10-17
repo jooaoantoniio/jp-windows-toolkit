@@ -118,3 +118,14 @@ export async function loadDevices(query: () => Promise<DeviceResult>, log: Devic
   }
   return { status: "ok", report: r.report };
 }
+
+/** Texto da tabela vazia, conforme o que está filtrando. */
+export function emptyHint(status: StatusFilter, query: string, showHidden: boolean): { title: string; body: string } {
+  if (query.trim()) return { title: "Nenhum dispositivo encontrado", body: `Nenhum resultado para "${query.trim()}" nesta situação.` };
+  if (status === "atencao" || status === "problem" || status === "disabled" || status === "unknown") {
+    return { title: "Nenhum dispositivo nesta situação", body: "Segundo o Windows, nenhum dispositivo está nesta situação agora." };
+  }
+  return showHidden
+    ? { title: "Nenhum dispositivo nesta situação", body: "O Windows não informou dispositivos nesta situação." }
+    : { title: "Nenhum dispositivo visível", body: 'Marque "Mostrar ocultos e desconectados" para ver os demais.' };
+}

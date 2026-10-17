@@ -7,7 +7,7 @@ import { Notice } from "../../components/feature/Notice";
 import { Panel } from "../../components/feature/Panel";
 import { PendingAction } from "../../components/feature/PendingAction";
 import { listDevices } from "../../devices/api";
-import { filterDevices, loadDevices, STATUS_META, summarize, type DeviceReadState, type StatusFilter } from "../../devices/inventory";
+import { emptyHint, filterDevices, loadDevices, STATUS_META, summarize, type DeviceReadState, type StatusFilter } from "../../devices/inventory";
 import type { DeviceInfo } from "../../devices/types";
 import { useSessionState } from "../../lib/sessionState";
 import { useLog } from "../../logging/LogProvider";
@@ -52,8 +52,8 @@ export function DispositivosDriversPage() {
   const report = read.status === "ok" ? read.report : null;
   const summary = useMemo(() => (report ? summarize(report.devices) : null), [report]);
   const rows = useMemo(() => (report ? filterDevices(report.devices, { query, status, showHidden }) : []), [report, query, status, showHidden]);
-  const count = (f: StatusFilter) =>
-    !summary ? null : f === "todos" ? summary.total : f === "atencao" ? summary.attention : summary.byStatus[f];
+  // Contagem igual ao que a tabela mostraria com o filtro (respeita "Mostrar ocultos e desconectados").
+  const count = (f: StatusFilter) => (report ? filterDevices(report.devices, { query: "", status: f, showHidden }).length : null);
 
   return (
     <div className="stack">
@@ -140,7 +140,15 @@ export function DispositivosDriversPage() {
             </div>
           )}
 
-          <DeviceTable rows={rows} report={!!report} loading={loading} desktop={desktop} open={open} onToggle={(id) => setOpen(open === id ? null : id)} />
+          <DeviceTable
+            rows={rows}
+            report={!!report}
+            emptyHint={emptyHint(status, query, showHidden)}
+            loading={loading}
+            desktop={desktop}
+            open={open}
+            onToggle={(id) => setOpen(open === id ? null : id)}
+          />
           {report && rows.length > 0 && (
             <p className="text-dim text-small" style={{ margin: 0 }}>
               {rows.length} de {summary!.total} exibido(s). Dispositivos com problema ou desativados aparecem sempre, mesmo ocultos.
@@ -166,19 +174,20 @@ export function DispositivosDriversPage() {
 interface TableProps {
   rows: DeviceInfo[];
   report: boolean;
+  emptyHint: { title: string; body: string };
   loading: boolean;
   desktop: boolean;
   open: string | null;
   onToggle: (id: string) => void;
 }
 
-function DeviceTable({ rows, report, loading, desktop, open, onToggle }: TableProps) {
+function DeviceTable({ rows, report, emptyHint, loading, desktop, open, onToggle }: TableProps) {
   const empty = !report
     ? {
         title: loading ? "Lendo dispositivos…" : "Lista não carregada",
         body: desktop ? 'Clique em "Carregar lista" para ler os dispositivos deste computador.' : "A leitura funciona apenas no aplicativo desktop.",
       }
-    : { title: "Nenhum dispositivo corresponde ao filtro", body: "Ajuste a busca, a situação ou marque \"Mostrar ocultos e desconectados\"." };
+    : emptyHint;
 
   return (
     <div className="data-table-wrap">

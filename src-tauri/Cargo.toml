@@ -34,6 +34,8 @@ windows-sys = { version = "0.61", features = [
   "Win32_Storage_FileSystem",
   "Win32_UI_Controls_Dialogs",
   "Win32_Devices_DeviceAndDriverInstallation",
+  # B2: propriedades PnP dos dispositivos (DEVPKEY_*).
+  "Win32_Devices_Properties",
   "Win32_System_Com",
   # A4: seletor de pastas (Shell) e leitura da saída do DISM (página de código OEM).
   "Win32_UI_Shell",

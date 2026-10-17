@@ -10,7 +10,8 @@
 //!   identificação (somente leitura; nenhuma operação de gravação existe);
 //! - `check_driver_backup` / `pick_backup_folder` / `export_drivers` /
 //!   `open_driver_backup_folder`: A4, exportação dos drivers de terceiros com
-//!   o DISM (apenas cópia; nenhum driver é removido ou alterado).
+//!   o DISM (apenas cópia; nenhum driver é removido ou alterado);
+//! - `list_devices`: B2, inventário PnP de dispositivos e drivers (leitura).
 //!
 //! Novas operações devem ser adicionadas em módulos separados, começando pelas
 //! de somente leitura, e registradas explicitamente em `generate_handler!`.
@@ -19,6 +20,7 @@
 //! permissões `opener:*` (ver capabilities/default.json).
 
 mod bcd;
+mod devices;
 mod drivers;
 mod health;
 mod logging;
@@ -64,7 +66,8 @@ pub fn run() {
             drivers::check_driver_backup,
             drivers::pick_backup_folder,
             drivers::export_drivers,
-            drivers::open_driver_backup_folder
+            drivers::open_driver_backup_folder,
+            devices::list_devices
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o JP Windows Toolkit");

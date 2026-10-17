@@ -22,6 +22,10 @@ interface OperationViewProps {
   onReset: () => void;
   /** Exemplo visual: botões inertes e sem relógio real. */
   example?: boolean;
+  /** Texto do botão de iniciar (padrão: "Iniciar"). */
+  startLabel?: string;
+  /** Pré-requisito não atendido: o botão de iniciar fica desabilitado com este motivo. */
+  startDisabledReason?: string | null;
 }
 
 function useElapsed(startedAt: number | null, finishedAt: number | null, active: boolean): number | null {
@@ -52,6 +56,8 @@ export function OperationView({
   onCancel,
   onReset,
   example = false,
+  startLabel = "Iniciar",
+  startDisabledReason = null,
 }: OperationViewProps) {
   const active = state.status === "running" || state.status === "cancelling";
   const terminal = state.status === "succeeded" || state.status === "failed" || state.status === "cancelled";
@@ -106,7 +112,9 @@ export function OperationView({
       {state.status === "idle" && !example && (
         <p className="op-view__idle">
           {available
-            ? "Pronta para iniciar."
+            ? startDisabledReason
+              ? startDisabledReason
+              : "Pronta para iniciar."
             : "Nenhuma verificação foi executada. Esta ferramenta ainda não tem implementação real autorizada."}
         </p>
       )}
@@ -131,9 +139,15 @@ export function OperationView({
               </button>
             )}
             {available ? (
-              <button type="button" className="btn btn-primary btn-sm" onClick={onStart} disabled={example}>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={onStart}
+                disabled={example || Boolean(startDisabledReason)}
+                title={startDisabledReason ?? undefined}
+              >
                 <Icon name="rocket" size={13} />
-                Iniciar
+                {startLabel}
               </button>
             ) : (
               <button

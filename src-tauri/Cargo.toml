@@ -35,6 +35,10 @@ windows-sys = { version = "0.61", features = [
   "Win32_UI_Controls_Dialogs",
   "Win32_Devices_DeviceAndDriverInstallation",
   "Win32_System_Com",
+  # A4: seletor de pastas (Shell) e leitura da saída do DISM (página de código OEM).
+  "Win32_UI_Shell",
+  "Win32_UI_Shell_Common",
+  "Win32_Globalization",
   "Win32_NetworkManagement_IpHelper",
   "Win32_NetworkManagement_Ndis",
   "Win32_Networking_WinSock",

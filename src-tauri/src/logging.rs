@@ -1,8 +1,8 @@
 //! Contrato de logs entre o backend e o console da interface.
 //!
 //! O frontend escuta o evento `LOG_EVENT` (ver `src/logging/backendBridge.ts`).
-//! Ainda não há operações que usem este módulo; ele define o formato que as
-//! funcionalidades futuras deverão seguir para reportar progresso e resultados.
+//! Usado pela A4 (backup de drivers) para reportar o andamento da exportação;
+//! novas operações devem seguir o mesmo formato.
 #![allow(dead_code)]
 
 use std::time::{SystemTime, UNIX_EPOCH};

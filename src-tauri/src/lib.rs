@@ -7,7 +7,10 @@
 //! - `open_official_link`: abre no navegador padrão a página oficial de um
 //!   programa da aba D, a partir de um identificador da lista fixa;
 //! - `select_iso` / `clear_iso` / `list_media_candidates`: A2, fase de
-//!   identificação (somente leitura; nenhuma operação de gravação existe).
+//!   identificação (somente leitura; nenhuma operação de gravação existe);
+//! - `check_driver_backup` / `pick_backup_folder` / `export_drivers` /
+//!   `open_driver_backup_folder`: A4, exportação dos drivers de terceiros com
+//!   o DISM (apenas cópia; nenhum driver é removido ou alterado).
 //!
 //! Novas operações devem ser adicionadas em módulos separados, começando pelas
 //! de somente leitura, e registradas explicitamente em `generate_handler!`.
@@ -16,6 +19,7 @@
 //! permissões `opener:*` (ver capabilities/default.json).
 
 mod bcd;
+mod drivers;
 mod health;
 mod logging;
 mod media;
@@ -46,6 +50,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .manage(media::MediaState::default())
+        .manage(drivers::DriverBackupState::default())
         .invoke_handler(tauri::generate_handler![
             ping,
             get_system_drive,
@@ -55,7 +60,11 @@ pub fn run() {
             media::clear_iso,
             media::list_media_candidates,
             health::read_disk_health,
-            bcd::read_boot_entries
+            bcd::read_boot_entries,
+            drivers::check_driver_backup,
+            drivers::pick_backup_folder,
+            drivers::export_drivers,
+            drivers::open_driver_backup_folder
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o JP Windows Toolkit");

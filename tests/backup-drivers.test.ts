@@ -136,7 +136,7 @@ check("seletor de pasta indisponível no navegador (botão pendente)", html.incl
 check("sem backup anterior: painel de resultado oculto", !plain.includes("Último backup concluído"));
 
 console.log("--- Código: segurança ---");
-const rustFiles = ["mod", "parse", "win"].map((f) => read(`src-tauri/src/drivers/${f}.rs`));
+const rustFiles = ["mod", "parse", "win"].map((f) => read(`src-tauri/src/drivers/${f}.rs`).replace(/\r\n/g, "\n"));
 const rust = rustFiles.join("\n");
 // Código de produção de cada arquivo (sem os módulos de teste, que criam e apagam pastas temporárias).
 const rustCode = rustFiles.map((s) => s.split("#[cfg(test)]\nmod tests")[0]).join("\n");

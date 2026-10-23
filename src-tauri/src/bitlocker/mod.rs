@@ -9,7 +9,7 @@
 //! conversão, de bloqueio, método de criptografia e os TIPOS dos protetores. Nunca chama métodos que
 //! revelam senhas ou chaves de recuperação, nem suspende, ativa, desativa ou altera o BitLocker.
 
-mod parse;
+pub(crate) mod parse;
 
 use crate::drivers::OpError;
 use parse::{classify_error, clean_stderr, encode_command, parse_output};

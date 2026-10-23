@@ -12,6 +12,8 @@
 //!   `open_driver_backup_folder`: A4, exportação dos drivers de terceiros com
 //!   o DISM (apenas cópia; nenhum driver é removido ou alterado);
 //! - `list_devices`: B2, inventário PnP de dispositivos e drivers (leitura);
+//! - `analyze_cleanup`: C1, tamanho das categorias de limpeza (somente leitura;
+//!   nenhum arquivo é apagado);
 //! - `scan_user_folders` / `check_user_backup` / `export_user_backup` /
 //!   `cancel_user_backup` / `open_user_backup_folder`: A5, CÓPIA das pastas do
 //!   usuário (os originais nunca são alterados nem apagados).
@@ -24,6 +26,7 @@
 
 mod bcd;
 mod bitlocker;
+mod cleanup;
 mod devices;
 mod drivers;
 mod eventlog;
@@ -63,6 +66,7 @@ pub fn run() {
         .manage(media::MediaState::default())
         .manage(drivers::DriverBackupState::default())
         .manage(userbackup::UserBackupState::default())
+        .manage(cleanup::clean::CleanupState::default())
         .invoke_handler(tauri::generate_handler![
             ping,
             get_system_drive,
@@ -85,6 +89,11 @@ pub fn run() {
             netdiag::run_connectivity_test,
             eventlog::read_critical_events,
             bitlocker::read_bitlocker,
+            cleanup::analyze_cleanup,
+            cleanup::clean::run_cleanup,
+            cleanup::clean::cancel_cleanup,
+            cleanup::optimize::list_optimization,
+            cleanup::optimize::run_optimization,
             userbackup::scan_user_folders,
             userbackup::check_user_backup,
             userbackup::export_user_backup,

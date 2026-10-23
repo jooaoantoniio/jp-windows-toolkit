@@ -18,7 +18,7 @@ const ADMIN_MANIFEST: &str = r#"<assembly xmlns="urn:schemas-microsoft-com:asm.v
 
 fn main() {
     // Só na versão final (release): no modo de desenvolvimento (`tauri dev`, `cargo run`) o Windows não
-    // consegue elevar o executável a partir de um terminal comum (erro 740). Lá, abra o terminal como administrador.
+    // consegue elevar o executável a partir de um terminal comum (erro 740). Lá, use `npm run dev:admin` (abre um terminal elevado).
     let windows = std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows");
     let release = std::env::var("PROFILE").as_deref() == Ok("release");
     if windows && release {

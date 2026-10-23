@@ -1,121 +1,12 @@
-import { useState, type ComponentType } from "react";
+import type { ComponentType } from "react";
 import { Icon } from "../../components/common/Icon";
 import { Badge } from "../../components/feature/Badge";
-import { EmptyState } from "../../components/feature/EmptyState";
 import { Notice } from "../../components/feature/Notice";
 import { Panel } from "../../components/feature/Panel";
-import { CLEANUP_CATEGORIES, PROTECTED_LOCATIONS, planOptimization } from "../../data/cleanupPlan";
-import { orDash, formatBytes } from "../../lib/format";
-import { SnapshotToolbar, SourceNotice } from "../sistema/SnapshotStatus";
-import { useSnapshotPage } from "../sistema/useSnapshotPage";
-import "../sistema/sistema.css";
 
 /** Linha "chave: não verificado" usada nas prévias de estado. */
 function NotVerified() {
   return <Badge kind="pending">Não verificado</Badge>;
-}
-
-/* ---------- Limpeza Turbo ---------- */
-function LimpezaPreview() {
-  const { snapshot, loading, refresh, demo, setDemo } = useSnapshotPage("Identificação das unidades");
-  const [selected, setSelected] = useState<Set<string>>(() => new Set(CLEANUP_CATEGORIES.map((c) => c.id)));
-  const disks = snapshot?.disks;
-
-  const toggle = (id: string) =>
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-
-  return (
-    <>
-      <Panel title="Unidades e otimização prevista" icon="disk">
-        <div className="stack">
-          <SourceNotice snapshot={snapshot} />
-          <SnapshotToolbar
-            snapshot={snapshot}
-            loading={loading}
-            demo={demo}
-            onDemoChange={setDemo}
-            onRefresh={refresh}
-            showCount={false}
-          />
-          {disks?.status === "available" && disks.value.length > 0 ? (
-            <div className="data-table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Disco</th>
-                    <th>Tipo</th>
-                    <th>Tamanho</th>
-                    <th>Otimização prevista</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {disks.value.map((d) => {
-                    const plan = planOptimization(d.mediaType);
-                    return (
-                      <tr key={d.id}>
-                        <td>
-                          {orDash(d.model)} {demo && <Badge kind="example">Demo</Badge>}
-                        </td>
-                        <td>{d.mediaType}</td>
-                        <td>{formatBytes(d.sizeBytes, 0)}</td>
-                        <td>
-                          <Badge kind={plan.kind === "none" ? "warn" : "ok"}>{plan.label}</Badge>{" "}
-                          <span className="text-dim text-small">{plan.reason}</span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <EmptyState icon="disk" title="Tipo das unidades não identificado">
-              {disks?.status === "unavailable" ? disks.reason : "Aguardando leitura."} Sem o tipo identificado, nenhuma
-              otimização será oferecida.
-            </EmptyState>
-          )}
-        </div>
-      </Panel>
-
-      <div className="grid-2">
-        <Panel title="Itens previstos para limpeza" icon="broom" badge={<Badge kind="pending">Tamanho não calculado</Badge>}>
-          <ul className="cleanup-list">
-            {CLEANUP_CATEGORIES.map((c) => (
-              <li key={c.id}>
-                <label className="cleanup-item">
-                  <input type="checkbox" className="checkbox" checked={selected.has(c.id)} onChange={() => toggle(c.id)} />
-                  <span className="cleanup-item__text">
-                    <span className="cleanup-item__label">
-                      {c.label} {c.requiresAdmin && <Badge kind="warn">Admin</Badge>}
-                    </span>
-                    <span className="cleanup-item__path mono">{c.location}</span>
-                    {c.note && <span className="cleanup-item__note">{c.note}</span>}
-                  </span>
-                  <span className="cleanup-item__size">—</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-
-        <Panel title="Nunca incluídos" icon="lock">
-          <ul className="doc-list">
-            {PROTECTED_LOCATIONS.map((p) => (
-              <li key={p}>
-                <Icon name="shield" size={14} />
-                {p}
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      </div>
-    </>
-  );
 }
 
 /* ---------- AnyDesk ---------- */
@@ -257,7 +148,6 @@ function DriversPreview() {
 
 /** Prévia específica de cada ferramenta, pelo `id` do cartão. */
 export const TOOL_PREVIEWS: Partial<Record<string, ComponentType>> = {
-  "limpeza-turbo": LimpezaPreview,
   anydesk: AnydeskPreview,
   ativacao: AtivacaoPreview,
   "buscar-drivers": DriversPreview,

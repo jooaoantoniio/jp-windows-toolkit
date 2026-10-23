@@ -84,7 +84,6 @@ check("public/favicon.svg existe", existsSync(`${root}/public/favicon.svg`));
 
 console.log("--- P7: mensagem por tela ---");
 check("D8 usa 'Leitura dos adaptadores de rede'", /useSnapshotPage\("Leitura dos adaptadores de rede"\)/.test(src("src/features/uteis/UtilityPreviews.tsx")));
-check("C1 usa 'Identificação das unidades'", /useSnapshotPage\("Identificação das unidades"\)/.test(src("src/features/manutencao/ToolPreviews.tsx")));
 const snap = src("src/system/useSystemSnapshot.ts");
 check("mensagem genérica usa o assunto", /\$\{subject\} indisponível:/.test(snap));
 check("mensagens sem flexão de gênero (sem 'realizado'/'concluído')", !/realizad[oa]|concluíd[oa]/.test(snap));

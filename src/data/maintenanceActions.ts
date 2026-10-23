@@ -43,7 +43,7 @@ export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
     objective:
       "Liberar espaço removendo arquivos temporários e caches do sistema e otimizar as unidades de acordo com o tipo (TRIM em SSD, desfragmentação em HD).",
     functionState:
-      "Identificação do tipo das unidades integrada no desktop (somente leitura). Limpeza e otimização não estão implementadas.",
+      "Implementada no desktop: medição do tamanho, limpeza das 5 categorias (com confirmação e cancelamento) e otimização das unidades (TRIM em SSD, desfragmentação em HD). As ações de sistema exigem o app aberto como administrador.",
     prerequisites: [
       "Identificar o tipo de cada unidade antes de otimizar.",
       "Fechar programas abertos (arquivos em uso são ignorados).",

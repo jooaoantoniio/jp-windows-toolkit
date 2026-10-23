@@ -12,6 +12,7 @@
     "test": "node scripts/run-tests.mjs",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
+    "dev:admin": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev-admin.ps1",
     "tauri:build": "tauri build",
     "tauri:icon": "tauri icon app-icon.svg"
   },

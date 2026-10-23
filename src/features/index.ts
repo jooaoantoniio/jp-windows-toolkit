@@ -6,6 +6,7 @@ import { PendriveVirtualPage } from "./formatacao/PendriveVirtualPage";
 import { RemoverBootPage } from "./formatacao/RemoverBootPage";
 import { SaudeHdPage } from "./formatacao/SaudeHdPage";
 import { BitlockerPage } from "./manutencao/BitlockerPage";
+import { LimpezaTurboPage } from "./manutencao/LimpezaTurboPage";
 import { ToolDetailPage } from "./manutencao/ToolDetailPage";
 import { DiagnosticoSistemaPage } from "./sistema/DiagnosticoSistemaPage";
 import { DispositivosDriversPage } from "./sistema/DispositivosDriversPage";
@@ -33,7 +34,7 @@ export const FEATURE_PAGES: Partial<Record<string, ComponentType>> = {
   rede: RedePage,
   eventos: EventosCriticosPage,
   // Manutenção: uma tela genérica, alimentada por data/maintenanceActions.ts.
-  "limpeza-turbo": ToolDetailPage,
+  "limpeza-turbo": LimpezaTurboPage,
   bitlocker: BitlockerPage,
   anydesk: ToolDetailPage,
   ativacao: ToolDetailPage,

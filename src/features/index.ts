@@ -8,6 +8,7 @@ import { SaudeHdPage } from "./formatacao/SaudeHdPage";
 import { ToolDetailPage } from "./manutencao/ToolDetailPage";
 import { DiagnosticoSistemaPage } from "./sistema/DiagnosticoSistemaPage";
 import { DispositivosDriversPage } from "./sistema/DispositivosDriversPage";
+import { EventosCriticosPage } from "./sistema/EventosCriticosPage";
 import { LicencaWindowsPage } from "./sistema/LicencaWindowsPage";
 import { ProgramasInstaladosPage } from "./sistema/ProgramasInstaladosPage";
 import { RedePage } from "./sistema/RedePage";
@@ -29,6 +30,7 @@ export const FEATURE_PAGES: Partial<Record<string, ComponentType>> = {
   programas: ProgramasInstaladosPage,
   licenca: LicencaWindowsPage,
   rede: RedePage,
+  eventos: EventosCriticosPage,
   // Manutenção: uma tela genérica, alimentada por data/maintenanceActions.ts.
   "limpeza-turbo": ToolDetailPage,
   bitlocker: ToolDetailPage,

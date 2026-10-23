@@ -25,6 +25,7 @@
 mod bcd;
 mod devices;
 mod drivers;
+mod eventlog;
 mod health;
 mod license;
 mod logging;
@@ -81,6 +82,7 @@ pub fn run() {
             license::read_license,
             netdiag::list_network_adapters,
             netdiag::run_connectivity_test,
+            eventlog::read_critical_events,
             userbackup::scan_user_folders,
             userbackup::check_user_backup,
             userbackup::export_user_backup,

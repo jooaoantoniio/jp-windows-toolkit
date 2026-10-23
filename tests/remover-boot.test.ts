@@ -171,7 +171,14 @@ check("registro aberto somente com KEY_READ", /RegOpenKeyExW\(parent, p\.as_ptr\
 check("comando registrado: read_boot_entries", /bcd::read_boot_entries/.test(read("src-tauri/src/lib.rs")));
 check("A3 marcada como integrada (leitura)", /code: "A3"[^}]*status: "disponivel"/.test(read("src/data/sections.ts")));
 check("permissões inalteradas (core:default)", JSON.stringify(JSON.parse(read("src-tauri/capabilities/default.json")).permissions) === '["core:default"]');
-check("app não pede elevação (sem requireAdministrator)", !/requireAdministrator|requestedExecutionLevel/i.test(read("src-tauri/tauri.conf.json") + read("src-tauri/build.rs")));
+// Política atual (decisão do dono do projeto): a VERSÃO FINAL abre sempre como administrador (manifesto do Windows).
+// O modo de desenvolvimento não pede elevação (o Windows não a faz via cargo run) e o código do app nunca se eleva sozinho.
+const buildRs = read("src-tauri/build.rs");
+check(
+  "administrador só no manifesto da versão final (build.rs, apenas em release)",
+  /requireAdministrator/.test(buildRs) && /"release"/.test(buildRs) && !/requireAdministrator|requestedExecutionLevel/i.test(read("src-tauri/tauri.conf.json")),
+);
+check("o código do A3 não se eleva sozinho (sem runas/ShellExecute)", !/runas|ShellExecute/i.test(rust));
 
 console.log(fail === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${fail} FALHA(S)`);
 process.exit(fail ? 1 : 0);

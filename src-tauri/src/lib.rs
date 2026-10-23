@@ -23,6 +23,7 @@
 //! permissões `opener:*` (ver capabilities/default.json).
 
 mod bcd;
+mod bitlocker;
 mod devices;
 mod drivers;
 mod eventlog;
@@ -83,6 +84,7 @@ pub fn run() {
             netdiag::list_network_adapters,
             netdiag::run_connectivity_test,
             eventlog::read_critical_events,
+            bitlocker::read_bitlocker,
             userbackup::scan_user_folders,
             userbackup::check_user_backup,
             userbackup::export_user_backup,

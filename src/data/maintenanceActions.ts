@@ -73,7 +73,7 @@ export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
     id: "bitlocker",
     objective:
       "Consultar o estado do BitLocker em cada volume (protegido, criptografando, suspenso ou desativado) antes de formatar ou trocar hardware.",
-    functionState: INTERFACE_ONLY,
+    functionState: "Consulta implementada (somente leitura): exige o app aberto como administrador. Nenhuma alteração no BitLocker é possível.",
     prerequisites: [
       "Administrador para consultar o estado dos volumes.",
       "Antes de trocar placa-mãe ou formatar: confirmar com o cliente onde está a chave de recuperação (ex.: conta Microsoft).",

@@ -118,41 +118,6 @@ function LimpezaPreview() {
   );
 }
 
-/* ---------- BitLocker ---------- */
-function BitlockerPreview() {
-  return (
-    <Panel title="Status por volume (somente consulta)" icon="lock" badge={<Badge kind="pending">Integração pendente</Badge>}>
-      <div className="stack">
-        <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Volume</th>
-                <th>Proteção</th>
-                <th>Criptografia</th>
-                <th>Método</th>
-                <th>Tipos de protetor</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="data-table__empty">
-                <td colSpan={5}>
-                  <EmptyState icon="lock" title="Nenhum volume consultado">
-                    A consulta do BitLocker ainda não foi implementada. Nenhum estado de criptografia foi lido.
-                  </EmptyState>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p className="text-dim text-small" style={{ margin: 0 }}>
-          A chave de recuperação nunca é exibida. Os protetores aparecem apenas pelo tipo (ex.: TPM, senha numérica).
-        </p>
-      </div>
-    </Panel>
-  );
-}
-
 /* ---------- AnyDesk ---------- */
 function AnydeskPreview() {
   return (
@@ -293,7 +258,6 @@ function DriversPreview() {
 /** Prévia específica de cada ferramenta, pelo `id` do cartão. */
 export const TOOL_PREVIEWS: Partial<Record<string, ComponentType>> = {
   "limpeza-turbo": LimpezaPreview,
-  bitlocker: BitlockerPreview,
   anydesk: AnydeskPreview,
   ativacao: AtivacaoPreview,
   "buscar-drivers": DriversPreview,

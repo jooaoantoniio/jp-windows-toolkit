@@ -30,7 +30,7 @@ export function DiagnosticoSistemaPage() {
         <p className="text-dim text-small" style={{ margin: 0 }}>
           O diagnóstico lê apenas informações técnicas, sem alterar nenhuma configuração. <strong>Não são coletados:</strong>{" "}
           senhas, chave de produto do Windows, nome de usuário, números de série, endereços MAC nem arquivos pessoais.
-          Nenhuma elevação de privilégio é solicitada. A temperatura não é lida: o Windows não a informa de forma
+          O diagnóstico não exige administrador. A temperatura não é lida: o Windows não a informa de forma
           confiável sem administrador ou driver próprio (use o HWMonitor, na aba Úteis).
         </p>
       </Panel>
@@ -206,7 +206,7 @@ function SystemGrid({ snapshot }: { snapshot: SystemSnapshot | null }) {
             <>
               <Badge kind="neutral">Sem privilégios de administrador</Badge>
               <p className="sys-card__muted">
-                Leituras que exigem administrador ficarão indisponíveis. O app não solicita elevação nesta etapa.
+                Leituras que exigem administrador ficam indisponíveis nesta sessão; abra o app como administrador para liberá-las.
               </p>
             </>
           )

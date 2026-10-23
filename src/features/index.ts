@@ -10,6 +10,7 @@ import { DiagnosticoSistemaPage } from "./sistema/DiagnosticoSistemaPage";
 import { DispositivosDriversPage } from "./sistema/DispositivosDriversPage";
 import { LicencaWindowsPage } from "./sistema/LicencaWindowsPage";
 import { ProgramasInstaladosPage } from "./sistema/ProgramasInstaladosPage";
+import { RedePage } from "./sistema/RedePage";
 import { AppDetailPage } from "./uteis/AppDetailPage";
 
 /**
@@ -27,6 +28,7 @@ export const FEATURE_PAGES: Partial<Record<string, ComponentType>> = {
   drivers: DispositivosDriversPage,
   programas: ProgramasInstaladosPage,
   licenca: LicencaWindowsPage,
+  rede: RedePage,
   // Manutenção: uma tela genérica, alimentada por data/maintenanceActions.ts.
   "limpeza-turbo": ToolDetailPage,
   bitlocker: ToolDetailPage,

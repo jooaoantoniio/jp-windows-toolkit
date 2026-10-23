@@ -29,6 +29,7 @@ mod health;
 mod license;
 mod logging;
 mod media;
+mod netdiag;
 mod official_links;
 mod programs;
 mod system;
@@ -78,6 +79,8 @@ pub fn run() {
             system::report::save_text_report,
             programs::list_programs,
             license::read_license,
+            netdiag::list_network_adapters,
+            netdiag::run_connectivity_test,
             userbackup::scan_user_folders,
             userbackup::check_user_backup,
             userbackup::export_user_backup,

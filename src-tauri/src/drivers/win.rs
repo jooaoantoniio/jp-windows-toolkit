@@ -8,7 +8,7 @@ pub fn pick_folder(owner: Option<isize>) -> Result<Option<String>, String> {
     use windows_sys::Win32::System::Com::{CoInitializeEx, CoTaskMemFree, CoUninitialize, COINIT_APARTMENTTHREADED};
     use windows_sys::Win32::UI::Shell::{SHBrowseForFolderW, SHGetPathFromIDListEx, BIF_NEWDIALOGSTYLE, BIF_RETURNONLYFSDIRS, BROWSEINFOW, GPFIDL_DEFAULT};
 
-    let title = wide("Escolha a pasta onde o backup dos drivers será salvo (de preferência um disco externo):");
+    let title = wide("Escolha a pasta de destino do backup (de preferência um disco externo):");
     let mut display = vec![0u16; 260];
     let info = BROWSEINFOW {
         hwndOwner: owner.unwrap_or(0) as _,

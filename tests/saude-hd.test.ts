@@ -160,7 +160,7 @@ for (const f of ["GENERIC_WRITE", "GENERIC_READ", "WriteFile", "DeleteFile", "SM
   check(`backend da A6 não usa ${f}`, !rust.includes(f));
 }
 const sections = read("src/data/sections.ts");
-check("A6 marcada como integrada; A5 continua só interface", /code: "A6"[^}]*status: "disponivel"/.test(sections) && /code: "A5"[^}]*status: "interface"/.test(sections));
+check("A6 marcada como integrada (A5 também, ver backup-usuario.test.ts)", /code: "A6"[^}]*status: "disponivel"/.test(sections) && /code: "A5"[^}]*status: "disponivel"/.test(sections));
 check("comando registrado: só read_disk_health", /health::read_disk_health/.test(read("src-tauri/src/lib.rs")));
 check("permissões inalteradas (core:default)", JSON.stringify(JSON.parse(read("src-tauri/capabilities/default.json")).permissions) === '["core:default"]');
 check("nenhuma dependência npm nova", JSON.stringify(Object.keys(JSON.parse(read("package.json")).dependencies).sort()) === JSON.stringify(["@tauri-apps/api", "react", "react-dom"]));

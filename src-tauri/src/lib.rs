@@ -11,7 +11,10 @@
 //! - `check_driver_backup` / `pick_backup_folder` / `export_drivers` /
 //!   `open_driver_backup_folder`: A4, exportação dos drivers de terceiros com
 //!   o DISM (apenas cópia; nenhum driver é removido ou alterado);
-//! - `list_devices`: B2, inventário PnP de dispositivos e drivers (leitura).
+//! - `list_devices`: B2, inventário PnP de dispositivos e drivers (leitura);
+//! - `scan_user_folders` / `check_user_backup` / `export_user_backup` /
+//!   `cancel_user_backup` / `open_user_backup_folder`: A5, CÓPIA das pastas do
+//!   usuário (os originais nunca são alterados nem apagados).
 //!
 //! Novas operações devem ser adicionadas em módulos separados, começando pelas
 //! de somente leitura, e registradas explicitamente em `generate_handler!`.
@@ -28,6 +31,7 @@ mod media;
 mod official_links;
 mod system;
 mod system_drive;
+mod userbackup;
 
 #[tauri::command]
 fn ping() -> String {
@@ -53,6 +57,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(media::MediaState::default())
         .manage(drivers::DriverBackupState::default())
+        .manage(userbackup::UserBackupState::default())
         .invoke_handler(tauri::generate_handler![
             ping,
             get_system_drive,
@@ -67,7 +72,12 @@ pub fn run() {
             drivers::pick_backup_folder,
             drivers::export_drivers,
             drivers::open_driver_backup_folder,
-            devices::list_devices
+            devices::list_devices,
+            userbackup::scan_user_folders,
+            userbackup::check_user_backup,
+            userbackup::export_user_backup,
+            userbackup::cancel_user_backup,
+            userbackup::open_user_backup_folder
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o JP Windows Toolkit");

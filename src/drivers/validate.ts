@@ -12,7 +12,7 @@ const optStr = (v: unknown): v is string | null => v === null || typeof v === "s
 const optBool = (v: unknown): v is boolean | null => v === null || typeof v === "boolean";
 const text = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 
-function parseDestination(v: unknown): DestinationCheck | null {
+export function parseDestination(v: unknown): DestinationCheck | null {
   if (!isObj(v) || (v.status !== "ok" && v.status !== "invalid")) return null;
   if (!optStr(v.detail) || !optNum(v.freeBytes) || !optNum(v.totalBytes) || typeof v.onSystemDrive !== "boolean") return null;
   // "invalid" sempre explica o motivo.

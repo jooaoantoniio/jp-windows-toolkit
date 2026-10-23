@@ -22,7 +22,7 @@ export const SECTIONS: Section[] = [
       { id: "pendrive-virtual", code: "A2", title: "Pendrive Virtual", description: "Preparação de mídia de instalação.", icon: "usb", risk: "critico", status: "disponivel" },
       { id: "remover-boot", code: "A3", title: "Remover Boot", description: "Gerenciar entradas de inicialização.", icon: "boot", risk: "critico", status: "disponivel" },
       { id: "backup-drivers", code: "A4", title: "Backup de Drivers", description: "Exportar drivers de terceiros (DISM).", icon: "chip", risk: "escrita", status: "disponivel" },
-      { id: "backup-usuario", code: "A5", title: "Backup Usuário", description: "Mover ou salvar pastas do usuário.", icon: "user", risk: "escrita", status: "interface" },
+      { id: "backup-usuario", code: "A5", title: "Backup Usuário", description: "Mover ou salvar pastas do usuário.", icon: "user", risk: "escrita", status: "disponivel" },
       { id: "saude-hd", code: "A6", title: "Saúde do HD", description: "Verificar informações S.M.A.R.T. do HD/SSD.", icon: "gauge", risk: "leitura", status: "disponivel" },
     ],
   },

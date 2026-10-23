@@ -8,8 +8,8 @@
 //! O backup só é considerado concluído se o DISM terminar com código 0 E a pasta contiver os
 //! pacotes exportados (pastas com arquivos .inf) na quantidade informada pelo próprio DISM.
 
-mod parse;
-mod win;
+pub(crate) mod parse;
+pub(crate) mod win;
 
 use crate::logging::{emit_log, LogLevel};
 use parse::{backup_folder_name, check_destination_text, dism_exit_message, parse_progress, required_bytes};

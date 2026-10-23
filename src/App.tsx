@@ -22,7 +22,8 @@ type NavOrigin = "menu" | "atalho";
 export default function App() {
   const [activeId, setActiveId] = useState<SectionId>("formatacao");
   const [openFeatureId, setOpenFeatureId] = useState<string | null>(null);
-  const [consoleCollapsed, setConsoleCollapsed] = useState(false);
+  // O console sempre inicia recolhido; o técnico o expande quando quiser.
+  const [consoleCollapsed, setConsoleCollapsed] = useState(true);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const logger = useLog();
   const entries = useLogEntries();

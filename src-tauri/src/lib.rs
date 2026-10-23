@@ -26,6 +26,7 @@ mod bcd;
 mod devices;
 mod drivers;
 mod health;
+mod license;
 mod logging;
 mod media;
 mod official_links;
@@ -76,6 +77,7 @@ pub fn run() {
             devices::list_devices,
             system::report::save_text_report,
             programs::list_programs,
+            license::read_license,
             userbackup::scan_user_folders,
             userbackup::check_user_backup,
             userbackup::export_user_backup,

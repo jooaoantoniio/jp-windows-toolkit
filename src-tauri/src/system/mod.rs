@@ -15,7 +15,7 @@ pub(crate) mod parse;
 pub mod report;
 pub(crate) mod volumes;
 pub(crate) mod win;
-mod windows_info;
+pub(crate) mod windows_info;
 
 use serde::Serialize;
 use std::panic::{catch_unwind, UnwindSafe};

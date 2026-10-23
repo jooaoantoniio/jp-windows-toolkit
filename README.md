@@ -99,7 +99,7 @@ A primeira compilação do Rust demora alguns minutos.
 │   │   ├── formatacao/       # A1 Baixar ISOs (integrada: abre as páginas oficiais da Microsoft;
 │   │   │                     #   não baixa arquivos). A2 Pendrive Virtual: fase de identificação
 │   │   │                     #   (somente leitura; "Gravar" desabilitado). A3–A6: somente interface
-│   │   ├── sistema/          # B1 Diagnóstico do Sistema (leitura real, resumo .txt), B2 Dispositivos e Drivers
+│   │   ├── sistema/          # B1 Diagnóstico, B2 Dispositivos e Drivers, B3 Programas Instalados
 │   │   ├── manutencao/       # C1–C5: tela genérica, prévias por ferramenta, ações e estados
 │   │   └── uteis/            # D1–D8: tela genérica de programas e recursos do Windows
 │   ├── apps/                 # Detecção de programas instalados (instalado / disponível / não verificado)

@@ -29,6 +29,7 @@ mod health;
 mod logging;
 mod media;
 mod official_links;
+mod programs;
 mod system;
 mod system_drive;
 mod userbackup;
@@ -74,6 +75,7 @@ pub fn run() {
             drivers::open_driver_backup_folder,
             devices::list_devices,
             system::report::save_text_report,
+            programs::list_programs,
             userbackup::scan_user_folders,
             userbackup::check_user_backup,
             userbackup::export_user_backup,

@@ -8,6 +8,7 @@ import { SaudeHdPage } from "./formatacao/SaudeHdPage";
 import { ToolDetailPage } from "./manutencao/ToolDetailPage";
 import { DiagnosticoSistemaPage } from "./sistema/DiagnosticoSistemaPage";
 import { DispositivosDriversPage } from "./sistema/DispositivosDriversPage";
+import { ProgramasInstaladosPage } from "./sistema/ProgramasInstaladosPage";
 import { AppDetailPage } from "./uteis/AppDetailPage";
 
 /**
@@ -23,6 +24,7 @@ export const FEATURE_PAGES: Partial<Record<string, ComponentType>> = {
   "saude-hd": SaudeHdPage,
   diagnostico: DiagnosticoSistemaPage,
   drivers: DispositivosDriversPage,
+  programas: ProgramasInstaladosPage,
   // Manutenção: uma tela genérica, alimentada por data/maintenanceActions.ts.
   "limpeza-turbo": ToolDetailPage,
   bitlocker: ToolDetailPage,

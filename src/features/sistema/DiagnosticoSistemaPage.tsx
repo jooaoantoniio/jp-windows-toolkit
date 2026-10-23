@@ -1,7 +1,12 @@
+import { useState } from "react";
 import { Icon } from "../../components/common/Icon";
 import { Badge } from "../../components/feature/Badge";
+import { useCurrentFeature } from "../../components/feature/FeatureContext";
 import { Panel } from "../../components/feature/Panel";
 import { formatBytes, formatPercent, orDash } from "../../lib/format";
+import { useLog } from "../../logging/LogProvider";
+import { buildReport, formatDate, formatDateTime, formatUptime, reportFileName } from "../../system/report";
+import { copyReport, saveReport } from "../../system/reportApi";
 import type { SystemSnapshot } from "../../system/types";
 import { CategoryCard, UsageBar } from "./CategoryCard";
 import { NetworkCategory } from "./NetworkCategory";
@@ -19,14 +24,62 @@ export function DiagnosticoSistemaPage() {
 
       <SystemGrid snapshot={snapshot} />
 
+      <ReportPanel snapshot={snapshot} />
+
       <Panel title="Privacidade" icon="lock">
         <p className="text-dim text-small" style={{ margin: 0 }}>
           O diagnóstico lê apenas informações técnicas, sem alterar nenhuma configuração. <strong>Não são coletados:</strong>{" "}
           senhas, chave de produto do Windows, nome de usuário, números de série, endereços MAC nem arquivos pessoais.
-          Nenhuma elevação de privilégio é solicitada.
+          Nenhuma elevação de privilégio é solicitada. A temperatura não é lida: o Windows não a informa de forma
+          confiável sem administrador ou driver próprio (use o HWMonitor, na aba Úteis).
         </p>
       </Panel>
     </div>
+  );
+}
+
+/** Copiar ou salvar o resumo do diagnóstico (só com dados reais: nunca os de demonstração). */
+function ReportPanel({ snapshot }: { snapshot: SystemSnapshot | null }) {
+  const logger = useLog();
+  const { feature } = useCurrentFeature();
+  const prefix = `[${feature.code}]`;
+  const [busy, setBusy] = useState(false);
+  const real = snapshot?.source === "real";
+  const reason = real ? undefined : "Disponível apenas com dados reais lidos do computador.";
+
+  const copy = async () => {
+    if (!snapshot) return;
+    const r = await copyReport(buildReport(snapshot));
+    if (r.ok) logger.success(`${prefix} Resumo do diagnóstico copiado para a área de transferência.`, { operation: feature.id });
+    else logger.error(`${prefix} ${r.message}`, { operation: feature.id });
+  };
+
+  const save = async () => {
+    if (!snapshot) return;
+    setBusy(true);
+    const r = await saveReport(buildReport(snapshot), reportFileName(snapshot));
+    setBusy(false);
+    if (r.status === "saved") logger.success(`${prefix} Resumo salvo em: ${r.path}`, { operation: feature.id });
+    else if (r.status === "cancelled") logger.info(`${prefix} Salvamento cancelado.`, { operation: feature.id });
+    else if (r.status === "error") logger.error(`${prefix} Não foi possível salvar o resumo: ${r.message}`, { operation: feature.id });
+    else logger.warning(`${prefix} ${r.message}`, { tag: "indisponivel" });
+  };
+
+  return (
+    <Panel title="Resumo para a ordem de serviço" icon="file">
+      <div className="toolbar">
+        <span className="text-dim text-small">Texto simples com os dados acima, pronto para colar ou anexar.</span>
+        <span className="toolbar__spacer" />
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => void copy()} disabled={!real} title={reason}>
+          <Icon name="file" size={13} />
+          Copiar resumo
+        </button>
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => void save()} disabled={!real || busy} title={reason}>
+          <Icon name="download" size={13} />
+          {busy ? "Aguardando…" : "Salvar como .txt"}
+        </button>
+      </div>
+    </Panel>
   );
 }
 
@@ -48,6 +101,8 @@ function SystemGrid({ snapshot }: { snapshot: SystemSnapshot | null }) {
             <dd className="mono">{orDash(w.build)}</dd>
             <dt>Arquitetura</dt>
             <dd>{orDash(w.architecture)}</dd>
+            <dt title="Data registrada pelo Windows; uma atualização de versão pode renová-la.">Instalação</dt>
+            <dd>{formatDate(w.installDate)}</dd>
           </dl>
         )}
       </CategoryCard>
@@ -94,6 +149,45 @@ function SystemGrid({ snapshot }: { snapshot: SystemSnapshot | null }) {
             <dt>Modelo</dt>
             <dd>{orDash(b.product)}</dd>
           </dl>
+        )}
+      </CategoryCard>
+
+      <CategoryCard title="Placa de vídeo" icon="monitor" reading={snapshot?.gpu} demo={demo}>
+        {(gpus) =>
+          gpus.map((g) => (
+            <div key={g.name}>
+              <div className="sys-card__headline">{g.name}</div>
+              <dl className="kv">
+                <dt>Driver</dt>
+                <dd className="mono">{orDash(g.driverVersion)}</dd>
+                <dt>Memória de vídeo</dt>
+                <dd>{orDash(g.vramBytes, (b) => formatBytes(b, 0))}</dd>
+              </dl>
+            </div>
+          ))
+        }
+      </CategoryCard>
+
+      <CategoryCard title="Tempo ligado" icon="gauge" reading={snapshot?.uptime} demo={demo}>
+        {(u) => (
+          <>
+            <div className="sys-card__big">{formatUptime(u.seconds)}</div>
+            <span className="sys-card__muted">Desde {formatDateTime(u.bootedAt)}. Com a inicialização rápida, só reiniciar zera a contagem.</span>
+          </>
+        )}
+      </CategoryCard>
+
+      <CategoryCard title="Bateria" icon="battery" reading={snapshot?.battery} demo={demo}>
+        {(b) => (
+          <>
+            <div className="sys-card__big">{orDash(b.percent, (p) => `${p}%`)}</div>
+            {b.percent !== null && <UsageBar used={1 - b.percent / 100} label="Carga da bateria" />}
+            <span className="sys-card__muted">
+              {b.onAc === null ? "Fonte de energia desconhecida" : b.onAc ? "Na tomada" : "Na bateria"}
+              {b.charging ? ", carregando" : ""}
+              {b.remainingMinutes !== null && `, cerca de ${formatUptime(b.remainingMinutes * 60)} restantes`}
+            </span>
+          </>
         )}
       </CategoryCard>
 

@@ -321,3 +321,15 @@
   padding: 0;
   list-style: none;
 }
+
+/* Adaptadores virtuais recolhidos (B1/D5). */
+.sys-more > summary {
+  cursor: pointer;
+  margin-bottom: 8px;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.sys-more[open] > summary {
+  color: var(--text);
+}

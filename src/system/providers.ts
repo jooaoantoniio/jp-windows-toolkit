@@ -41,6 +41,9 @@ export const unavailableProvider: SystemInfoProvider = {
       network: r,
       computerName: r,
       privileges: r,
+      gpu: r,
+      uptime: r,
+      battery: r,
     };
   },
 };
@@ -65,6 +68,7 @@ export const demoProvider: SystemInfoProvider = {
         displayVersion: "24H2",
         build: "26100.0000",
         architecture: "x64",
+        installDate: new Date(2024, 2, 15).toISOString(),
       }),
       cpu: available({
         name: "Processador de exemplo 8 núcleos",
@@ -88,6 +92,9 @@ export const demoProvider: SystemInfoProvider = {
       ]),
       computerName: available("PC-EXEMPLO"),
       privileges: available({ isElevated: false }),
+      gpu: available([{ name: "Placa de vídeo de exemplo", driverVersion: "31.0.0.0000", vramBytes: 8 * GB }]),
+      uptime: available({ seconds: 93_600, bootedAt: new Date(Date.now() - 93_600_000).toISOString() }),
+      battery: unavailable("Exemplo de categoria indisponível: este computador de exemplo não tem bateria."),
     };
   },
 };

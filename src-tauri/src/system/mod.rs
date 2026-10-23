@@ -8,9 +8,11 @@
 
 // `disks`, `parse`, `volumes` e `win` também são usados pela A2 (crate::media).
 pub(crate) mod disks;
+mod hardware;
 pub(crate) mod identity;
 mod network;
 pub(crate) mod parse;
+pub mod report;
 pub(crate) mod volumes;
 pub(crate) mod win;
 mod windows_info;
@@ -34,6 +36,9 @@ pub struct WindowsInfo {
     pub display_version: Option<String>,
     pub build: Option<String>,
     pub architecture: Option<String>,
+    /// Data de instalação registrada pelo Windows (ms desde 1970, UTC). Uma atualização de
+    /// versão do Windows pode renová-la.
+    pub install_date_ms: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -99,6 +104,32 @@ pub struct PrivilegeInfo {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct GpuInfo {
+    pub name: String,
+    pub driver_version: Option<String>,
+    /// `None` = não informado (ex.: memória de vídeo compartilhada).
+    pub vram_bytes: Option<u64>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UptimeInfo {
+    pub seconds: u64,
+    /// Momento da inicialização (ms desde 1970, UTC).
+    pub booted_at_ms: u64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BatteryInfo {
+    pub percent: Option<u8>,
+    pub on_ac: Option<bool>,
+    pub charging: Option<bool>,
+    pub remaining_minutes: Option<u32>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SystemSnapshot {
     /// Milissegundos desde 1970 (UTC); o frontend converte para ISO 8601.
     pub collected_at_ms: u64,
@@ -111,6 +142,9 @@ pub struct SystemSnapshot {
     pub network: Reading<Vec<NetworkInterface>>,
     pub computer_name: Reading<String>,
     pub privileges: Reading<PrivilegeInfo>,
+    pub gpu: Reading<Vec<GpuInfo>>,
+    pub uptime: Reading<UptimeInfo>,
+    pub battery: Reading<BatteryInfo>,
 }
 
 /// Executa uma leitura isolando erros e panics.
@@ -142,6 +176,9 @@ pub fn collect() -> SystemSnapshot {
         network: guard(network::read_network),
         computer_name: guard(identity::read_computer_name),
         privileges: guard(identity::read_privileges),
+        gpu: guard(hardware::read_gpus),
+        uptime: guard(hardware::read_uptime),
+        battery: guard(hardware::read_battery),
     }
 }
 

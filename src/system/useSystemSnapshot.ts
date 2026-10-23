@@ -13,6 +13,9 @@ const CATEGORIES: SystemCategory[] = [
   "network",
   "computerName",
   "privileges",
+  "gpu",
+  "uptime",
+  "battery",
 ];
 
 export function countAvailable(snapshot: SystemSnapshot): number {

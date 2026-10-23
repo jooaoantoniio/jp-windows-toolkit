@@ -6,8 +6,10 @@
  * engano) nunca chegam à interface. Categoria malformada vira "indisponível".
  */
 import type {
+  BatteryInfo,
   CpuInfo,
   DiskMediaType,
+  GpuInfo,
   MemoryInfo,
   MotherboardInfo,
   NetworkInterface,
@@ -16,6 +18,7 @@ import type {
   PrivilegeInfo,
   Reading,
   SystemSnapshot,
+  UptimeInfo,
   Volume,
   WindowsInfo,
 } from "./types";
@@ -43,6 +46,13 @@ function reading<T>(raw: unknown, parse: (v: unknown) => T | null): Reading<T> {
   return { status: "unavailable", reason: INVALID };
 }
 
+/** Milissegundos desde 1970 → ISO 8601; `null` se ausente ou fora do intervalo de datas. */
+function isoOrNull(ms: number | null): string | null {
+  if (ms === null || ms <= 0) return null;
+  const d = new Date(ms);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
 function windows(v: unknown): WindowsInfo | null {
   if (!isObj(v)) return null;
   const productName = str(v.productName);
@@ -50,7 +60,8 @@ function windows(v: unknown): WindowsInfo | null {
   const displayVersion = optStr(v.displayVersion);
   const build = optStr(v.build);
   const architecture = optStr(v.architecture);
-  if (!productName || [edition, displayVersion, build, architecture].includes(undefined)) return null;
+  const installMs = optNum(v.installDateMs);
+  if (!productName || [edition, displayVersion, build, architecture, installMs].includes(undefined)) return null;
   // `undefined` (tipo errado) já foi descartado; `null` (não informado) é mantido.
   return {
     productName,
@@ -58,6 +69,7 @@ function windows(v: unknown): WindowsInfo | null {
     displayVersion: displayVersion as string | null,
     build: build as string | null,
     architecture: architecture as string | null,
+    installDate: isoOrNull(installMs as number | null),
   };
 }
 
@@ -144,6 +156,43 @@ function privileges(v: unknown): PrivilegeInfo | null {
   return isObj(v) && typeof v.isElevated === "boolean" ? { isElevated: v.isElevated } : null;
 }
 
+function gpu(v: unknown): GpuInfo | null {
+  if (!isObj(v)) return null;
+  const name = str(v.name);
+  const driverVersion = optStr(v.driverVersion);
+  const vramBytes = optNum(v.vramBytes);
+  if (!name || driverVersion === undefined || vramBytes === undefined) return null;
+  return { name, driverVersion, vramBytes };
+}
+
+const MAX_UPTIME_S = 60 * 60 * 24 * 365 * 20;
+
+function uptime(v: unknown): UptimeInfo | null {
+  if (!isObj(v)) return null;
+  const seconds = nonNeg(v.seconds);
+  const booted = isoOrNull(nonNeg(v.bootedAtMs));
+  if (seconds === null || seconds > MAX_UPTIME_S || !booted) return null;
+  return { seconds, bootedAt: booted };
+}
+
+const optBool = (v: unknown): boolean | null | undefined => (v === null || v === undefined ? null : typeof v === "boolean" ? v : undefined);
+
+function battery(v: unknown): BatteryInfo | null {
+  if (!isObj(v)) return null;
+  const percent = optNum(v.percent);
+  const remainingMinutes = optNum(v.remainingMinutes);
+  const onAc = optBool(v.onAc);
+  const charging = optBool(v.charging);
+  if ([percent, remainingMinutes, onAc, charging].includes(undefined)) return null;
+  if (percent !== null && (percent as number) > 100) return null;
+  return {
+    percent: percent as number | null,
+    onAc: onAc as boolean | null,
+    charging: charging as boolean | null,
+    remainingMinutes: remainingMinutes as number | null,
+  };
+}
+
 /** Converte a resposta bruta do backend em `SystemSnapshot` (fonte "real"). */
 export function parseSystemSnapshot(raw: unknown): SystemSnapshot {
   const r = isObj(raw) ? raw : {};
@@ -160,5 +209,8 @@ export function parseSystemSnapshot(raw: unknown): SystemSnapshot {
     network: reading(r.network, list(nic)),
     computerName: reading(r.computerName, str),
     privileges: reading(r.privileges, privileges),
+    gpu: reading(r.gpu, list(gpu)),
+    uptime: reading(r.uptime, uptime),
+    battery: reading(r.battery, battery),
   };
 }

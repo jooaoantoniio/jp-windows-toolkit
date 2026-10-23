@@ -21,6 +21,8 @@ export interface WindowsInfo {
   displayVersion: string | null;
   build: string | null;
   architecture: string | null;
+  /** Data de instalação registrada pelo Windows (ISO 8601); uma atualização de versão pode renová-la. */
+  installDate: string | null;
 }
 
 export interface CpuInfo {
@@ -76,6 +78,27 @@ export interface PrivilegeInfo {
   isElevated: boolean;
 }
 
+export interface GpuInfo {
+  name: string;
+  driverVersion: string | null;
+  /** `null` = não informado (ex.: memória de vídeo compartilhada). */
+  vramBytes: number | null;
+}
+
+export interface UptimeInfo {
+  seconds: number;
+  /** Momento da inicialização (ISO 8601). */
+  bootedAt: string;
+}
+
+export interface BatteryInfo {
+  /** 0–100; `null` = não informado. */
+  percent: number | null;
+  onAc: boolean | null;
+  charging: boolean | null;
+  remainingMinutes: number | null;
+}
+
 export interface SystemSnapshot {
   source: DataSource;
   /** Data/hora da coleta (ISO 8601). */
@@ -89,6 +112,9 @@ export interface SystemSnapshot {
   network: Reading<NetworkInterface[]>;
   computerName: Reading<string>;
   privileges: Reading<PrivilegeInfo>;
+  gpu: Reading<GpuInfo[]>;
+  uptime: Reading<UptimeInfo>;
+  battery: Reading<BatteryInfo>;
 }
 
 export type SystemCategory = Exclude<keyof SystemSnapshot, "source" | "collectedAt">;

@@ -9,13 +9,13 @@ const check = (n: string, c: boolean) => {
   console.log(`${c ? "PASS" : "FAIL"}  ${n}`);
 };
 const ok = <T>(value: T) => ({ status: "available", value });
-const CATS: SystemCategory[] = ["windows", "cpu", "memory", "motherboard", "disks", "volumes", "network", "computerName", "privileges"];
+const CATS: SystemCategory[] = ["windows", "cpu", "memory", "motherboard", "disks", "volumes", "network", "computerName", "privileges", "gpu", "uptime", "battery"];
 
 /** Resposta sintética no formato do backend Rust. */
 function fixture() {
   return {
     collectedAtMs: 1_700_000_000_000,
-    windows: ok({ productName: "Windows 11 Pro", edition: "Professional", displayVersion: "24H2", build: "26100.1", architecture: "x64" }),
+    windows: ok({ productName: "Windows 11 Pro", edition: "Professional", displayVersion: "24H2", build: "26100.1", architecture: "x64", installDateMs: 1_700_000_000_000 }),
     cpu: ok({ name: "CPU de teste", physicalCores: 4, logicalCores: 8, baseClockMhz: null }),
     memory: ok({ totalBytes: 8 * 1024 ** 3, availableBytes: 2 * 1024 ** 3 }),
     motherboard: ok({ manufacturer: "Fabricante", product: null }),
@@ -24,6 +24,9 @@ function fixture() {
     network: ok([{ name: "Wi-Fi", kind: "wifi", connected: true, ipv4: ["192.168.0.2"] }]),
     computerName: ok("PC-TESTE"),
     privileges: ok({ isElevated: false }),
+    gpu: ok([{ name: "GPU de teste", driverVersion: "1.2.3", vramBytes: null }]),
+    uptime: ok({ seconds: 90_000, bootedAtMs: 1_699_999_000_000 }),
+    battery: ok({ percent: 80, onAc: true, charging: false, remainingMinutes: null }),
   };
 }
 
@@ -64,6 +67,13 @@ const cases: [string, (f: Record<string, any>) => void, SystemCategory][] = [
   ["nome do Windows vazio", (f) => (f.windows.value.productName = ""), "windows"],
   ["placa-mãe sem fabricante e modelo", (f) => (f.motherboard.value = { manufacturer: null, product: null }), "motherboard"],
   ["privilégio não booleano", (f) => (f.privileges.value.isElevated = "sim"), "privileges"],
+  ["GPU sem nome", (f) => (f.gpu.value[0].name = ""), "gpu"],
+  ["memória de vídeo negativa", (f) => (f.gpu.value[0].vramBytes = -5), "gpu"],
+  ["tempo ligado negativo", (f) => (f.uptime.value.seconds = -1), "uptime"],
+  ["tempo ligado absurdo (> 20 anos)", (f) => (f.uptime.value.seconds = 9e9), "uptime"],
+  ["bateria acima de 100%", (f) => (f.battery.value.percent = 150), "battery"],
+  ["bateria com estado não booleano", (f) => (f.battery.value.charging = "sim"), "battery"],
+  ["data de instalação negativa", (f) => (f.windows.value.installDateMs = -1), "windows"],
   ["status desconhecido", (f) => (f.computerName = { status: "talvez", value: "X" }), "computerName"],
 ];
 for (const [name, mutate, cat] of cases) {
@@ -72,6 +82,26 @@ for (const [name, mutate, cat] of cases) {
   const r = parseSystemSnapshot(f);
   const others = CATS.filter((c) => c !== cat).every((c) => r[c].status === "available");
   check(`${name}: só "${cat}" fica indisponível`, r[cat].status === "unavailable" && others);
+}
+
+console.log("--- B1: novas categorias ---");
+{
+  const r = parseSystemSnapshot(fixture());
+  const w = r.windows.status === "available" ? r.windows.value : null;
+  check("data de instalação convertida para ISO", w?.installDate === new Date(1_700_000_000_000).toISOString());
+  const noInstall = fixture() as Record<string, any>;
+  noInstall.windows.value.installDateMs = null;
+  const w2 = parseSystemSnapshot(noInstall).windows;
+  check("sem data de instalação: continua disponível, data nula", w2.status === "available" && w2.value.installDate === null);
+  check("GPU: memória de vídeo nula preservada", r.gpu.status === "available" && r.gpu.value[0].vramBytes === null);
+  check("tempo ligado: início convertido para ISO", r.uptime.status === "available" && r.uptime.value.bootedAt === new Date(1_699_999_000_000).toISOString());
+  const noBattery = fixture() as Record<string, any>;
+  noBattery.battery = { status: "unavailable", reason: "Este computador não tem bateria." };
+  const rb = parseSystemSnapshot(noBattery).battery;
+  check("sem bateria: motivo do backend preservado", rb.status === "unavailable" && rb.reason === "Este computador não tem bateria.");
+  const extraHw = fixture() as Record<string, any>;
+  extraHw.gpu.value[0].deviceId = "PCI-VEN_8086";
+  check("GPU: campo extra descartado", !JSON.stringify(parseSystemSnapshot(extraHw)).includes("VEN_8086"));
 }
 
 console.log("--- Indisponível vindo do backend ---");

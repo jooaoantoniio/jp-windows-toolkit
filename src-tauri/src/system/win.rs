@@ -89,7 +89,40 @@ mod registry {
 }
 
 #[cfg(windows)]
+mod registry_qword {
+    use super::*;
+    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_LOCAL_MACHINE, RRF_RT_REG_QWORD};
+
+    /// Valor REG_QWORD em HKEY_LOCAL_MACHINE.
+    pub fn reg_qword(subkey: &str, value: &str) -> Option<u64> {
+        let k = wide(subkey);
+        let v = wide(value);
+        let mut data: u64 = 0;
+        let mut size = std::mem::size_of::<u64>() as u32;
+        let st = unsafe {
+            RegGetValueW(
+                HKEY_LOCAL_MACHINE,
+                k.as_ptr(),
+                v.as_ptr(),
+                RRF_RT_REG_QWORD,
+                null_mut(),
+                &mut data as *mut u64 as *mut c_void,
+                &mut size,
+            )
+        };
+        (st == 0).then_some(data)
+    }
+}
+
+#[cfg(windows)]
 pub use registry::{reg_dword, reg_string};
+#[cfg(windows)]
+pub use registry_qword::reg_qword;
+
+#[cfg(not(windows))]
+pub fn reg_qword(_subkey: &str, _value: &str) -> Option<u64> {
+    None
+}
 
 #[cfg(not(windows))]
 pub fn reg_string(_subkey: &str, _value: &str) -> Option<String> {

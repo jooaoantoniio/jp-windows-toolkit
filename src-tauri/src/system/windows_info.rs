@@ -19,6 +19,7 @@ pub fn read_windows() -> Result<WindowsInfo, String> {
         display_version: reg_string(CURRENT_VERSION, "DisplayVersion"),
         build: format_build(current_build.as_deref(), reg_dword(CURRENT_VERSION, "UBR")),
         architecture: reg_string(ENVIRONMENT, "PROCESSOR_ARCHITECTURE").and_then(|a| map_architecture(&a)),
+        install_date_ms: reg_dword(CURRENT_VERSION, "InstallDate").filter(|&s| s > 0).map(|s| s as u64 * 1000),
     })
 }
 

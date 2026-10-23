@@ -73,6 +73,7 @@ pub fn run() {
             drivers::export_drivers,
             drivers::open_driver_backup_folder,
             devices::list_devices,
+            system::report::save_text_report,
             userbackup::scan_user_folders,
             userbackup::check_user_backup,
             userbackup::export_user_backup,

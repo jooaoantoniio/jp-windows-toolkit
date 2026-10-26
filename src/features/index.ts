@@ -17,6 +17,7 @@ import { LicencaWindowsPage } from "./sistema/LicencaWindowsPage";
 import { ProgramasInstaladosPage } from "./sistema/ProgramasInstaladosPage";
 import { RedePage } from "./sistema/RedePage";
 import { AppDetailPage } from "./uteis/AppDetailPage";
+import { PackAppsPage } from "./uteis/PackAppsPage";
 
 /**
  * Registro das telas de função, indexado pelo `id` do cartão (ver data/sections.ts).
@@ -42,7 +43,7 @@ export const FEATURE_PAGES: Partial<Record<string, ComponentType>> = {
   ativacao: AtivarWindowsPage,
   "buscar-drivers": BuscarDriversPage,
   // Úteis: uma tela genérica, alimentada por data/utilityTools.ts e data/appCatalog.ts.
-  "pack-apps": AppDetailPage,
+  "pack-apps": PackAppsPage,
   rufus: AppDetailPage,
   ccleaner: AppDetailPage,
   cpuz: AppDetailPage,

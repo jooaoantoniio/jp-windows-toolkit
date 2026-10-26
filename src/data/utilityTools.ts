@@ -42,7 +42,7 @@ export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
     id: "pack-apps",
     kind: "pacote",
     description: "Pacote de programas comuns após a formatação: navegadores, leitor de PDF e limpeza.",
-    requirements: ["Internet para baixar os instaladores nas páginas oficiais.", "Administrador para instalar para todos os usuários."],
+    requirements: ["Internet para o winget baixar os instaladores dos fabricantes.", "Administrador para instalar para todos os usuários (o app precisa estar aberto como administrador)."],
     warnings: [
       {
         variant: "info",
@@ -51,8 +51,8 @@ export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
       },
     ],
     apps: ["chrome", "firefox", "foxit", "ccleaner"],
-    safetyRules: [OFFICIAL_ONLY, "Instalação somente dos programas selecionados, após confirmação.", "Verificar se já estão instalados antes de oferecer instalação."],
-    neverDoes: [NO_AUTO_INSTALL, "Usar instaladores de sites espelho ou pacotes modificados.", "Afirmar que um programa está instalado sem verificar."],
+    safetyRules: [OFFICIAL_ONLY, "A instalação usa o winget (Microsoft), que confere o hash do instalador do fabricante.", "Lista fixa de 4 programas; a interface só envia ids, nunca comandos.", "Instalação somente dos programas selecionados, após confirmação, um por vez.", "Verificar se já estão instalados antes de oferecer instalação."],
+    neverDoes: ["Instalar sem seleção e confirmação do técnico.", "Usar instaladores de sites espelho ou pacotes modificados.", "Afirmar que um programa está instalado sem verificar.", "Reinstalar programas que já estão instalados."],
     actions: [
       { id: "verificar", label: "Verificar programas instalados", description: "Consulta quais programas do pacote já estão instalados.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
       { id: "instalar", label: "Instalar selecionados", description: "Instala somente os programas marcados, a partir dos instaladores oficiais.", kind: "instalacao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "between-steps" },

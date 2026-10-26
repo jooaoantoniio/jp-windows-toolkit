@@ -62,7 +62,7 @@ export const SECTIONS: Section[] = [
     subtitle: "Programas e recursos auxiliares para o técnico",
     icon: "apps",
     features: [
-      { id: "pack-apps", code: "D1", title: "Pack Apps", description: "Chrome, Firefox, Foxit, CCleaner.", icon: "package", risk: "escrita", status: "interface" },
+      { id: "pack-apps", code: "D1", title: "Pack Apps", description: "Chrome, Firefox, Foxit, CCleaner.", icon: "package", risk: "escrita", status: "disponivel" },
       { id: "rufus", code: "D2", title: "Rufus", description: "Criar pendrive bootável.", icon: "usb", risk: "critico", status: "interface" },
       { id: "ccleaner", code: "D3", title: "CCleaner", description: "Limpeza de sistema.", icon: "broom", risk: "escrita", status: "interface" },
       { id: "cpuz", code: "D4", title: "CPU-Z", description: "Informações de hardware.", icon: "chip", risk: "leitura", status: "interface" },

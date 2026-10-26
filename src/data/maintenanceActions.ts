@@ -35,7 +35,6 @@ export interface MaintenanceToolSpec {
   actions: ToolAction[];
 }
 
-const INTERFACE_ONLY = "Somente interface: nenhuma consulta ou alteração está implementada nesta versão.";
 
 export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
   "limpeza-turbo": {
@@ -96,29 +95,29 @@ export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
   anydesk: {
     id: "anydesk",
     objective:
-      "Verificar a instalação do AnyDesk e, futuramente, auxiliar em senha de acesso, redefinição de ID e acesso não assistido.",
-    functionState: INTERFACE_ONLY,
+      "Baixar o instalador oficial do AnyDesk (conferindo a assinatura digital) e orientar a instalação e o uso seguro do acesso remoto.",
+    functionState:
+      "Implementada: baixa o instalador de download.anydesk.com, confere a assinatura digital e guarda o arquivo em Downloads. O app não instala nem executa o AnyDesk e não define, lê ou mostra senhas.",
     prerequisites: [
-      "AnyDesk instalado (o app não instala o AnyDesk).",
-      "Autorização do cliente para qualquer configuração de acesso remoto.",
-      "Administrador para alterar o serviço e a configuração global.",
+      "Internet para o download (cerca de 8 MB).",
+      "Autorização do cliente para qualquer acesso remoto ao computador dele.",
+      "A instalação e a senha de acesso não assistido são feitas por você, no próprio AnyDesk.",
     ],
     safetyRules: [
-      "Senhas nunca são exibidas, salvas ou registradas no console.",
-      "Nenhuma credencial é coletada em logs; os eventos registram apenas a ação, nunca valores.",
-      "Acesso não assistido só com autorização explícita e separada, confirmada no momento da ação.",
-      "Redefinir o ID desconecta sessões e exige reiniciar o serviço; requer confirmação.",
+      "O download só vem do endereço oficial fixo (HTTPS); a interface não envia endereço nem destino.",
+      "O arquivo só é mantido com assinatura digital válida de \"AnyDesk Software GmbH\"; qualquer outro é descartado.",
+      "Senhas nunca são exibidas, salvas ou registradas no console: o app não as conhece.",
+      "Acesso não assistido só com autorização explícita do cliente, configurado por você no AnyDesk.",
     ],
     neverDoes: [
-      "Habilitar acesso não assistido automaticamente.",
+      "Instalar ou executar o AnyDesk automaticamente.",
+      "Ler, definir ou exibir senhas do AnyDesk.",
+      "Habilitar acesso não assistido.",
       "Enviar senha, ID ou configuração para qualquer servidor.",
-      "Instalar o AnyDesk sem pedido do técnico.",
     ],
     actions: [
-      { id: "status", label: "Verificar instalação e serviço", description: "Verifica se o AnyDesk está instalado e se o serviço está em execução.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
-      { id: "senha", label: "Definir senha de acesso", description: "Define a senha de acesso não assistido. O valor nunca é registrado.", kind: "alteracao", requiresAdmin: "sim", requiresConfirmation: true, requiresExplicitAuthorization: true, cancelPolicy: "unsafe" },
-      { id: "reset-id", label: "Redefinir ID", description: "Gera um novo ID do AnyDesk (desconecta sessões ativas).", kind: "alteracao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "unsafe" },
-      { id: "unattended", label: "Habilitar acesso não assistido", description: "Permite conexões sem aceite local. Exige autorização explícita.", kind: "alteracao", requiresAdmin: "sim", requiresConfirmation: true, requiresExplicitAuthorization: true, cancelPolicy: "unsafe" },
+      { id: "baixar", label: "Baixar o AnyDesk (site oficial)", description: "Baixa o instalador, confere a assinatura digital e guarda em Downloads\\JP Windows Toolkit.", kind: "alteracao", requiresAdmin: "nao", requiresConfirmation: true, cancelPolicy: "safe" },
+      { id: "abrir-pasta", label: "Abrir a pasta do instalador", description: "Abre no Explorador a pasta onde o instalador foi guardado.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
     ],
   },
 

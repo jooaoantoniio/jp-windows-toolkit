@@ -6,10 +6,10 @@ import { PendriveVirtualPage } from "./formatacao/PendriveVirtualPage";
 import { RemoverBootPage } from "./formatacao/RemoverBootPage";
 import { SaudeHdPage } from "./formatacao/SaudeHdPage";
 import { BitlockerPage } from "./manutencao/BitlockerPage";
+import { AnydeskPage } from "./manutencao/AnydeskPage";
 import { AtivarWindowsPage } from "./manutencao/AtivarWindowsPage";
 import { BuscarDriversPage } from "./manutencao/BuscarDriversPage";
 import { LimpezaTurboPage } from "./manutencao/LimpezaTurboPage";
-import { ToolDetailPage } from "./manutencao/ToolDetailPage";
 import { DiagnosticoSistemaPage } from "./sistema/DiagnosticoSistemaPage";
 import { DispositivosDriversPage } from "./sistema/DispositivosDriversPage";
 import { EventosCriticosPage } from "./sistema/EventosCriticosPage";
@@ -35,10 +35,10 @@ export const FEATURE_PAGES: Partial<Record<string, ComponentType>> = {
   licenca: LicencaWindowsPage,
   rede: RedePage,
   eventos: EventosCriticosPage,
-  // Manutenção: uma tela genérica, alimentada por data/maintenanceActions.ts.
+  // Manutenção: uma tela própria por função (as especificações ficam em data/maintenanceActions.ts).
   "limpeza-turbo": LimpezaTurboPage,
   bitlocker: BitlockerPage,
-  anydesk: ToolDetailPage,
+  anydesk: AnydeskPage,
   ativacao: AtivarWindowsPage,
   "buscar-drivers": BuscarDriversPage,
   // Úteis: uma tela genérica, alimentada por data/utilityTools.ts e data/appCatalog.ts.

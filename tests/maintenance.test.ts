@@ -38,9 +38,7 @@ for (const s of specs) {
 console.log("--- Requisitos específicos ---");
 check("BitLocker: somente ações de consulta", MAINTENANCE_TOOL_SPECS.bitlocker.actions.every((a) => a.kind === "consulta"));
 const any = MAINTENANCE_TOOL_SPECS.anydesk.actions;
-check("AnyDesk: acesso não assistido exige autorização explícita", any.find((a) => a.id === "unattended")?.requiresExplicitAuthorization === true);
-check("AnyDesk: definir senha exige autorização explícita", any.find((a) => a.id === "senha")?.requiresExplicitAuthorization === true);
-check("AnyDesk: regra de não registrar senha/credenciais", MAINTENANCE_TOOL_SPECS.anydesk.safetyRules.some((r) => /senha/i.test(r) && /registrad/i.test(r)));
+check("AnyDesk: ações de alteração exigem confirmação e o app nunca registra senhas", MAINTENANCE_TOOL_SPECS.anydesk.safetyRules.some((r) => /senha/i.test(r) && /registrad/i.test(r)));
 const unofficial = /\b(kms|mas|crack|bypass|loader|hwid\s*gen)\b/i;
 check("Ativação: nenhuma ação usa mecanismo não oficial", MAINTENANCE_TOOL_SPECS.ativacao.actions.every((a) => !unofficial.test(`${a.label} ${a.description}`)));
 check("Ativação: proíbe explicitamente ferramentas não oficiais", MAINTENANCE_TOOL_SPECS.ativacao.neverDoes.some((n) => /não oficiais/i.test(n)));

@@ -14,6 +14,8 @@
 //! - `list_devices`: B2, inventário PnP de dispositivos e drivers (leitura);
 //! - `open_activation_settings` / `try_online_activation`: C4, ativação SOMENTE oficial
 //!   (Configurações > Ativação e `slmgr /ato`; nunca instala chave nem usa KMS);
+//! - `download_anydesk` / `open_anydesk_folder`: C3, baixa o instalador OFICIAL do AnyDesk e confere a
+//!   assinatura (não executa nem instala nada);
 //! - `analyze_cleanup`: C1, tamanho das categorias de limpeza (somente leitura;
 //!   nenhum arquivo é apagado);
 //! - `scan_user_folders` / `check_user_backup` / `export_user_backup` /
@@ -27,6 +29,7 @@
 //! permissões `opener:*` (ver capabilities/default.json).
 
 mod activation;
+mod anydesk;
 mod bcd;
 mod bitlocker;
 mod cleanup;
@@ -40,6 +43,7 @@ mod media;
 mod netdiag;
 mod official_links;
 mod programs;
+mod ps;
 mod system;
 mod system_drive;
 mod userbackup;
@@ -70,6 +74,7 @@ pub fn run() {
         .manage(drivers::DriverBackupState::default())
         .manage(userbackup::UserBackupState::default())
         .manage(cleanup::clean::CleanupState::default())
+        .manage(anydesk::AnydeskState::default())
         .invoke_handler(tauri::generate_handler![
             ping,
             get_system_drive,
@@ -92,6 +97,8 @@ pub fn run() {
             netdiag::run_connectivity_test,
             eventlog::read_critical_events,
             bitlocker::read_bitlocker,
+            anydesk::download_anydesk,
+            anydesk::open_anydesk_folder,
             activation::open_activation_settings,
             activation::try_online_activation,
             activation::change_edition_to_pro,

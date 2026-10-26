@@ -52,9 +52,15 @@ check("TRIM em tipo desconhecido é recusado", parseOptimization([drive({ media:
 check("unidade inválida é recusada", parseOptimization([drive({ drive: "C:\\" })]) === null && parseOptimization([drive({ drive: "c:" })]) === null);
 check("unidade repetida é recusada", parseOptimization([drive(), drive()]) === null);
 check("lista vazia de unidades é aceita", parseOptimization([])?.length === 0);
-const res = (over: object = {}) => ({ finishedAtMs: 1, cancelled: false, categories: [{ id: ids[0], status: "ok", freedBytes: 1, removedFiles: 1, failedFiles: 0 }], ...over });
+const res = (over: object = {}) => ({ finishedAtMs: 1, cancelled: false, categories: [{ id: ids[0], status: "ok", freedBytes: 1, removedFiles: 1, failedFiles: 0, failedSamples: [] }], ...over });
 check("resultado de limpeza válido é aceito", parseCleanupResult(res(), ids)?.categories.length === 1);
-check("resultado com categoria desconhecida é recusado", parseCleanupResult(res({ categories: [{ id: "documentos", status: "ok", freedBytes: 0, removedFiles: 0, failedFiles: 0 }] }), ids) === null);
-check("resultado com status inválido é recusado", parseCleanupResult(res({ categories: [{ id: ids[0], status: "x", freedBytes: 0, removedFiles: 0, failedFiles: 0 }] }), ids) === null);
+check("resultado com categoria desconhecida é recusado", parseCleanupResult(res({ categories: [{ id: "documentos", status: "ok", freedBytes: 0, removedFiles: 0, failedFiles: 0, failedSamples: [] }] }), ids) === null);
+check("resultado com status inválido é recusado", parseCleanupResult(res({ categories: [{ id: ids[0], status: "x", freedBytes: 0, removedFiles: 0, failedFiles: 0, failedSamples: [] }] }), ids) === null);
+
+const withFail = (failedFiles: number, failedSamples: unknown) => res({ categories: [{ id: ids[0], status: "ok", freedBytes: 0, removedFiles: 0, failedFiles, failedSamples }] });
+check("arquivos não removidos com motivo são aceitos", parseCleanupResult(withFail(2, [{ path: "a/x.tmp", reason: "in-use" }]), ids)?.categories[0].failedSamples[0].reason === "in-use");
+check("motivo inválido é recusado", parseCleanupResult(withFail(1, [{ path: "x", reason: "?" }]), ids) === null);
+check("mais detalhes do que falhas é recusado", parseCleanupResult(withFail(0, [{ path: "x", reason: "other" }]), ids) === null);
+check("resposta sem a lista de detalhes é recusada", parseCleanupResult(withFail(0, undefined), ids) === null);
 
 process.exit(fail ? 1 : 0);

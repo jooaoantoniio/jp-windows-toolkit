@@ -48,7 +48,7 @@ export const SECTIONS: Section[] = [
     subtitle: "Limpeza, segurança, acesso remoto, ativação e drivers",
     icon: "wrench",
     features: [
-      { id: "limpeza-turbo", code: "C1", title: "Limpeza Turbo", description: "Limpeza, Defrag, otimização.", icon: "broom", risk: "escrita", status: "interface", accent: "cyan" },
+      { id: "limpeza-turbo", code: "C1", title: "Limpeza Turbo", description: "Limpeza, Defrag, otimização.", icon: "broom", risk: "escrita", status: "disponivel", accent: "cyan" },
       { id: "bitlocker", code: "C2", title: "BitLocker Check", description: "Verificar status da criptografia.", icon: "lock", risk: "leitura", status: "disponivel", accent: "green" },
       { id: "anydesk", code: "C3", title: "Config. AnyDesk", description: "Senha / Reset ID / Unattended.", icon: "network", risk: "critico", status: "interface", accent: "purple" },
       { id: "ativacao", code: "C4", title: "Ativar Windows", description: "Ativação digital oficial (HWID).", icon: "key", risk: "escrita", status: "interface", accent: "yellow" },

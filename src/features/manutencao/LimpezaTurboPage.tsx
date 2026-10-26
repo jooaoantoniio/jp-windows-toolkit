@@ -52,6 +52,8 @@ const CLEAN_STATUS_TEXT: Record<CategoryResult["status"], string> = {
   cancelled: "Cancelado",
 };
 
+const FAIL_TEXT = { "in-use": "em uso por outro programa", denied: "sem permissão", other: "erro do Windows" } as const;
+
 function errorTitle(code: string, fallback: string): string {
   return code === "ELEVATION_REQUIRED" ? "Abra o app como administrador." : fallback;
 }
@@ -244,9 +246,26 @@ export function LimpezaTurboPage() {
                     {c.status === "ok" || c.status === "cancelled"
                       ? ` · ${formatBytes(c.freedBytes)} (${c.removedFiles.toLocaleString("pt-BR")} arquivo(s))${c.failedFiles ? ` · ${c.failedFiles.toLocaleString("pt-BR")} em uso ou sem permissão não foram removidos` : ""}`
                       : ""}
+                    {c.failedSamples.length > 0 && (
+                      <details>
+                        <summary>Ver os arquivos não removidos{c.failedFiles > c.failedSamples.length ? ` (primeiros ${c.failedSamples.length} de ${c.failedFiles.toLocaleString("pt-BR")})` : ""}</summary>
+                        <ul className="doc-list">
+                          {c.failedSamples.map((f) => (
+                            <li key={f.path}>
+                              <span className="mono">{f.path}</span> <span className="text-dim">— {FAIL_TEXT[f.reason]}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
                   </li>
                 ))}
               </ul>
+              {cleanDone.categories.some((c) => c.failedFiles > 0) && (
+                <p className="text-small" style={{ margin: "var(--space-2, 8px) 0 0" }}>
+                  Arquivos "em uso" pertencem a programas abertos (por exemplo, o Word ou o navegador). Feche esses programas e limpe novamente para removê-los.
+                </p>
+              )}
             </Notice>
           )}
         </div>

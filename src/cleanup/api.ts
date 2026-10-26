@@ -57,13 +57,24 @@ export async function analyzeCleanup(knownIds: readonly string[]): Promise<Clean
 
 export type CleanStatus = "ok" | "missing" | "admin-required" | "service-error" | "cancelled";
 
+export type FailReason = "in-use" | "denied" | "other";
+
+export interface FailedFile {
+  /** Caminho relativo à pasta da categoria. */
+  path: string;
+  reason: FailReason;
+}
+
 export interface CategoryResult {
   id: string;
   status: CleanStatus;
   freedBytes: number;
   removedFiles: number;
   failedFiles: number;
+  failedSamples: FailedFile[];
 }
+
+const FAIL_REASONS: readonly FailReason[] = ["in-use", "denied", "other"];
 
 export interface CleanupResult {
   finishedAtMs: number;
@@ -80,7 +91,14 @@ export function parseCleanupResult(v: unknown, knownIds: readonly string[]): Cle
     if (!isObj(c) || typeof c.id !== "string" || !knownIds.includes(c.id)) return null;
     const status = CLEAN_STATUSES.find((s) => s === c.status);
     if (!status || !nonNegInt(c.freedBytes) || !nonNegInt(c.removedFiles) || !nonNegInt(c.failedFiles)) return null;
-    categories.push({ id: c.id, status, freedBytes: c.freedBytes, removedFiles: c.removedFiles, failedFiles: c.failedFiles });
+    if (!Array.isArray(c.failedSamples) || c.failedSamples.length > c.failedFiles) return null;
+    const failedSamples: FailedFile[] = [];
+    for (const f of c.failedSamples) {
+      const reason = isObj(f) ? FAIL_REASONS.find((x) => x === f.reason) : undefined;
+      if (!isObj(f) || typeof f.path !== "string" || !reason) return null;
+      failedSamples.push({ path: f.path, reason });
+    }
+    categories.push({ id: c.id, status, freedBytes: c.freedBytes, removedFiles: c.removedFiles, failedFiles: c.failedFiles, failedSamples });
   }
   if (new Set(categories.map((c) => c.id)).size !== categories.length) return null;
   return { finishedAtMs: v.finishedAtMs, cancelled: v.cancelled, categories };

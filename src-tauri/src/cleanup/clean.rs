@@ -19,6 +19,26 @@ use tauri::{AppHandle, Manager};
 
 const OPERATION: &str = "limpeza-turbo";
 const SERVICE: &str = "wuauserv";
+/// Quantos arquivos não removidos são detalhados por categoria (o total é sempre contado).
+const MAX_SAMPLES: usize = 25;
+
+fn failure_text(reason: &str) -> &'static str {
+    match reason {
+        "in-use" => "em uso por outro programa",
+        "denied" => "sem permissão",
+        _ => "erro do Windows",
+    }
+}
+
+/// Motivo da falha ao remover: 32/33 = em uso por outro programa; 5 = acesso negado.
+fn failure_reason(e: &std::io::Error) -> &'static str {
+    match e.raw_os_error() {
+        Some(32) | Some(33) => "in-use",
+        Some(5) => "denied",
+        _ if e.kind() == std::io::ErrorKind::PermissionDenied => "denied",
+        _ => "other",
+    }
+}
 
 /// Impede duas limpezas simultâneas e guarda o pedido de cancelamento.
 #[derive(Default)]
@@ -37,6 +57,17 @@ pub struct CategoryResult {
     pub removed_files: u64,
     /// Arquivos que não puderam ser removidos (em uso ou sem permissão).
     pub failed_files: u64,
+    /// Primeiros arquivos não removidos (no máximo `MAX_SAMPLES`), com o motivo.
+    pub failed_samples: Vec<FailedFile>,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct FailedFile {
+    /// Caminho relativo à pasta da categoria.
+    pub path: String,
+    /// "in-use" | "denied" | "other"
+    pub reason: &'static str,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -52,6 +83,7 @@ pub(super) struct Removal {
     pub bytes: u64,
     pub files: u64,
     pub failed: u64,
+    pub samples: Vec<FailedFile>,
     pub cancelled: bool,
 }
 
@@ -98,7 +130,13 @@ pub(super) fn remove_contents(root: &Path, prefix: Option<&str>, cancel: &Atomic
                         out.bytes += md.len();
                         out.files += 1;
                     }
-                    Err(_) => out.failed += 1,
+                    Err(e) => {
+                        out.failed += 1;
+                        if out.samples.len() < MAX_SAMPLES {
+                            let rel = path.strip_prefix(root).unwrap_or(&path).to_string_lossy().into_owned();
+                            out.samples.push(FailedFile { path: rel, reason: failure_reason(&e) });
+                        }
+                    }
                 }
             }
         }
@@ -144,7 +182,7 @@ fn wait_for(wanted: &str) -> bool {
 }
 
 fn clean_category(id: &'static str, cancel: &AtomicBool) -> CategoryResult {
-    let mut r = CategoryResult { id, status: "ok", freed_bytes: 0, removed_files: 0, failed_files: 0 };
+    let mut r = CategoryResult { id, status: "ok", freed_bytes: 0, removed_files: 0, failed_files: 0, failed_samples: Vec::new() };
     let Some((path, prefix)) = location(id) else {
         r.status = "missing";
         return r;
@@ -176,6 +214,7 @@ fn clean_category(id: &'static str, cancel: &AtomicBool) -> CategoryResult {
     r.freed_bytes = removed.bytes;
     r.removed_files = removed.files;
     r.failed_files = removed.failed;
+    r.failed_samples = removed.samples;
     if removed.cancelled {
         r.status = "cancelled";
     }
@@ -197,6 +236,9 @@ fn run(app: &AppHandle, ids: &[&'static str], cancel: &AtomicBool) -> CleanupRes
             format!("[C1] {id}: {} ({} arquivo(s) removido(s), {} não removido(s), {} byte(s) liberados).", r.status, r.removed_files, r.failed_files, r.freed_bytes),
             Some(OPERATION),
         );
+        for f in r.failed_samples.iter().take(5) {
+            let _ = emit_log(app, LogLevel::Warning, format!("[C1] {id}: não removido ({}): {}", failure_text(f.reason), f.path), Some(OPERATION));
+        }
         categories.push(r);
     }
     CleanupResult {
@@ -288,6 +330,23 @@ mod tests {
         let r = remove_contents(&root, Some("thumbcache_"), &AtomicBool::new(false));
         assert_eq!((r.bytes, r.files), (10, 1));
         assert!(root.join("iconcache_32.db").exists() && root.join("a").join("thumbcache_x.db").exists());
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    /// Arquivo aberto sem compartilhamento (como o Word faz com seus logs) não é removido e é detalhado.
+    #[cfg(windows)]
+    #[test]
+    fn arquivo_em_uso_e_listado_com_o_motivo() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let root = tree("em-uso");
+        fs::write(root.join("livre.tmp"), [0u8; 4]).unwrap();
+        let locked = root.join("a").join("preso.tmp");
+        let _guard = fs::OpenOptions::new().write(true).create(true).share_mode(0).open(&locked).unwrap();
+        let r = remove_contents(&root, None, &AtomicBool::new(false));
+        assert_eq!((r.files, r.failed), (1, 1));
+        assert_eq!(r.samples, vec![FailedFile { path: "a\\preso.tmp".into(), reason: "in-use" }]);
+        assert!(!root.join("livre.tmp").exists() && locked.exists());
+        drop(_guard);
         let _ = fs::remove_dir_all(&root);
     }
 

@@ -126,25 +126,28 @@ export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
     id: "ativacao",
     objective:
       "Consultar o estado de ativação do Windows e conduzir a ativação apenas pelos mecanismos oficiais da Microsoft (licença digital vinculada ao hardware ou chave de produto válida).",
-    functionState: INTERFACE_ONLY,
+    functionState: "Implementada: consulta o estado da licença (B4), abre Configurações > Ativação e pede ao Windows a ativação online oficial (slmgr /ato, com confirmação e administrador). Também inicia a troca de edição Home → Pro com a chave genérica da Microsoft (não ativa). Nunca instala a chave do cliente nem usa KMS.",
     prerequisites: [
       "Licença válida: licença digital vinculada ao hardware/conta Microsoft, ou chave de produto legítima.",
       "Internet para a ativação online.",
+      "Administrador para pedir a ativação online (a consulta e a abertura das Configurações não exigem).",
       "Edição instalada compatível com a licença (ex.: Home x Pro).",
     ],
     safetyRules: [
       "Usar somente o licenciamento oficial do Windows (Configurações > Ativação, Solução de Problemas de Ativação).",
       "A chave de produto nunca é exibida por completo nem registrada no console.",
       "Não implementar bypass, emuladores KMS, scripts de ativação de terceiros nem alteração de arquivos de licença.",
+      "A troca Home → Pro usa só a chave genérica de troca de edição publicada pela Microsoft (não é licença e não ativa), exige confirmação e administrador, e só roda em Windows Home.",
     ],
     neverDoes: [
-      "Ativar o Windows sem licença válida.",
+      "Ativar o Windows sem licença válida (a troca de edição para Pro não ativa o Windows).",
       "Usar ferramentas de ativação não oficiais (ex.: KMS emulado, scripts de terceiros).",
       "Exibir ou exportar a chave de produto.",
     ],
     actions: [
       { id: "status", label: "Consultar estado da licença", description: "Edição, estado de ativação e canal da licença (sem expor a chave).", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
       { id: "abrir-ativacao", label: "Abrir Configurações > Ativação", description: "Abre a página oficial de ativação do Windows, onde está a Solução de Problemas.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
+      { id: "trocar-edicao", label: "Alterar edição: Windows Home → Pro", description: "Inicia a troca de edição com a chave genérica da Microsoft. Não ativa o Windows; exige licença Pro válida depois.", kind: "alteracao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "unsafe" },
       { id: "ativar-online", label: "Tentar ativação online oficial", description: "Solicita ao Windows que ative com a licença já presente no equipamento.", kind: "alteracao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "unsafe" },
     ],
   },
@@ -153,11 +156,11 @@ export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
     id: "buscar-drivers",
     objective:
       "Identificar dispositivos de Rede, Vídeo e Áudio sem driver adequado e indicar onde obter o driver, priorizando fontes oficiais.",
-    functionState: INTERFACE_ONLY,
+    functionState: "Implementada (somente leitura): identifica os dispositivos de Rede, Vídeo e Áudio e o estado do driver, e abre as páginas oficiais dos fabricantes. O app nunca baixa nem instala drivers.",
     prerequisites: [
       "Driver de rede disponível offline (ver A4 Backup Drivers): sem rede não há download.",
       "Identificação do modelo do computador ou da placa-mãe.",
-      "Administrador para instalar drivers.",
+      "Não precisa de administrador: o app só lê e abre páginas no navegador.",
     ],
     safetyRules: [
       "Prioridade: Windows Update → fabricante do computador → fabricante do chip → ferramentas de terceiros.",
@@ -171,8 +174,7 @@ export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
     ],
     actions: [
       { id: "identificar", label: "Identificar dispositivos sem driver", description: "Lista dispositivos de Rede, Vídeo e Áudio e o estado do driver.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
-      { id: "windows-update", label: "Procurar no Windows Update", description: "Consulta drivers disponíveis pelo Windows Update (fonte oficial).", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
-      { id: "instalar", label: "Instalar driver selecionado", description: "Instala apenas o driver escolhido, após confirmação.", kind: "instalacao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "unsafe" },
+      { id: "fontes", label: "Abrir a página oficial do fabricante", description: "Abre no navegador a página de drivers do fabricante escolhido; o download é feito por você.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
     ],
   },
 };

@@ -1,4 +1,4 @@
-//! Abertura das páginas oficiais dos programas da aba D no navegador padrão.
+//! Abertura das páginas oficiais (programas da aba D, A1 e drivers do C5) no navegador padrão.
 //!
 //! Segurança:
 //! - a interface envia apenas um IDENTIFICADOR; o endereço vem desta tabela fixa;
@@ -26,6 +26,15 @@ pub const OFFICIAL_LINKS: &[(&str, &str)] = &[
     ("cpuz", "https://www.cpuid.com/softwares/cpu-z.html"),
     ("hwmonitor", "https://www.cpuid.com/softwares/hwmonitor.html"),
     ("easybcd", "https://neosmart.net/EasyBCD/"),
+    // C5 — páginas oficiais de drivers dos fabricantes (somente abrir a página; nada é baixado pelo app).
+    ("drv-intel", "https://www.intel.com.br/content/www/br/pt/download-center/home.html"),
+    ("drv-amd", "https://www.amd.com/pt/support/download/drivers.html"),
+    ("drv-nvidia", "https://www.nvidia.com/pt-br/drivers/"),
+    ("drv-realtek", "https://www.realtek.com/Download"),
+    ("drv-dell", "https://www.dell.com/support/home/pt-br"),
+    ("drv-hp", "https://support.hp.com/br-pt/drivers"),
+    ("drv-lenovo", "https://support.lenovo.com/br/pt"),
+    ("drv-asus", "https://www.asus.com/br/support/download-center/"),
 ];
 
 /// Domínios aceitos (comparação exata, sem curingas).
@@ -38,6 +47,14 @@ pub const ALLOWED_HOSTS: &[&str] = &[
     "rufus.ie",
     "www.cpuid.com",
     "neosmart.net",
+    "www.intel.com.br",
+    "www.amd.com",
+    "www.nvidia.com",
+    "www.realtek.com",
+    "www.dell.com",
+    "support.hp.com",
+    "support.lenovo.com",
+    "www.asus.com",
 ];
 
 /// Endereço oficial de um identificador conhecido. Qualquer outro valor → `None`.

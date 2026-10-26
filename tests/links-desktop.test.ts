@@ -1,6 +1,7 @@
 // Abertura de links no desktop (plugin opener via comando Rust com lista fixa).
 import { readFileSync } from "node:fs";
 import { APP_CATALOG, validateAppLink } from "../src/data/appCatalog";
+import { DRIVER_VENDORS, validateDriverLink } from "../src/data/driverSources";
 import { SECTIONS } from "../src/data/sections";
 import { UTILITY_TOOLS } from "../src/data/utilityTools";
 import { WINDOWS_ISO_SOURCES } from "../src/data/windowsIsos";
@@ -22,19 +23,24 @@ const hostsSrc = rust.slice(rust.indexOf("ALLOWED_HOSTS"), rust.indexOf("];", ru
 const rustHosts = new Set([...hostsSrc.matchAll(/"([^"]+)"/g)].map((m) => m[1]));
 const appsInD = [...new Set(Object.values(UTILITY_TOOLS).flatMap((t) => t.apps))].sort();
 const isoIds = WINDOWS_ISO_SOURCES.map((s) => s.id).sort();
-const expectedIds = [...appsInD, ...isoIds].sort();
+const driverIds = DRIVER_VENDORS.map((v) => v.id).sort();
+const expectedIds = [...appsInD, ...isoIds, ...driverIds].sort();
 
-check(`Rust tem os ${appsInD.length} programas da aba D + ${isoIds.length} páginas da A1 (tem ${rustLinks.size})`, JSON.stringify([...rustLinks.keys()].sort()) === JSON.stringify(expectedIds));
+check(`Rust tem os ${appsInD.length} programas da aba D + ${isoIds.length} páginas da A1 + ${driverIds.length} de drivers do C5 (tem ${rustLinks.size})`, JSON.stringify([...rustLinks.keys()].sort()) === JSON.stringify(expectedIds));
 for (const id of appsInD) {
   check(`${id}: endereço do Rust = catálogo (${APP_CATALOG[id].officialUrl})`, rustLinks.get(id) === APP_CATALOG[id].officialUrl);
 }
 for (const s of WINDOWS_ISO_SOURCES) {
   check(`${s.id}: endereço do Rust = windowsIsos.ts (${s.url})`, rustLinks.get(s.id) === s.url);
 }
+for (const v of DRIVER_VENDORS) {
+  check(`${v.id}: endereço do Rust = driverSources.ts (${v.url})`, rustLinks.get(v.id) === v.url && new URL(v.url).hostname === v.host);
+}
 for (const [id, url] of rustLinks) {
   const host = new URL(url).hostname;
   check(`${id}: HTTPS e domínio na lista do Rust (${host})`, url.startsWith("https://") && rustHosts.has(host));
-  const uiValid = APP_CATALOG[id] ? validateAppLink(APP_CATALOG[id], url).valid : validateOfficialSource(url).valid;
+  const vendor = DRIVER_VENDORS.find((v) => v.id === id);
+  const uiValid = APP_CATALOG[id] ? validateAppLink(APP_CATALOG[id], url).valid : vendor ? validateDriverLink(vendor, url).valid : validateOfficialSource(url).valid;
   check(`${id}: domínio também aceito pela interface`, uiValid);
 }
 check("lista de domínios do Rust sem domínios sobrando", [...rustHosts].every((h) => [...rustLinks.values()].some((u) => new URL(u).hostname === h)));

@@ -48,6 +48,23 @@
   color: var(--text-dim);
 }
 
+/* Variante em coluna (painéis estreitos): o endereço quebra de linha e os botões ficam abaixo. */
+.action-row--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+}
+
+.action-row--stack .action-row__main {
+  flex: none;
+}
+
+.action-row__url {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
 .action-row__side {
   display: flex;
   align-items: center;

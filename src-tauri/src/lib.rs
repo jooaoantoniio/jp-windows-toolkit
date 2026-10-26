@@ -12,6 +12,8 @@
 //!   `open_driver_backup_folder`: A4, exportação dos drivers de terceiros com
 //!   o DISM (apenas cópia; nenhum driver é removido ou alterado);
 //! - `list_devices`: B2, inventário PnP de dispositivos e drivers (leitura);
+//! - `open_activation_settings` / `try_online_activation`: C4, ativação SOMENTE oficial
+//!   (Configurações > Ativação e `slmgr /ato`; nunca instala chave nem usa KMS);
 //! - `analyze_cleanup`: C1, tamanho das categorias de limpeza (somente leitura;
 //!   nenhum arquivo é apagado);
 //! - `scan_user_folders` / `check_user_backup` / `export_user_backup` /
@@ -24,6 +26,7 @@
 //! Plugins: `opener` é usado apenas pelo Rust. A interface não recebe
 //! permissões `opener:*` (ver capabilities/default.json).
 
+mod activation;
 mod bcd;
 mod bitlocker;
 mod cleanup;
@@ -89,6 +92,9 @@ pub fn run() {
             netdiag::run_connectivity_test,
             eventlog::read_critical_events,
             bitlocker::read_bitlocker,
+            activation::open_activation_settings,
+            activation::try_online_activation,
+            activation::change_edition_to_pro,
             cleanup::analyze_cleanup,
             cleanup::clean::run_cleanup,
             cleanup::clean::cancel_cleanup,

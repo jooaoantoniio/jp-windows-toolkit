@@ -6,6 +6,8 @@ import { PendriveVirtualPage } from "./formatacao/PendriveVirtualPage";
 import { RemoverBootPage } from "./formatacao/RemoverBootPage";
 import { SaudeHdPage } from "./formatacao/SaudeHdPage";
 import { BitlockerPage } from "./manutencao/BitlockerPage";
+import { AtivarWindowsPage } from "./manutencao/AtivarWindowsPage";
+import { BuscarDriversPage } from "./manutencao/BuscarDriversPage";
 import { LimpezaTurboPage } from "./manutencao/LimpezaTurboPage";
 import { ToolDetailPage } from "./manutencao/ToolDetailPage";
 import { DiagnosticoSistemaPage } from "./sistema/DiagnosticoSistemaPage";
@@ -37,8 +39,8 @@ export const FEATURE_PAGES: Partial<Record<string, ComponentType>> = {
   "limpeza-turbo": LimpezaTurboPage,
   bitlocker: BitlockerPage,
   anydesk: ToolDetailPage,
-  ativacao: ToolDetailPage,
-  "buscar-drivers": ToolDetailPage,
+  ativacao: AtivarWindowsPage,
+  "buscar-drivers": BuscarDriversPage,
   // Úteis: uma tela genérica, alimentada por data/utilityTools.ts e data/appCatalog.ts.
   "pack-apps": AppDetailPage,
   rufus: AppDetailPage,

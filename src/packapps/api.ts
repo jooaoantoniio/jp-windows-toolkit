@@ -1,5 +1,5 @@
 /** D1 — chamadas ao backend (instalação pelo winget). No navegador, nada é executado. */
-import { PACK_APPS } from "../data/packApps";
+import { WINGET_PACKAGES } from "../data/packApps";
 import { detectRuntime } from "../lib/runtime";
 
 export type InstallStatus = "installed" | "already-installed" | "failed" | "cancelled" | "skipped";
@@ -31,7 +31,7 @@ export function parsePackResult(v: unknown): PackResult | null {
   if (!isObj(v) || !Number.isSafeInteger(v.finishedAtMs) || (v.finishedAtMs as number) < 0 || typeof v.cancelled !== "boolean" || !Array.isArray(v.apps)) return null;
   const apps: AppResult[] = [];
   for (const a of v.apps) {
-    if (!isObj(a) || typeof a.id !== "string" || !PACK_APPS.some((p) => p.appId === a.id)) return null;
+    if (!isObj(a) || typeof a.id !== "string" || !WINGET_PACKAGES.some((p) => p.appId === a.id)) return null;
     const status = STATUSES.find((s) => s === a.status);
     if (!status || typeof a.message !== "string") return null;
     if (!(a.exitCode === null || (typeof a.exitCode === "number" && Number.isSafeInteger(a.exitCode)))) return null;

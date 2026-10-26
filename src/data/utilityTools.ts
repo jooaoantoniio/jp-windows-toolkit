@@ -62,8 +62,8 @@ export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
   rufus: {
     id: "rufus",
     kind: "programa",
-    description: "Criar pendrive bootável a partir de uma imagem ISO oficial.",
-    requirements: ["Pendrive de 8 GB ou mais.", "Imagem ISO oficial (ver A1 Baixar ISOs).", "Backup do conteúdo do pendrive."],
+    description: "Criar pendrive bootável a partir de uma imagem ISO oficial. O app localiza e abre o Rufus; a gravação é feita por você, dentro dele.",
+    requirements: ["Pendrive de 8 GB ou mais.", "Imagem ISO oficial (ver A1 Baixar ISOs).", "Backup do conteúdo do pendrive.", "App aberto como administrador para instalar o Rufus pelo winget (abrir já é permitido)."],
     warnings: [
       {
         variant: "warn",
@@ -72,11 +72,17 @@ export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
       },
     ],
     apps: ["rufus"],
-    safetyRules: [OFFICIAL_ONLY, "A seleção do dispositivo e a gravação são feitas pelo técnico, dentro do próprio Rufus."],
-    neverDoes: [NO_AUTO_INSTALL, "Formatar ou gravar dispositivos.", "Escolher o dispositivo de destino pelo técnico."],
+    safetyRules: [
+      OFFICIAL_ONLY,
+      "O Rufus é procurado só em locais fixos e só é aberto com assinatura digital válida de \"Akeo Consulting\" (o autor).",
+      "A instalação, quando o Rufus não existe, usa o winget (hash conferido) e pede confirmação.",
+      "A seleção do dispositivo e a gravação são feitas pelo técnico, dentro do próprio Rufus.",
+    ],
+    neverDoes: ["Abrir um arquivo do Rufus sem assinatura válida do autor.", "Formatar ou gravar dispositivos.", "Escolher o dispositivo de destino pelo técnico.", "Baixar ou instalar o Rufus sem o técnico pedir."],
     actions: [
-      { id: "verificar", label: "Verificar se o Rufus está disponível", description: "Procura o Rufus instalado ou a versão portátil.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
-      { id: "abrir", label: "Abrir o Rufus", description: "Abre o Rufus; o Windows pedirá administrador (UAC).", kind: "alteracao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "safe" },
+      { id: "verificar", label: "Procurar o Rufus e conferir a assinatura", description: "Procura o Rufus (winget, Downloads) e confere a assinatura digital do arquivo.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
+      { id: "instalar", label: "Instalar o Rufus (winget)", description: "Instala o Rufus pelo winget quando não existe neste computador.", kind: "instalacao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "safe" },
+      { id: "abrir", label: "Abrir o Rufus", description: "Abre o Rufus (assinatura válida exigida); a gravação é feita pelo técnico dentro dele.", kind: "alteracao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "safe" },
     ],
   },
 

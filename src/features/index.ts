@@ -18,6 +18,7 @@ import { ProgramasInstaladosPage } from "./sistema/ProgramasInstaladosPage";
 import { RedePage } from "./sistema/RedePage";
 import { AppDetailPage } from "./uteis/AppDetailPage";
 import { PackAppsPage } from "./uteis/PackAppsPage";
+import { RufusPage } from "./uteis/RufusPage";
 
 /**
  * Registro das telas de função, indexado pelo `id` do cartão (ver data/sections.ts).
@@ -44,7 +45,7 @@ export const FEATURE_PAGES: Partial<Record<string, ComponentType>> = {
   "buscar-drivers": BuscarDriversPage,
   // Úteis: uma tela genérica, alimentada por data/utilityTools.ts e data/appCatalog.ts.
   "pack-apps": PackAppsPage,
-  rufus: AppDetailPage,
+  rufus: RufusPage,
   ccleaner: AppDetailPage,
   cpuz: AppDetailPage,
   hwmonitor: AppDetailPage,

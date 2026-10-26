@@ -70,12 +70,8 @@ fn target_folder() -> Result<PathBuf, OpError> {
     Ok(PathBuf::from(profile).join("Downloads").join(FOLDER))
 }
 
-/// O assinante é aceito só se algum campo CN= ou O= do certificado for EXATAMENTE o nome esperado.
 pub(crate) fn subject_has_signer(subject: &str) -> bool {
-    subject.split(", ").any(|part| {
-        let part = part.trim();
-        ["CN=", "O="].iter().any(|key| part.strip_prefix(key).is_some_and(|v| v.trim_matches('"') == SIGNER))
-    })
+    crate::ps::subject_has_signer(subject, SIGNER)
 }
 
 #[derive(Debug, PartialEq, Eq)]

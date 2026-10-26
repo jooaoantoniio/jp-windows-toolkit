@@ -18,6 +18,8 @@
 //!   assinatura (não executa nem instala nada);
 //! - `install_pack` / `cancel_pack_install`: D1, instala 4 programas fixos pelo winget (administrador,
 //!   confirmação e um por vez);
+//! - `check_rufus` / `launch_rufus`: D2, localiza o Rufus, confere a assinatura de "Akeo Consulting" e o
+//!   abre (o app nunca grava nem formata pendrives);
 //! - `analyze_cleanup`: C1, tamanho das categorias de limpeza (somente leitura;
 //!   nenhum arquivo é apagado);
 //! - `scan_user_folders` / `check_user_backup` / `export_user_backup` /
@@ -46,6 +48,7 @@ mod netdiag;
 mod official_links;
 mod packapps;
 mod programs;
+mod rufus;
 mod ps;
 mod system;
 mod system_drive;
@@ -101,6 +104,8 @@ pub fn run() {
             netdiag::run_connectivity_test,
             eventlog::read_critical_events,
             bitlocker::read_bitlocker,
+            rufus::check_rufus,
+            rufus::launch_rufus,
             packapps::install_pack,
             packapps::cancel_pack_install,
             anydesk::download_anydesk,

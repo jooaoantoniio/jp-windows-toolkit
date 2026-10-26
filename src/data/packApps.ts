@@ -11,6 +11,12 @@ export const PACK_APPS: { appId: string; wingetId: string }[] = [
   { appId: "ccleaner", wingetId: "Piriform.CCleaner" },
 ];
 
+/**
+ * Todos os pacotes que o backend aceita instalar pelo winget: os 4 do D1 e o Rufus (instalado só pela tela do D2).
+ * Igual a `PACKAGES` em `src-tauri/src/packapps/mod.rs`.
+ */
+export const WINGET_PACKAGES: { appId: string; wingetId: string }[] = [...PACK_APPS, { appId: "rufus", wingetId: "Rufus.Rufus" }];
+
 /** Como reconhecer cada programa no inventário de programas instalados (B3), pelo nome exibido pelo Windows. */
 const DETECTORS: Record<string, (name: string) => boolean> = {
   chrome: (n) => /^google chrome$/i.test(n.trim()),

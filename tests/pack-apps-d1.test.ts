@@ -1,7 +1,7 @@
 // D1 — Pack Apps: tabela de pacotes igual no Rust e na interface, detecção pelo inventário, validação da resposta e segurança.
 import { readFileSync } from "node:fs";
 import { APP_CATALOG } from "../src/data/appCatalog";
-import { findInstalled, PACK_APPS } from "../src/data/packApps";
+import { findInstalled, PACK_APPS, WINGET_PACKAGES } from "../src/data/packApps";
 import { UTILITY_TOOLS } from "../src/data/utilityTools";
 import { parsePackResult } from "../src/packapps/api";
 import type { ProgramInfo } from "../src/programs/types";
@@ -17,7 +17,8 @@ const read = (p: string) => readFileSync(p, "utf8");
 const rust = read("src-tauri/src/packapps/mod.rs").split("#[cfg(test)]")[0];
 const table = rust.slice(rust.indexOf("const PACKAGES"), rust.indexOf("];", rust.indexOf("const PACKAGES")));
 const rustPairs = [...table.matchAll(/\("([a-z]+)",\s*"([A-Za-z0-9.]+)"\)/g)].map((m) => `${m[1]}=${m[2]}`);
-check("pacotes do Rust = pacotes da interface", JSON.stringify(rustPairs) === JSON.stringify(PACK_APPS.map((p) => `${p.appId}=${p.wingetId}`)));
+check("pacotes do Rust = pacotes da interface (D1 + Rufus do D2)", JSON.stringify(rustPairs) === JSON.stringify(WINGET_PACKAGES.map((p) => `${p.appId}=${p.wingetId}`)));
+check("o Rufus não faz parte do pacote do D1", !PACK_APPS.some((p) => p.appId === "rufus") && WINGET_PACKAGES.some((p) => p.appId === "rufus"));
 check("programas do pacote = programas do cartão D1", JSON.stringify(PACK_APPS.map((p) => p.appId)) === JSON.stringify(UTILITY_TOOLS["pack-apps"].apps));
 check("todos existem no catálogo oficial", PACK_APPS.every((p) => APP_CATALOG[p.appId]));
 

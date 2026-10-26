@@ -68,3 +68,26 @@ pub(crate) fn run_powershell(script: &str, timeout: Duration, envs: &[(&str, &st
     }
     Ok(stdout)
 }
+
+/// O assinante é aceito só se algum campo CN= ou O= do certificado for EXATAMENTE o nome esperado
+/// (evita nomes parecidos, como "Fake <nome>" ou "<nome> Evil").
+pub(crate) fn subject_has_signer(subject: &str, signer: &str) -> bool {
+    subject.split(", ").any(|part| {
+        let part = part.trim();
+        ["CN=", "O="].iter().any(|key| part.strip_prefix(key).is_some_and(|v| v.trim_matches('"') == signer))
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::subject_has_signer;
+
+    #[test]
+    fn assinante_exato_em_cn_ou_o() {
+        assert!(subject_has_signer("CN=Akeo Consulting, O=Akeo Consulting, S=Donegal, C=IE", "Akeo Consulting"));
+        assert!(subject_has_signer("C=IE, O=\"Akeo Consulting\"", "Akeo Consulting"));
+        for bad in ["CN=Akeo Consulting Evil", "CN=Fake Akeo Consulting", "OU=Akeo Consulting", "CN=x, O=y Akeo Consulting", ""] {
+            assert!(!subject_has_signer(bad, "Akeo Consulting"), "{bad}");
+        }
+    }
+}

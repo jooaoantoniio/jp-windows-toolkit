@@ -1,7 +1,7 @@
 //! D1 — Pack Apps: instala programas comuns pelo `winget` (gerenciador de pacotes da Microsoft).
 //!
 //! Segurança:
-//! - a interface envia só `id`s de uma lista fixa de 4 programas; cada um tem um identificador de
+//! - a interface envia só `id`s de uma lista fixa de programas (os 4 do D1 e o Rufus do D2); cada um tem um identificador de
 //!   pacote do winget fixo aqui (nada vindo da interface entra na linha de comando);
 //! - o winget baixa o instalador do fabricante e confere o hash dele antes de executar;
 //! - exige administrador, um programa por vez, com cancelamento entre um e outro;
@@ -22,12 +22,14 @@ const MAX_MESSAGE: usize = 300;
 /// `APPINSTALLER_CLI_ERROR_PACKAGE_ALREADY_INSTALLED` (0x8A150061) como inteiro de 32 bits com sinal.
 const ALREADY_INSTALLED_CODE: i32 = -1_978_335_135;
 
-/// Programa do catálogo (`src/data/appCatalog.ts`) → pacote do winget. Igual a `PACK_APPS` em `src/data/packApps.ts`.
-pub(crate) const PACKAGES: [(&str, &str); 4] = [
+/// Programa do catálogo (`src/data/appCatalog.ts`) → pacote do winget. Igual a `WINGET_PACKAGES` em `src/data/packApps.ts`.
+pub(crate) const PACKAGES: [(&str, &str); 5] = [
     ("chrome", "Google.Chrome"),
     ("firefox", "Mozilla.Firefox"),
     ("foxit", "Foxit.FoxitReader"),
     ("ccleaner", "Piriform.CCleaner"),
+    // D2 — o Rufus (autor: Pete Batard / Akeo); instalado só quando o técnico pede, na tela do D2.
+    ("rufus", "Rufus.Rufus"),
 ];
 
 /// Impede duas instalações simultâneas e guarda o pedido de cancelamento.

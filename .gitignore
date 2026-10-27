@@ -8,6 +8,9 @@ dist/
 src-tauri/target/
 src-tauri/gen/schemas/
 
+# Cópias do .exe e do instalador gerados (ver README: "Gerar o .exe")
+release/
+
 # Logs e temporários
 *.log
 npm-debug.log*

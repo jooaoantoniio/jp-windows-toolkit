@@ -90,6 +90,45 @@ A primeira compilação do Rust demora alguns minutos.
 | `npm run dev:admin` | Abre o app desktop em desenvolvimento **como administrador** (pede o UAC) |
 | `npm run tauri:build` | Gera o instalador (NSIS) em `src-tauri/target/release/bundle/` |
 
+## Gerar o .exe (versão final)
+
+```powershell
+npm install            # só na primeira vez
+npm run tauri build
+```
+
+A primeira compilação leva alguns minutos. Os arquivos ficam em `src-tauri/target/release/`:
+
+| Arquivo | O que é |
+|---|---|
+| `jp-windows-toolkit.exe` | O programa. Abre sempre como administrador (o Windows pede o UAC). |
+| `bundle/nsis/JP Windows Toolkit_0.1.0_x64-setup.exe` | Instalador do programa. |
+
+Uma cópia dos dois é guardada em `release/` na raiz do projeto (pasta ignorada pelo Git). Como o executável não tem certificado de código, o Windows mostra "editor desconhecido" no UAC e pode avisar no SmartScreen.
+
+## Como alterar ou adicionar uma função
+
+O código é todo aberto: a interface (React + TypeScript) fica em `src/` e o backend (Rust) em `src-tauri/src/`. Para testar enquanto mexe, use `npm run dev:admin` (abre o app como administrador; o que você muda na interface aparece na hora).
+
+Para **acrescentar uma função**:
+
+1. **Cartão:** inclua o item em `src/data/sections.ts` (id, código, título, ícone, impacto e status).
+2. **Tela:** crie o componente em `src/features/<módulo>/` e registre-o em `src/features/index.ts` (id do cartão → tela).
+3. **Backend, se precisar do Windows:** crie `src-tauri/src/<nome>/mod.rs`, declare `mod <nome>;` em `lib.rs` e registre o comando em `generate_handler!`. Regras do projeto: o comando recebe só ids ou valores simples; caminhos, endereços e comandos ficam fixos no Rust; nada é executado por shell.
+4. **Ponte com a interface:** `src/<nome>/api.ts` chama o comando (`invoke`) e valida a resposta antes de exibir.
+5. **Testes:** `tests/*.test.ts` (TypeScript) e `#[cfg(test)]` no Rust.
+6. **Conferir:** `npm run typecheck`, `npm test` e, em `src-tauri`, `cargo test --lib`.
+
+Modelos para copiar:
+
+| Se a função é... | Copie de |
+|---|---|
+| abrir um programa de terceiros, conferindo a assinatura | `src-tauri/src/appkit/` + `src/features/uteis/ProgramPage.tsx` |
+| baixar um instalador oficial | `src-tauri/src/installer_download.rs` |
+| gerar um arquivo numa pasta escolhida | `src-tauri/src/battery/` + `src/features/uteis/BateriaInfoPage.tsx` |
+| uma ação perigosa (confirmação, cópia de segurança, proteções) | `src-tauri/src/bcd/remove.rs` + `src/features/formatacao/RemoverBootPage.tsx` |
+| só ler dados do Windows | `src-tauri/src/license/` + `src/features/sistema/LicencaWindowsPage.tsx` |
+
 ## Estrutura
 
 ```
@@ -162,8 +201,9 @@ A primeira compilação do Rust demora alguns minutos.
 ## Roadmap
 
 1. ✅ Estrutura, layout e console de logs
-2. Diagnóstico (somente leitura): sistema, discos/S.M.A.R.T., drivers, programas, rede
-3. Backup: drivers, pastas do usuário, perfis Wi-Fi
-4. Manutenção: limpeza, SFC/DISM, Windows Update (com confirmação)
-5. Formatação: mídia de boot, entradas de boot
-6. Ícone final, instalador e assinatura
+2. ✅ Módulo A, Formatação (ISOs, pendrive, BCD, backups, S.M.A.R.T.)
+3. ✅ Módulo B, Sistema (diagnóstico, dispositivos, programas, licença, rede, eventos)
+4. ✅ Módulo C, Manutenção (limpeza, BitLocker, AnyDesk, ativação, drivers)
+5. ✅ Módulo D, Úteis (programas de terceiros, bateria, driver de rede)
+6. ✅ Instalador (NSIS) e executável que sempre abre como administrador
+7. A fazer: assinatura de código (certificado), baixar a ISO direto no A1, gravar o pendrive no A2

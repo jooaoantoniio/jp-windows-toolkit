@@ -51,7 +51,7 @@ fn rufus_exes(dir: &Path) -> Vec<PathBuf> {
 }
 
 /// Números do nome do arquivo ("rufus-4.15p.exe" → [4, 15]) para ordenar por versão e não por texto.
-fn version_key(p: &Path) -> Vec<u32> {
+pub(crate) fn version_key(p: &Path) -> Vec<u32> {
     let name = p.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     name.split(|c: char| !c.is_ascii_digit()).filter(|s| !s.is_empty()).filter_map(|s| s.parse().ok()).collect()
 }

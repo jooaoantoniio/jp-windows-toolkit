@@ -64,11 +64,11 @@ export const SECTIONS: Section[] = [
     features: [
       { id: "pack-apps", code: "D1", title: "Pack Apps", description: "Chrome, Firefox, Foxit, CCleaner.", icon: "package", risk: "escrita", status: "disponivel" },
       { id: "rufus", code: "D2", title: "Rufus", description: "Criar pendrive bootável.", icon: "usb", risk: "critico", status: "disponivel" },
-      { id: "cpuz", code: "D4", title: "CPU-Z", description: "Informações de hardware.", icon: "chip", risk: "leitura", status: "interface" },
-      { id: "hwmonitor", code: "D5", title: "HWMonitor", description: "Temperaturas e voltagens.", icon: "thermometer", risk: "leitura", status: "interface" },
-      { id: "bateria-info", code: "D6", title: "Bateria Info", description: "Saúde de baterias.", icon: "battery", risk: "leitura", status: "interface", accent: "green" },
-      { id: "easybcd", code: "D7", title: "EasyBCD", description: "Gerenciamento de inicialização.", icon: "boot", risk: "critico", status: "interface" },
-      { id: "driver-rede-off", code: "D8", title: "Driver Rede Off", description: "Backup do driver de rede para uso offline.", icon: "network", risk: "escrita", status: "interface", accent: "yellow" },
+      { id: "cpuz", code: "D4", title: "CPU-Z", description: "Informações de hardware.", icon: "chip", risk: "leitura", status: "disponivel" },
+      { id: "hwmonitor", code: "D5", title: "HWMonitor", description: "Temperaturas e voltagens.", icon: "thermometer", risk: "leitura", status: "disponivel" },
+      { id: "bateria-info", code: "D6", title: "Bateria Info", description: "Saúde de baterias.", icon: "battery", risk: "leitura", status: "disponivel", accent: "green" },
+      { id: "easybcd", code: "D7", title: "EasyBCD", description: "Gerenciamento de inicialização.", icon: "boot", risk: "critico", status: "disponivel" },
+      { id: "driver-rede-off", code: "D8", title: "Driver Rede Off", description: "Backup do driver de rede para uso offline.", icon: "network", risk: "escrita", status: "disponivel", accent: "yellow" },
     ],
   },
 ];

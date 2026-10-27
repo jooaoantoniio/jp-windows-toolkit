@@ -16,7 +16,7 @@ const read = (p: string) => readFileSync(p, "utf8");
 // Tabela: Rust = interface = programas do cartão D1
 const rust = read("src-tauri/src/packapps/mod.rs").split("#[cfg(test)]")[0];
 const table = rust.slice(rust.indexOf("const PACKAGES"), rust.indexOf("];", rust.indexOf("const PACKAGES")));
-const rustPairs = [...table.matchAll(/\("([a-z]+)",\s*"([A-Za-z0-9.]+)"\)/g)].map((m) => `${m[1]}=${m[2]}`);
+const rustPairs = [...table.matchAll(/\("([a-z]+)",\s*"([A-Za-z0-9.-]+)"\)/g)].map((m) => `${m[1]}=${m[2]}`);
 check("pacotes do Rust = pacotes da interface (D1 + Rufus do D2)", JSON.stringify(rustPairs) === JSON.stringify(WINGET_PACKAGES.map((p) => `${p.appId}=${p.wingetId}`)));
 check("o Rufus não faz parte do pacote do D1", !PACK_APPS.some((p) => p.appId === "rufus") && WINGET_PACKAGES.some((p) => p.appId === "rufus"));
 check("programas do pacote = programas do cartão D1", JSON.stringify(PACK_APPS.map((p) => p.appId)) === JSON.stringify(UTILITY_TOOLS["pack-apps"].apps));

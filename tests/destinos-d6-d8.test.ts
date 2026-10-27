@@ -30,7 +30,7 @@ const c = show(eBackup);
 check(`${eBackup}: aceito sem aviso`, c.valid && c.checks.every((x) => x.status === "ok"));
 
 const root = "src";
-const prev = readFileSync(`${root}/features/uteis/UtilityPreviews.tsx`, "utf8");
+const prev = ["BateriaInfoPage", "DriverRedeOffPage"].map((f) => readFileSync(`${root}/features/uteis/${f}.tsx`, "utf8")).join(" ");
 const field = readFileSync(`${root}/components/feature/DestinationField.tsx`, "utf8");
 check("D6 e D8 renderizam DestinationField", (prev.match(/<DestinationField/g) ?? []).length === 2);
 check("DestinationField chama validateDestinationPath com a unidade lida", /validateDestinationPath\(value, \{ systemDrive \}\)/.test(field));

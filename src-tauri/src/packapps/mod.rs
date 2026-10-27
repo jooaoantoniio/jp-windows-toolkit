@@ -1,7 +1,7 @@
 //! D1 — Pack Apps: instala programas comuns pelo `winget` (gerenciador de pacotes da Microsoft).
 //!
 //! Segurança:
-//! - a interface envia só `id`s de uma lista fixa de programas (os 4 do D1 e o Rufus do D2); cada um tem um identificador de
+//! - a interface envia só `id`s de uma lista fixa de programas (os 4 do D1, o Rufus do D2 e o CPU-Z e o HWMonitor do D4 e D5); cada um tem um identificador de
 //!   pacote do winget fixo aqui (nada vindo da interface entra na linha de comando);
 //! - o winget baixa o instalador do fabricante e confere o hash dele antes de executar;
 //! - exige administrador, um programa por vez, com cancelamento entre um e outro;
@@ -32,13 +32,16 @@ const ALREADY_INSTALLED_CODE: i32 = -1_978_335_135;
 const HASH_MISMATCH_CODE: i32 = -1_978_335_215;
 
 /// Programa do catálogo (`src/data/appCatalog.ts`) → pacote do winget. Igual a `WINGET_PACKAGES` em `src/data/packApps.ts`.
-pub(crate) const PACKAGES: [(&str, &str); 5] = [
+pub(crate) const PACKAGES: [(&str, &str); 7] = [
     ("chrome", "Google.Chrome"),
     ("firefox", "Mozilla.Firefox"),
     ("foxit", "Foxit.FoxitReader"),
     ("ccleaner", "Piriform.CCleaner"),
     // D2 — o Rufus (autor: Pete Batard / Akeo); instalado só quando o técnico pede, na tela do D2.
     ("rufus", "Rufus.Rufus"),
+    // D4 e D5 — programas da CPUID, instalados só quando o técnico pede, nas telas deles.
+    ("cpuz", "CPUID.CPU-Z"),
+    ("hwmonitor", "CPUID.HWMonitor"),
 ];
 
 /// Impede duas instalações simultâneas e guarda o pedido de cancelamento.
@@ -347,7 +350,7 @@ mod tests {
     fn pacotes_sao_identificadores_do_winget_sem_espacos() {
         for (id, w) in PACKAGES {
             assert!(id.chars().all(|c| c.is_ascii_lowercase()), "{id}");
-            assert!(w.contains('.') && w.chars().all(|c| c.is_ascii_alphanumeric() || c == '.'), "{w}");
+            assert!(w.contains('.') && w.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-'), "{w}");
         }
     }
 

@@ -21,7 +21,6 @@ check("demo: nenhum rótulo contém 'verificado' (exceto 'Não verificado')", ([
 check("demo: nunca usa o selo de dado real", (["instalado", "nao-instalado", "nao-verificado"] as const).every((s) => installStateLabel(s, "demo").kind !== "real"));
 check("real instalado -> 'Instalado (verificado)' com selo real", installStateLabel("instalado", "real").label === "Instalado (verificado)" && installStateLabel("instalado", "real").kind === "real");
 check("fonte 'none' com estado instalado -> não afirma nada", installStateLabel("instalado", "none").label === "Não verificado");
-check("AppList usa a origem real dos dados, não a caixa de demonstração", /source=\{result\?\.source/.test(src("src/features/uteis/AppList.tsx")));
 
 console.log("--- P2: Esc/atalhos só ignorados em campos de digitação ---");
 check("checkbox NÃO é campo de digitação", !isTextEntry({ tagName: "INPUT", type: "checkbox" }));
@@ -83,7 +82,6 @@ check("index.html referencia /favicon.svg", /rel="icon"[^>]*href="\/favicon\.svg
 check("public/favicon.svg existe", existsSync(`${root}/public/favicon.svg`));
 
 console.log("--- P7: mensagem por tela ---");
-check("D8 usa 'Leitura dos adaptadores de rede'", /useSnapshotPage\("Leitura dos adaptadores de rede"\)/.test(src("src/features/uteis/UtilityPreviews.tsx")));
 const snap = src("src/system/useSystemSnapshot.ts");
 check("mensagem genérica usa o assunto", /\$\{subject\} indisponível:/.test(snap));
 check("mensagens sem flexão de gênero (sem 'realizado'/'concluído')", !/realizad[oa]|concluíd[oa]/.test(snap));

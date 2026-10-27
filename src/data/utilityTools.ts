@@ -34,7 +34,6 @@ export interface UtilityToolSpec {
   actions: ToolAction[];
 }
 
-const NO_AUTO_INSTALL = "Baixar ou instalar automaticamente.";
 const OFFICIAL_ONLY = "Links apenas para a página oficial do fabricante, validados por domínio.";
 
 export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
@@ -91,14 +90,20 @@ export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
     id: "cpuz",
     kind: "programa",
     description: "Informações de hardware: processador, placa-mãe, memória e vídeo.",
-    requirements: ["CPU-Z instalado ou versão portátil."],
+    requirements: ["CPU-Z instalado ou versão portátil.", "App aberto como administrador para instalar o CPU-Z pelo winget (abrir já é permitido)."],
     warnings: [],
     apps: ["cpuz"],
-    safetyRules: [OFFICIAL_ONLY, "As informações são exibidas pelo próprio CPU-Z; o JP Windows Toolkit não as reproduz."],
-    neverDoes: [NO_AUTO_INSTALL, "Inventar ou estimar dados de hardware."],
+    safetyRules: [
+      OFFICIAL_ONLY,
+      "O CPU-Z é procurado só em locais fixos e só é aberto com assinatura digital válida de CPUID (o fabricante).",
+      "As informações são exibidas pelo próprio CPU-Z; o JP Windows Toolkit não as reproduz.",
+      "A instalação, quando o CPU-Z não existe, usa o winget (hash conferido) e pede confirmação.",
+    ],
+    neverDoes: ["Abrir um arquivo do CPU-Z sem assinatura válida do fabricante.", "Baixar ou instalar o CPU-Z sem o técnico pedir.", "Inventar ou estimar dados de hardware."],
     actions: [
-      { id: "verificar", label: "Verificar instalação", description: "Verifica se o CPU-Z está instalado.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
-      { id: "abrir", label: "Abrir o CPU-Z", description: "Abre o CPU-Z; o Windows pode pedir administrador (UAC).", kind: "consulta", requiresAdmin: "parcial", requiresConfirmation: false, cancelPolicy: "safe" },
+      { id: "verificar", label: "Procurar o CPU-Z e conferir a assinatura", description: "Procura o CPU-Z e confere a assinatura digital do executável.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
+      { id: "instalar", label: "Instalar o CPU-Z (winget)", description: "Instala o CPU-Z pelo winget quando não existe neste computador.", kind: "instalacao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "safe" },
+      { id: "abrir", label: "Abrir o CPU-Z", description: "Abre o CPU-Z (assinatura válida exigida); o Windows pode pedir administrador (UAC).", kind: "consulta", requiresAdmin: "parcial", requiresConfirmation: false, cancelPolicy: "safe" },
     ],
   },
 
@@ -106,7 +111,7 @@ export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
     id: "hwmonitor",
     kind: "programa",
     description: "Temperaturas, voltagens, velocidade de ventoinhas e consumo, pelos sensores do equipamento.",
-    requirements: ["HWMonitor instalado ou versão portátil.", "Sensores compatíveis (variam por placa-mãe e notebook)."],
+    requirements: ["HWMonitor instalado ou versão portátil.", "Sensores compatíveis (variam por placa-mãe e notebook).", "App aberto como administrador para instalar o HWMonitor pelo winget (abrir já é permitido)."],
     warnings: [
       {
         variant: "info",
@@ -115,11 +120,17 @@ export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
       },
     ],
     apps: ["hwmonitor"],
-    safetyRules: [OFFICIAL_ONLY, "Nenhuma temperatura ou voltagem é exibida sem leitura real."],
-    neverDoes: [NO_AUTO_INSTALL, "Inventar leituras de temperatura, voltagem ou ventoinhas."],
+    safetyRules: [
+      OFFICIAL_ONLY,
+      "O HWMonitor é procurado só em locais fixos e só é aberto com assinatura digital válida de CPUID (o fabricante).",
+      "Nenhuma temperatura ou voltagem é exibida sem leitura real.",
+      "A instalação, quando o HWMonitor não existe, usa o winget (hash conferido) e pede confirmação.",
+    ],
+    neverDoes: ["Abrir um arquivo do HWMonitor sem assinatura válida do fabricante.", "Baixar ou instalar o HWMonitor sem o técnico pedir.", "Inventar leituras de temperatura, voltagem ou ventoinhas."],
     actions: [
-      { id: "verificar", label: "Verificar instalação", description: "Verifica se o HWMonitor está instalado.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
-      { id: "abrir", label: "Abrir o HWMonitor", description: "Abre o HWMonitor; o Windows pode pedir administrador (UAC).", kind: "consulta", requiresAdmin: "parcial", requiresConfirmation: false, cancelPolicy: "safe" },
+      { id: "verificar", label: "Procurar o HWMonitor e conferir a assinatura", description: "Procura o HWMonitor e confere a assinatura digital do executável.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
+      { id: "instalar", label: "Instalar o HWMonitor (winget)", description: "Instala o HWMonitor pelo winget quando não existe neste computador.", kind: "instalacao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "safe" },
+      { id: "abrir", label: "Abrir o HWMonitor", description: "Abre o HWMonitor (assinatura válida exigida); o Windows pode pedir administrador (UAC).", kind: "consulta", requiresAdmin: "parcial", requiresConfirmation: false, cancelPolicy: "safe" },
     ],
   },
 
@@ -159,11 +170,16 @@ export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
       },
     ],
     apps: ["easybcd"],
-    safetyRules: [OFFICIAL_ONLY, "O JP Windows Toolkit não altera o BCD; alterações são feitas pelo técnico, no EasyBCD."],
-    neverDoes: [NO_AUTO_INSTALL, "Alterar o BCD ou configurações de inicialização automaticamente."],
+    safetyRules: [
+      OFFICIAL_ONLY,
+      "O EasyBCD é procurado só em locais fixos e só é aberto com assinatura digital válida da NeoSmart Technologies.",
+      "O JP Windows Toolkit não altera o BCD; alterações são feitas pelo técnico, no EasyBCD.",
+      "O EasyBCD não está no winget: a instalação é feita pelo técnico, a partir da página oficial.",
+    ],
+    neverDoes: ["Abrir um arquivo do EasyBCD sem assinatura válida da NeoSmart.", "Baixar ou instalar o EasyBCD.", "Alterar o BCD ou configurações de inicialização automaticamente."],
     actions: [
-      { id: "verificar", label: "Verificar instalação", description: "Verifica se o EasyBCD está instalado.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
-      { id: "abrir", label: "Abrir o EasyBCD", description: "Abre o programa; o Windows pedirá administrador (UAC).", kind: "alteracao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "safe" },
+      { id: "verificar", label: "Procurar o EasyBCD e conferir a assinatura", description: "Procura o EasyBCD instalado e confere a assinatura digital do executável.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
+      { id: "abrir", label: "Abrir o EasyBCD", description: "Abre o programa (assinatura válida exigida); o Windows pedirá administrador (UAC).", kind: "alteracao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "safe" },
     ],
   },
 

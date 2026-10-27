@@ -75,6 +75,13 @@ pub fn check_destination_text(path: &str, windows_dir: Option<&str>) -> Result<(
     Ok(())
 }
 
+/// Nome de subpasta com data: "<Prefixo>_<PC>_<AAAA-MM-DD_HHMM>" (PC só com letras, números, '-' e '_').
+pub fn stamped_name(prefix: &str, computer: Option<&str>, (y, mo, d, h, mi): (u16, u16, u16, u16, u16)) -> String {
+    let pc: String = computer.unwrap_or("").chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').take(32).collect();
+    let pc = if pc.is_empty() { "PC".to_string() } else { pc };
+    format!("{prefix}_{pc}_{y:04}-{mo:02}-{d:02}_{h:02}{mi:02}")
+}
+
 /// Nome da subpasta criada para o backup: "Drivers_<PC>_<AAAA-MM-DD_HHMM>".
 pub fn backup_folder_name(computer: Option<&str>, (y, mo, d, h, mi): (u16, u16, u16, u16, u16)) -> String {
     let pc: String = computer

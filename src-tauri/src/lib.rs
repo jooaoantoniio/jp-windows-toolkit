@@ -19,6 +19,12 @@
 //! - `install_pack` / `cancel_pack_install`: D1, instala programas fixos pelo winget (administrador,
 //!   confirmação e um por vez); `download_pack_installer` / `run_pack_installer`: instalador oficial do
 //!   fabricante (só CCleaner) com assinatura conferida, quando o winget recusa por hash;
+//! - `check_destination_folder`: confere uma pasta de destino (somente leitura; usado por D6 e D8);
+//! - `generate_battery_report`: D6, relatório oficial de bateria do Windows (powercfg) na pasta escolhida;
+//! - `list_network_drivers` / `export_network_drivers`: D8, copia o driver de rede (pnputil /export-driver,
+//!   administrador) para uma subpasta nova do destino; nada é removido ou instalado;
+//! - `check_app` / `launch_app`: D4 (CPU-Z), D5 (HWMonitor) e D7 (EasyBCD), localizam o programa, conferem a
+//!   assinatura do fabricante e o abrem (sem argumentos);
 //! - `check_rufus` / `launch_rufus`: D2, localiza o Rufus, confere a assinatura de "Akeo Consulting" e o
 //!   abre (o app nunca grava nem formata pendrives);
 //! - `analyze_cleanup`: C1, tamanho das categorias de limpeza (somente leitura;
@@ -34,6 +40,8 @@
 //! permissões `opener:*` (ver capabilities/default.json).
 
 mod activation;
+mod appkit;
+mod battery;
 mod anydesk;
 mod bcd;
 mod bitlocker;
@@ -47,6 +55,7 @@ mod license;
 mod logging;
 mod media;
 mod netdiag;
+mod netdriver;
 mod official_links;
 mod packapps;
 mod programs;
@@ -83,6 +92,8 @@ pub fn run() {
         .manage(userbackup::UserBackupState::default())
         .manage(cleanup::clean::CleanupState::default())
         .manage(installer_download::DownloadState::default())
+        .manage(battery::BatteryState::default())
+        .manage(netdriver::NetDriverState::default())
         .manage(packapps::PackState::default())
         .invoke_handler(tauri::generate_handler![
             ping,
@@ -106,6 +117,14 @@ pub fn run() {
             netdiag::run_connectivity_test,
             eventlog::read_critical_events,
             bitlocker::read_bitlocker,
+            drivers::check_destination_folder,
+            battery::generate_battery_report,
+            battery::open_battery_report,
+            netdriver::list_network_drivers,
+            netdriver::export_network_drivers,
+            netdriver::open_netdriver_folder,
+            appkit::check_app,
+            appkit::launch_app,
             rufus::check_rufus,
             rufus::launch_rufus,
             packapps::install_pack,

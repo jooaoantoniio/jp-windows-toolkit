@@ -16,8 +16,10 @@ import { EventosCriticosPage } from "./sistema/EventosCriticosPage";
 import { LicencaWindowsPage } from "./sistema/LicencaWindowsPage";
 import { ProgramasInstaladosPage } from "./sistema/ProgramasInstaladosPage";
 import { RedePage } from "./sistema/RedePage";
-import { AppDetailPage } from "./uteis/AppDetailPage";
+import { BateriaInfoPage } from "./uteis/BateriaInfoPage";
+import { DriverRedeOffPage } from "./uteis/DriverRedeOffPage";
 import { PackAppsPage } from "./uteis/PackAppsPage";
+import { ProgramPage } from "./uteis/ProgramPage";
 import { RufusPage } from "./uteis/RufusPage";
 
 /**
@@ -46,9 +48,9 @@ export const FEATURE_PAGES: Partial<Record<string, ComponentType>> = {
   // Úteis: uma tela genérica, alimentada por data/utilityTools.ts e data/appCatalog.ts.
   "pack-apps": PackAppsPage,
   rufus: RufusPage,
-  cpuz: AppDetailPage,
-  hwmonitor: AppDetailPage,
-  "bateria-info": AppDetailPage,
-  easybcd: AppDetailPage,
-  "driver-rede-off": AppDetailPage,
+  cpuz: ProgramPage,
+  hwmonitor: ProgramPage,
+  "bateria-info": BateriaInfoPage,
+  easybcd: ProgramPage,
+  "driver-rede-off": DriverRedeOffPage,
 };

@@ -5,8 +5,8 @@
 import { detectRuntime } from "../lib/runtime";
 import { OP_PROGRESS_EVENT, type OperationProgressEvent } from "../operations/backendContract";
 import type { OperationError, OperationProgress } from "../operations/types";
-import type { BackupCheck, ExportResult } from "./types";
-import { parseBackupCheck, parseExportResult } from "./validate";
+import type { BackupCheck, DestinationCheck, ExportResult } from "./types";
+import { parseBackupCheck, parseDestination, parseExportResult } from "./validate";
 
 const BROWSER = "Disponível apenas no aplicativo desktop.";
 
@@ -84,5 +84,23 @@ export async function openBackupFolder(): Promise<OpenResult> {
     return { ok: true, path: await invoke<string>("open_driver_backup_folder") };
   } catch (err) {
     return { ok: false, message: String(err) };
+  }
+}
+
+/* ---------- Conferência de pasta de destino (usada por D6 e D8) ---------- */
+
+export type FolderCheckResult =
+  | { status: "ok"; check: DestinationCheck }
+  | { status: "error"; message: string }
+  | { status: "unavailable"; message: string };
+
+/** Confere o texto, a existência, o tipo e o espaço livre da pasta (somente leitura). */
+export async function checkDestinationFolder(destination: string): Promise<FolderCheckResult> {
+  if (detectRuntime() !== "tauri") return { status: "unavailable", message: BROWSER };
+  try {
+    const check = parseDestination(await invoke<unknown>("check_destination_folder", { destination }));
+    return check ? { status: "ok", check } : { status: "error", message: "Resposta inválida do backend para a conferência da pasta." };
+  } catch (err) {
+    return { status: "error", message: String(err) };
   }
 }

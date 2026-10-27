@@ -162,7 +162,7 @@ fn count_exported(folder: &Path) -> (u32, u32, u64) {
 }
 
 /// Valida o destino no disco: texto, existência, tipo e espaço livre. Só leitura.
-fn check_destination(path: &str, windows_dir: Option<&str>) -> DestinationCheck {
+pub(crate) fn check_destination(path: &str, windows_dir: Option<&str>) -> DestinationCheck {
     let invalid = |detail: String| DestinationCheck { status: "invalid", detail: Some(detail), free_bytes: None, total_bytes: None, on_system_drive: false };
     if let Err(e) = check_destination_text(path, windows_dir) {
         return invalid(e);
@@ -204,6 +204,14 @@ pub async fn check_driver_backup(state: tauri::State<'_, DriverBackupState>, des
     })
     .await
     .map_err(|e| format!("Falha na verificação: {e}"))
+}
+
+/// Confere uma pasta de destino (texto, existência, tipo e espaço livre). Só leitura; usado por D6 e D8.
+#[tauri::command]
+pub async fn check_destination_folder(destination: String) -> Result<DestinationCheck, String> {
+    tauri::async_runtime::spawn_blocking(move || check_destination(&destination, windows_dir().as_deref()))
+        .await
+        .map_err(|e| format!("Falha na verificação: {e}"))
 }
 
 /// Abre o seletor de pastas nativo. `Ok(None)` = cancelado.
@@ -304,7 +312,7 @@ fn progress(r: &dyn Reporter, percent: Option<f64>, stage: impl Into<String>) {
 }
 
 /// Cria uma subpasta NOVA (nunca reutiliza uma existente). Não cria a pasta escolhida.
-fn create_backup_folder(parent: &Path, base: &str) -> Result<PathBuf, OpError> {
+pub(crate) fn create_backup_folder(parent: &Path, base: &str) -> Result<PathBuf, OpError> {
     for i in 1..=99 {
         let name = if i == 1 { base.to_string() } else { format!("{base}_{i}") };
         let dir = parent.join(name);

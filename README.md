@@ -100,8 +100,8 @@ A primeira compilação do Rust demora alguns minutos.
 │   │   │                     #   não baixa arquivos). A2 Pendrive Virtual: fase de identificação
 │   │   │                     #   (somente leitura; "Gravar" desabilitado). A3–A6: somente interface
 │   │   ├── sistema/          # B1 Diagnóstico, B2 Dispositivos e Drivers, B3 Programas Instalados, B4 Licença do Windows, B5 Rede, B6 Eventos Críticos
-│   │   ├── manutencao/       # C1–C5: tela genérica, prévias por ferramenta, ações e estados; C2 BitLocker Check (consulta real, exige administrador)
-│   │   └── uteis/            # D1–D8: tela genérica de programas e recursos do Windows
+│   │   ├── manutencao/       # C1–C5: uma tela por função (limpeza, BitLocker, AnyDesk, ativação, drivers)
+│   │   └── uteis/            # D1 Pack Apps, D2 Rufus, D4 CPU-Z, D5 HWMonitor, D7 EasyBCD (programas de terceiros), D6 Bateria Info, D8 Driver Rede Off
 │   ├── apps/                 # Detecção de programas instalados (instalado / disponível / não verificado)
 │   ├── media/                # A2: tipos, validação, chamadas e regras de revisão (sem gravação)
 │   ├── launchers/            # Abertura de links externos validados por domínio

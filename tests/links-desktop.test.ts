@@ -63,7 +63,7 @@ check("A1 usa desktopLinkId = id da fonte (habilitado nesta etapa)", /desktopLin
 for (const f of ["PendriveVirtualPage", "RemoverBootPage", "BackupDriversPage", "BackupUsuarioPage", "SaudeHdPage"]) {
   check(`${f} não abre links externos`, !read(`src/features/formatacao/${f}.tsx`).includes("ExternalLinkActions"));
 }
-check("AppList (aba D) usa desktopLinkId", /desktopLinkId=\{app\.id\}/.test(read("src/features/uteis/AppList.tsx")));
+check("telas da aba D (Pack Apps, Rufus e programas) usam desktopLinkId", ["PackAppsPage", "RufusPage", "ProgramPage"].every((f) => read(`src/features/uteis/${f}.tsx`).includes("desktopLinkId={app.id}")));
 check("interface envia só o identificador ao comando", /invoke<string>\("open_official_link", \{ id: desktopLinkId \}\)/.test(read("src/launchers/externalLinks.ts")));
 
 console.log("--- Disponibilidade do botão ---");

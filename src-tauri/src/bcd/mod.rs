@@ -1,8 +1,8 @@
-//! A3 — Remover Boot: LEITURA das entradas BCD (sem remoção nesta etapa).
+//! A3 — Remover Boot: LEITURA das entradas BCD (este arquivo) e REMOÇÃO de uma entrada (`remove.rs`).
 //!
 //! O armazenamento BCD do sistema fica montado no registro em HKLM\BCD00000000 e só é legível por
 //! administradores. Este módulo abre as chaves SOMENTE com KEY_READ: nada é criado, alterado ou
-//! apagado, e nenhum programa externo (bcdedit) é executado. O app NÃO solicita elevação: sem
+//! apagado, e nenhum programa externo é executado nesta leitura. O app NÃO solicita elevação: sem
 //! privilégios, a leitura retorna o estado "needsAdmin".
 //!
 //! Sem administrador ainda são lidos: o tipo de firmware (GetFirmwareType) e o identificador da
@@ -10,6 +10,7 @@
 
 mod parse;
 mod protect;
+pub(crate) mod remove;
 
 use parse::{build_store, BootEntry, RawObject};
 use serde::Serialize;

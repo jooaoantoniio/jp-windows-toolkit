@@ -152,23 +152,44 @@ check("recusado: removível sem a entrada atual confirmada", parseBcdReport(okRe
 const tp = text(pr);
 check("tabela: WinRE com selo 'Recuperação (WinRE)', 'Protegida' e motivo", /Windows Recovery Environment .*Recuperação \(WinRE\).*Protegida .*usado por "Windows 11"/.test(tp));
 check("tabela: hibernação com selo 'Hibernação' e 'Protegida'", /Windows Resume Application .*Hibernação .*Protegida/.test(tp));
-check("tabela: elegível aparece como 'Removível (desabilitado)', sem botão", tp.includes("Removível (desabilitado)") && !/<button/.test(renderToStaticMarkup(createElement(BootEntriesTable, { report: pr }))));
+check("tabela: elegível aparece como 'Removível' (sem seleção, sem botão nem opção)", tp.includes("Removível") && !tp.includes("desabilitado") && !/<button|type="radio"/.test(renderToStaticMarkup(createElement(BootEntriesTable, { report: pr }))));
+const withSel = renderToStaticMarkup(createElement(BootEntriesTable, { report: pr, selection: { selectedId: null, onSelect: () => {}, disabled: false } }));
+check("tabela: com seleção, só a entrada elegível ganha a opção 'Selecionar para remover'", (withSel.match(/type="radio"/g) ?? []).length === 1 && withSel.includes("Selecionar para remover"));
 const lp = mk();
 await loadBootEntries(async () => ({ status: "ok", report: pr! }), lp.log, "[A3]");
-check("console: resumo das proteções", lp.lines.some(([lv, m]) => lv === "success" && /Proteções: 4 protegida\(s\), 1 elegível\(is\) para remoção futura \(remoção desabilitada\)/.test(m)));
+check("console: resumo das proteções", lp.lines.some(([lv, m]) => lv === "success" && /Proteções: 4 protegida\(s\), 1 elegível\(is\) para remoção \(exige cópia de segurança e confirmação\)/.test(m)));
 
-console.log("--- Código: somente leitura ---");
+console.log("--- Código: leitura sem efeitos colaterais; remoção só pelo módulo próprio ---");
 const page = read("src/features/formatacao/RemoverBootPage.tsx");
 check("'Carregar lista' chama a leitura real no desktop", /onClick=\{\(\) => void load\(\)\}/.test(page) && /loadBootEntries\(readBootEntries, logger, prefix\)/.test(page));
-check("remoção continua bloqueada (PendingAction 'Remover entrada')", /<PendingAction label="Remover entrada"/.test(page));
+check("no navegador a remoção continua indisponível (PendingAction 'Remover entrada')", /<PendingAction label="Remover entrada"/.test(page));
 check("nenhuma leitura automática ao abrir (sem useEffect)", !/useEffect/.test(page));
-const rust = readdirSync("src-tauri/src/bcd").map((f) => read(`src-tauri/src/bcd/${f}`)).join("\n");
-const code = rust.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
+const bcdFiles = readdirSync("src-tauri/src/bcd");
+const noComments = (src: string) => src.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
+// A leitura (mod.rs, parse.rs, protect.rs) nunca grava nem executa nada; só remove.rs executa o bcdedit.
+const rust = bcdFiles.filter((f) => f !== "remove.rs").map((f) => read(`src-tauri/src/bcd/${f}`)).join("\n");
+const code = noComments(rust);
 for (const f of ["RegSetValue", "RegDeleteKey", "RegDeleteValue", "RegCreateKey", "KEY_WRITE", "KEY_ALL_ACCESS", "KEY_SET_VALUE", "SetFirmwareEnvironmentVariable", "bcdedit", "Command::new", "ShellExecute", "OpenOptions", "WriteFile", "DeleteFile"]) {
   check(`backend da A3 não usa ${f}`, !code.includes(f));
 }
 check("registro aberto somente com KEY_READ", /RegOpenKeyExW\(parent, p\.as_ptr\(\), 0, KEY_READ, &mut h\)/.test(rust));
 check("comando registrado: read_boot_entries", /bcd::read_boot_entries/.test(read("src-tauri/src/lib.rs")));
+
+console.log("--- Remoção de uma entrada ---");
+const rm = noComments(read("src-tauri/src/bcd/remove.rs").split("#[cfg(test)]")[0]);
+const lib = read("src-tauri/src/lib.rs");
+check("comando registrado: remove_boot_entry", /bcd::remove::remove_boot_entry/.test(lib) && /bcd::remove::BcdState/.test(lib));
+check("só o bcdedit do Windows (uma única chamada de processo)", (rm.match(/Command::new/g) ?? []).length === 1 && rm.includes('"bcdedit.exe"'));
+check("remove só uma entrada: /delete {id} sem /f nem /cleanup", rm.includes('"/delete".into()') && !/"\/f"|\/cleanup|\/deletevalue|\/set|\/default|\/displayorder|\/import/.test(rm));
+check("o backend refaz as proteções (releitura + approve) e exige administrador", rm.includes("approve(&before") && rm.includes("read_all()") && rm.includes("ELEVATION_REQUIRED"));
+check("a cópia de segurança é obrigatória e vem antes de apagar", rm.indexOf("export_args(&backup)") > 0 && rm.indexOf("export_args(&backup)") < rm.indexOf("delete_args(&approved.id)") && rm.includes("BACKUP_FAILED"));
+check("conferência final depois de apagar", rm.indexOf("delete_args(&approved.id)") < rm.indexOf("verify_after(&before"));
+check("a interface envia só o identificador", /invoke<unknown>\("remove_boot_entry", \{ id \}\)/.test(read("src/boot/api.ts")));
+check("remover pede revisão marcada e confirmação em diálogo de perigo", /reviewed/.test(page) && page.includes("<ConfirmDialog") && /danger/.test(page) && /setConfirm\(true\)/.test(page));
+check("o botão só habilita com entrada elegível, revisada, administrador e sem operação em andamento", /const canRemoveSelected = desktop && selected !== null && reviewed && report\?\.elevated !== false && !removing && !loading/.test(page));
+check("a seleção só vale para entrada ainda removível", /e\.id === selectedId && e\.removable/.test(page));
+check("a tela mostra a cópia de segurança e como restaurar (bcdedit /import)", page.includes("bcdedit /import") && page.includes("backupPath"));
+check("a lista é recarregada depois da remoção", /setRead\(await loadBootEntries\(readBootEntries, logger, prefix\)\)/.test(page) && page.indexOf("removeBootEntry(selectedId)") < page.lastIndexOf("loadBootEntries(readBootEntries"));
 check("A3 marcada como integrada (leitura)", /code: "A3"[^}]*status: "disponivel"/.test(read("src/data/sections.ts")));
 check("permissões inalteradas (core:default)", JSON.stringify(JSON.parse(read("src-tauri/capabilities/default.json")).permissions) === '["core:default"]');
 // Política atual (decisão do dono do projeto): a VERSÃO FINAL abre sempre como administrador (manifesto do Windows).

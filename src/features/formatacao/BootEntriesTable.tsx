@@ -1,9 +1,15 @@
-/** A3 — tabela das entradas BCD lidas (apresentação; sem ações de remoção). */
+/** A3 — tabela das entradas BCD lidas. Só as entradas que passaram em TODAS as proteções podem ser selecionadas para remoção. */
 import { Badge } from "../../components/feature/Badge";
 import { EmptyState } from "../../components/feature/EmptyState";
 import type { BcdReport, BootEntry } from "../../boot/types";
 
-function Situation({ e }: { e: BootEntry }) {
+interface Selection {
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
+  disabled: boolean;
+}
+
+function Situation({ e, selection }: { e: BootEntry; selection?: Selection }) {
   const badges = [];
   if (e.isCurrent) badges.push(<Badge key="cur" kind="ok" title="Confirmada pelo identificador de inicialização informado pelo Windows">Em uso</Badge>);
   if (e.isDefault) badges.push(<Badge key="def" kind="neutral">Padrão</Badge>);
@@ -19,9 +25,22 @@ function Situation({ e }: { e: BootEntry }) {
       <span className="boot-badges">{badges}</span>
       {e.removable ? (
         <span className="boot-protect is-removable">
-          <Badge kind="neutral" title="Passou em todas as proteções. A remoção não está disponível nesta versão.">
-            Removível (desabilitado)
+          <Badge kind="neutral" title="Passou em todas as proteções: pode ser selecionada para remoção.">
+            Removível
           </Badge>
+          {selection && (
+            <label className="check-label">
+              <input
+                type="radio"
+                name="boot-entry-to-remove"
+                className="checkbox"
+                checked={selection.selectedId === e.id}
+                onChange={() => selection.onSelect(e.id)}
+                disabled={selection.disabled}
+              />
+              Selecionar para remover
+            </label>
+          )}
         </span>
       ) : (
         <span className="boot-protect">
@@ -39,7 +58,7 @@ function Situation({ e }: { e: BootEntry }) {
   );
 }
 
-export function BootEntriesTable({ report }: { report: BcdReport | null }) {
+export function BootEntriesTable({ report, selection }: { report: BcdReport | null; selection?: Selection }) {
   const rows = report?.status === "ok" ? report.entries : [];
   const empty =
     report === null
@@ -82,7 +101,7 @@ export function BootEntriesTable({ report }: { report: BcdReport | null }) {
                 <td>{e.kindLabel}</td>
                 <td className="mono">{e.path ?? e.systemRoot ?? <span className="boot-na">Não informado</span>}</td>
                 <td>
-                  <Situation e={e} />
+                  <Situation e={e} selection={selection} />
                 </td>
               </tr>
             ))

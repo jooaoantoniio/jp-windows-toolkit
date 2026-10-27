@@ -2,13 +2,13 @@
 
 Aplicativo desktop para Windows voltado a técnicos de informática: preparação para formatação, diagnóstico, manutenção e backup de computadores.
 
-> **Status:** os 24 cartões dos módulos A a D têm função real no aplicativo desktop (no navegador, só a interface). O que altera o sistema pede confirmação e, quando precisa, administrador (a versão final sempre abre como administrador). O botão "Reiniciar PC" da barra lateral ainda é apenas visual.
+> **Status:** os 24 cartões dos módulos A a D têm função real no aplicativo desktop (no navegador, só a interface). O que altera o sistema pede confirmação e, quando precisa, administrador (a versão final sempre abre como administrador). O botão "Reiniciar PC" da barra lateral agenda o reinício em 30 segundos (cancelável).
 
 ### Estado das funções
 
 | Módulo | Funções | O que fazem |
 |---|---|---|
-| **A** Formatação | A1–A6 | A1 abre as páginas oficiais da Microsoft (não baixa ISO). A2 identifica ISO e discos (**não grava**). A3 lê o BCD com proteções (**não remove** entradas). A4 exporta drivers (DISM) e A5 copia as pastas do usuário: só cópia. A6 lê o S.M.A.R.T. |
+| **A** Formatação | A1–A6 | A1 abre as páginas oficiais da Microsoft (não baixa ISO). A2 identifica ISO e discos (**não grava**). A3 lê o BCD e remove UMA entrada por vez, só se passar em todas as proteções, com cópia de segurança do BCD antes (exige administrador). A4 exporta drivers (DISM) e A5 copia as pastas do usuário: só cópia. A6 lê o S.M.A.R.T. |
 | **B** Sistema | B1–B6 | Somente leitura: diagnóstico, dispositivos/drivers, programas instalados, licença, rede e eventos críticos. |
 | **C** Manutenção | C1–C5 | C1 mede, limpa e otimiza (confirmação e administrador). C2 consulta o BitLocker. C3 baixa o instalador oficial do AnyDesk (assinatura conferida). C4 consulta a licença, abre Ativação, pede ativação online oficial e troca Home → Pro. C5 identifica drivers de rede/vídeo/áudio e abre páginas oficiais. |
 | **D** Úteis | D1–D8 (sem D3) | D1 instala 4 programas pelo winget (CCleaner também por instalador oficial). D2 Rufus, D4 CPU-Z, D5 HWMonitor e D7 EasyBCD: localizam, conferem a assinatura e abrem. D6 gera o relatório de bateria. D8 copia o driver de rede. |
@@ -110,7 +110,7 @@ A primeira compilação do Rust demora alguns minutos.
 │   │   ├── index.ts          # Registro: id do cartão -> tela
 │   │   ├── formatacao/       # A1 Baixar ISOs (integrada: abre as páginas oficiais da Microsoft;
 │   │   │                     #   não baixa arquivos). A2 Pendrive Virtual: fase de identificação
-│   │   │                     #   (somente leitura; "Gravar" desabilitado). A3 (leitura do BCD), A4 (backup de
+│   │   │                     #   (somente leitura; "Gravar" desabilitado). A3 (leitura e remoção de entradas do BCD), A4 (backup de
 │   │   │                     #   drivers), A5 (backup do usuário), A6 (S.M.A.R.T.)
 │   │   ├── sistema/          # B1 Diagnóstico, B2 Dispositivos e Drivers, B3 Programas Instalados, B4 Licença do Windows, B5 Rede, B6 Eventos Críticos
 │   │   ├── manutencao/       # C1–C5: uma tela por função (limpeza, BitLocker, AnyDesk, ativação, drivers)

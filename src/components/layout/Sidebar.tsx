@@ -9,9 +9,12 @@ interface SidebarProps {
   version: string;
   onSelect: (id: SectionId) => void;
   onRestartClick: () => void;
+  /** Segundos que faltam para o reinício agendado; `null` = nenhum reinício agendado. */
+  restartSeconds?: number | null;
 }
 
-export function Sidebar({ sections, activeId, runtime, version, onSelect, onRestartClick }: SidebarProps) {
+export function Sidebar({ sections, activeId, runtime, version, onSelect, onRestartClick, restartSeconds = null }: SidebarProps) {
+  const pending = restartSeconds !== null;
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">
@@ -61,9 +64,9 @@ export function Sidebar({ sections, activeId, runtime, version, onSelect, onRest
           </div>
         </dl>
 
-        <button type="button" className="sidebar__restart" onClick={onRestartClick}>
-          <Icon name="power" size={16} />
-          Reiniciar PC
+        <button type="button" className={`sidebar__restart${pending ? " is-pending" : ""}`} onClick={onRestartClick} aria-live="polite">
+          <Icon name={pending ? "close" : "power"} size={16} />
+          {pending ? (restartSeconds > 0 ? `Cancelar reinício (${restartSeconds} s)` : "Reiniciando… (cancelar)") : "Reiniciar PC"}
         </button>
       </div>
     </aside>

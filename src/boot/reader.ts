@@ -54,7 +54,7 @@ export async function loadBootEntries(query: () => Promise<BcdResult>, log: Boot
       log.success(
         `${prefix} ${rep.entries.length} entrada(s) lida(s), ${inMenu} no menu do Windows. ` +
           `Atual: ${current ? entryName(current) : "não identificada"}. Padrão: ${def ? entryName(def) : "não informada"}. ` +
-          `Proteções: ${rep.entries.length - removable} protegida(s), ${removable} elegível(is) para remoção futura (remoção desabilitada).`,
+          `Proteções: ${rep.entries.length - removable} protegida(s), ${removable} elegível(is) para remoção (exige cópia de segurança e confirmação).`,
         op,
       );
       if (rep.currentId && !rep.currentFound) {

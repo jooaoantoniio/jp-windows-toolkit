@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ConfirmDialog } from "./components/common/ConfirmDialog";
 import { Toast, type ToastMessage } from "./components/common/Toast";
 import { LogConsole, type StatusItem } from "./components/console/LogConsole";
 import { AppShell } from "./components/layout/AppShell";
@@ -8,6 +9,7 @@ import { SECTIONS } from "./data/sections";
 import { FEATURE_PAGES } from "./features";
 import { isTextEntry } from "./lib/dom";
 import { detectRuntime, pingBackend } from "./lib/runtime";
+import { cancelRestart, restartPc } from "./power/api";
 import { getSystemDrive } from "./lib/systemDrive";
 import { useLog, useLogEntries } from "./logging/LogProvider";
 import type { Feature, SectionId } from "./types";
@@ -25,6 +27,9 @@ export default function App() {
   // O console sempre inicia recolhido; o técnico o expande quando quiser.
   const [consoleCollapsed, setConsoleCollapsed] = useState(true);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [restartAt, setRestartAt] = useState<number | null>(null);
+  const [restartLeft, setRestartLeft] = useState<number | null>(null);
+  const [confirmRestart, setConfirmRestart] = useState(false);
   const logger = useLog();
   const entries = useLogEntries();
   const runtime = useMemo(detectRuntime, []);
@@ -128,17 +133,58 @@ export default function App() {
     [logger, showToast],
   );
 
-  // Nesta fase o botão é apenas visual: nenhum comando é enviado ao Windows.
-  const handleRestart = useCallback(() => {
-    logger.warning("Botão REINICIAR PC clicado: função apenas visual nesta versão, nenhum comando foi enviado.", {
-      tag: "indisponivel",
-    });
-    showToast({
-      title: "Reiniciar PC",
-      message: "A reinicialização ainda não está disponível nesta versão.",
-      icon: "power",
-    });
+  // Reiniciar PC: confirma, agenda o reinício com prazo (30 s, sem forçar os programas) e permite cancelar.
+  const handleRestart = useCallback(async () => {
+    if (restartAt !== null) {
+      const r = await cancelRestart();
+      if (r.status === "ok") {
+        setRestartAt(null);
+        showToast({ title: "Reiniciar PC", message: "Reinício cancelado.", icon: "power" });
+      } else if (r.status === "error") {
+        if (r.code === "NOTHING_TO_CANCEL") setRestartAt(null);
+        logger.error(r.message);
+        showToast({ title: "Reiniciar PC", message: r.message, icon: "alert" });
+      }
+      return;
+    }
+    if (runtime !== "tauri") {
+      logger.warning("Reiniciar PC: disponível apenas no aplicativo desktop.", { tag: "indisponivel" });
+      showToast({ title: "Reiniciar PC", message: "Disponível apenas no aplicativo desktop.", icon: "power" });
+      return;
+    }
+    setConfirmRestart(true);
+  }, [restartAt, runtime, logger, showToast]);
+
+  const confirmAndRestart = useCallback(async () => {
+    setConfirmRestart(false);
+    const r = await restartPc();
+    if (r.status === "ok") {
+      setRestartAt(Date.now() + r.seconds * 1000);
+      logger.warning(`Reinício do computador agendado para daqui a ${r.seconds} segundos. Use "Cancelar reinício" para desfazer.`);
+      showToast({ title: "Reiniciar PC", message: `O computador reinicia em ${r.seconds} segundos. Clique em "Cancelar reinício" para desfazer.`, icon: "power" });
+    } else if (r.status === "error") {
+      logger.error(r.message);
+      showToast({ title: "Reiniciar PC", message: r.message, icon: "alert" });
+    } else {
+      logger.warning(`Reiniciar PC: ${r.message}`, { tag: "indisponivel" });
+    }
   }, [logger, showToast]);
+
+  // Contagem regressiva do reinício agendado (some alguns segundos depois do prazo).
+  useEffect(() => {
+    if (restartAt === null) {
+      setRestartLeft(null);
+      return;
+    }
+    const tick = () => {
+      const ms = restartAt - Date.now();
+      setRestartLeft(Math.max(0, Math.ceil(ms / 1000)));
+      if (ms < -5000) setRestartAt(null);
+    };
+    tick();
+    const timer = window.setInterval(tick, 250);
+    return () => window.clearInterval(timer);
+  }, [restartAt]);
 
   const toggleConsole = useCallback(() => setConsoleCollapsed((c) => !c), []);
 
@@ -169,7 +215,8 @@ export default function App() {
           runtime={runtime}
           version={APP_VERSION}
           onSelect={(id) => selectSection(id, "menu")}
-          onRestartClick={handleRestart}
+          onRestartClick={() => void handleRestart()}
+          restartSeconds={restartLeft}
         />
       }
       topbar={<TopBar section={activeSection} feature={openFeature} />}
@@ -183,7 +230,21 @@ export default function App() {
           onCopy={handleCopy}
         />
       }
-      overlay={<Toast toast={toast} onClose={closeToast} />}
+      overlay={
+        <>
+          <Toast toast={toast} onClose={closeToast} />
+          <ConfirmDialog
+            open={confirmRestart}
+            danger
+            icon="power"
+            title="Reiniciar o computador?"
+            message={'O Windows vai reiniciar em 30 segundos. Salve o trabalho e feche os programas: o app não força o fechamento deles. Durante esse prazo você pode clicar em "Cancelar reinício".'}
+            confirmLabel="Reiniciar"
+            onConfirm={() => void confirmAndRestart()}
+            onCancel={() => setConfirmRestart(false)}
+          />
+        </>
+      }
     >
       {openFeature ? (
         <FeatureView

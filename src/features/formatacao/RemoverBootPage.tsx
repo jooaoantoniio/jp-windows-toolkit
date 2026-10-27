@@ -5,8 +5,9 @@ import { useCurrentFeature } from "../../components/feature/FeatureContext";
 import { Notice } from "../../components/feature/Notice";
 import { Panel } from "../../components/feature/Panel";
 import { PendingAction } from "../../components/feature/PendingAction";
-import { readBootEntries } from "../../boot/api";
-import { loadBootEntries, type BootReadState } from "../../boot/reader";
+import { ConfirmDialog } from "../../components/common/ConfirmDialog";
+import { readBootEntries, removeBootEntry, type RemoveOutcome } from "../../boot/api";
+import { entryName, loadBootEntries, type BootReadState } from "../../boot/reader";
 import { useSessionState } from "../../lib/sessionState";
 import { useLog } from "../../logging/LogProvider";
 import { BootEntriesTable } from "./BootEntriesTable";
@@ -21,7 +22,7 @@ const LEGEND: { kind: BadgeKind; label: string; detail: string }[] = [
   { kind: "ok", label: "Hibernação", detail: "Retomada da hibernação do Windows: protegida, mesmo fora dos menus." },
   { kind: "pending", label: "Fora dos menus", detail: "Existe no BCD, mas não aparece em nenhum menu (não significa que sobrou)." },
   { kind: "error", label: "Protegida", detail: "Remoção bloqueada; os motivos aparecem na própria linha. Na dúvida, a entrada é protegida." },
-  { kind: "neutral", label: "Removível (desabilitado)", detail: "Passou em todas as proteções. A remoção ainda não está disponível." },
+  { kind: "neutral", label: "Removível", detail: "Passou em todas as proteções: pode ser selecionada. A remoção faz antes uma cópia de segurança do BCD." },
   { kind: "pending", label: "Possivelmente órfã", detail: "Não avaliada nesta versão: exige interpretar o disco/partição de cada entrada." },
 ];
 
@@ -33,6 +34,32 @@ export function RemoverBootPage() {
   // A última leitura fica na sessão; nada é lido automaticamente ao abrir a tela.
   const [read, setRead] = useSessionState<BootReadState>("a3.read", { status: "never" });
   const [loading, setLoading] = useState(false);
+  // Remoção: entrada escolhida, confirmação de revisão, diálogo e resultado.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [reviewed, setReviewed] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [outcome, setOutcome] = useState<RemoveOutcome | null>(null);
+
+  const remove = async () => {
+    if (!selectedId) return;
+    setConfirm(false);
+    setRemoving(true);
+    logger.warning(`${prefix} Remoção de entrada do BCD solicitada (cópia de segurança antes de apagar).`, { operation: feature.id });
+    try {
+      const r = await removeBootEntry(selectedId);
+      setOutcome(r);
+      if (r.status === "ok") logger.success(`${prefix} Entrada "${r.result.description}" removida. Cópia de segurança do BCD: ${r.result.backupPath}`, { operation: feature.id });
+      else if (r.status === "error") logger.error(`${prefix} ${r.message}`, { operation: feature.id });
+      else logger.warning(`${prefix} ${r.message}`, { tag: "indisponivel" });
+      // A lista muda: recarrega e limpa a seleção.
+      setSelectedId(null);
+      setReviewed(false);
+      setRead(await loadBootEntries(readBootEntries, logger, prefix));
+    } finally {
+      setRemoving(false);
+    }
+  };
 
   const load = async () => {
     setLoading(true);
@@ -44,6 +71,9 @@ export function RemoverBootPage() {
   };
 
   const report = read.status === "ok" ? read.report : null;
+  // A entrada selecionada só vale se ainda está na lista e continua "removível" (o backend repete essa conferência).
+  const selected = report?.status === "ok" ? (report.entries.find((e) => e.id === selectedId && e.removable) ?? null) : null;
+  const canRemoveSelected = desktop && selected !== null && reviewed && report?.elevated !== false && !removing && !loading;
   const badge =
     report === null ? (
       <Badge kind="pending">Não lido</Badge>
@@ -57,9 +87,10 @@ export function RemoverBootPage() {
 
   return (
     <div className="stack">
-      <Notice variant="safe" title="Tela somente leitura.">
-        "Carregar lista" apenas consulta o BCD: nenhuma entrada é removida ou editada, e o carregador de inicialização, a
-        partição EFI e a UEFI não são modificados.
+      <Notice variant="warn" title="Mexer no BCD pode impedir o Windows de iniciar.">
+        "Carregar lista" apenas consulta o BCD. A remoção só vale para entradas que passaram em todas as proteções (nunca a em uso,
+        a padrão, a de recuperação, a de hibernação ou as do firmware), refaz essas proteções na hora, exige administrador e faz
+        antes uma cópia de segurança de todo o BCD. A partição EFI e a UEFI não são modificadas.
       </Notice>
 
       <div className="grid-2">
@@ -141,24 +172,72 @@ export function RemoverBootPage() {
               {read.message}
             </Notice>
           )}
-          <BootEntriesTable report={report} />
+          <BootEntriesTable
+            report={report}
+            selection={desktop && report?.status === "ok" ? { selectedId, onSelect: (id) => { setSelectedId(id); setReviewed(false); }, disabled: removing || loading } : undefined}
+          />
           {report?.status === "ok" && report.hiddenObjects > 0 && (
             <p className="text-dim text-small" style={{ margin: 0 }}>
               {report.hiddenObjects} objeto(s) de configuração do BCD (configurações herdadas e dispositivos) não são
               entradas de menu e não são listados.
             </p>
           )}
+          {selected && (
+            <Notice variant="warn" title={`Entrada selecionada: ${entryName(selected)}`}>
+              <span className="mono">{selected.id}</span>
+              {selected.path ? ` · ${selected.path}` : ""}. Revise se é mesmo uma entrada que sobrou (por exemplo, um Windows antigo que não existe mais).
+              <label className="check-label" style={{ display: "flex", marginTop: 8 }}>
+                <input type="checkbox" className="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} disabled={removing} />
+                Revisei a entrada e entendo que ela será removida do BCD (a cópia de segurança é feita antes).
+              </label>
+            </Notice>
+          )}
+          {report?.status === "ok" && report.elevated === false && (
+            <Notice variant="warn" title="Abra o app como administrador para remover.">
+              A remoção exige administrador. A leitura da lista também precisa dele.
+            </Notice>
+          )}
           <div className="toolbar">
-            <span className="text-dim text-small">A remoção de entradas não está disponível nesta etapa.</span>
+            <span className="text-dim text-small">
+              {selected ? "Pronta para remover depois da sua confirmação." : "Selecione uma entrada \"Removível\" na tabela para habilitar a remoção."}
+            </span>
             <span className="toolbar__spacer" />
-            <PendingAction label="Remover entrada" icon="trash" reason="remoção de entradas BCD não implementada nesta etapa (somente leitura)." />
+            {desktop ? (
+              <button type="button" className="btn btn-danger btn-sm" onClick={() => setConfirm(true)} disabled={!canRemoveSelected} aria-busy={removing}>
+                <Icon name="trash" size={13} />
+                {removing ? "Removendo…" : "Remover entrada selecionada"}
+              </button>
+            ) : (
+              <PendingAction label="Remover entrada" icon="trash" reason="disponível apenas no aplicativo desktop." />
+            )}
           </div>
+          {outcome?.status === "error" && (
+            <Notice variant="warn" title={outcome.code === "PROTECTED" ? "Remoção recusada pelas proteções." : outcome.code === "ELEVATION_REQUIRED" ? "Abra o app como administrador." : "A entrada não foi removida."}>
+              {outcome.message}
+            </Notice>
+          )}
+          {outcome?.status === "ok" && (
+            <Notice variant={outcome.result.warning ? "warn" : "safe"} title={`Entrada "${outcome.result.description}" removida.`}>
+              Restam {outcome.result.remainingEntries} entrada(s) no BCD. Cópia de segurança de todo o BCD antes da remoção:{" "}
+              <span className="mono" style={{ overflowWrap: "anywhere" }}>{outcome.result.backupPath}</span>.
+              {outcome.result.warning && <> Aviso: {outcome.result.warning}</>}
+              <br />
+              Para desfazer, abra um Prompt de Comando como administrador e use <span className="mono">bcdedit /import "caminho da cópia"</span>.
+            </Notice>
+          )}
         </div>
       </Panel>
 
-      <Notice variant="info" title="Remoção de entradas não faz parte desta etapa.">
-        Quando implementada, exigirá cópia de segurança do BCD, revisão da entrada selecionada e confirmação explícita.
-      </Notice>
+      <ConfirmDialog
+        open={confirm}
+        danger
+        icon="trash"
+        title="Remover esta entrada do BCD?"
+        message={`Será removida a entrada "${selected ? entryName(selected) : ""}" (${selectedId ?? ""}). O app faz antes uma cópia de segurança de todo o BCD e só apaga se ela for criada. Mexer no BCD pode impedir o Windows de iniciar: tenha uma mídia de recuperação à mão.`}
+        confirmLabel="Remover entrada"
+        onConfirm={() => void remove()}
+        onCancel={() => setConfirm(false)}
+      />
     </div>
   );
 }

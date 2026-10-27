@@ -208,6 +208,13 @@
   background: var(--error-soft);
 }
 
+/* Reinício agendado: o botão passa a cancelar e fica em destaque. */
+.sidebar__restart.is-pending {
+  background: var(--error-soft);
+  border-color: var(--error);
+  font-weight: 600;
+}
+
 .sidebar__restart:active {
   background: var(--panel-raised);
 }

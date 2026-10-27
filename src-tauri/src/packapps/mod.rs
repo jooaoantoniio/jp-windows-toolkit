@@ -6,8 +6,15 @@
 //! - o winget baixa o instalador do fabricante e confere o hash dele antes de executar;
 //! - exige administrador, um programa por vez, com cancelamento entre um e outro;
 //! - nenhum shell é usado: o `winget.exe` é chamado diretamente, com argumentos separados.
+//!
+//! Alternativa ao winget (só para o CCleaner): quando o catálogo do winget está com o hash antigo do
+//! instalador, o winget recusa a instalação. Nesse caso o técnico pode baixar o instalador OFICIAL direto do
+//! fabricante: o app confere a assinatura digital (só mantém o arquivo se for válida do fabricante) e só
+//! executa o instalador se o técnico pedir e a assinatura continuar válida. A lista é fixa e a interface
+//! só envia o `id` do programa.
 
 use crate::drivers::OpError;
+use crate::installer_download::{self, DownloadState, Downloaded, Spec};
 use crate::logging::{emit_log, LogLevel};
 use serde::Serialize;
 use std::io::Read;
@@ -21,6 +28,8 @@ const TIMEOUT_PER_APP: Duration = Duration::from_secs(20 * 60);
 const MAX_MESSAGE: usize = 300;
 /// `APPINSTALLER_CLI_ERROR_PACKAGE_ALREADY_INSTALLED` (0x8A150061) como inteiro de 32 bits com sinal.
 const ALREADY_INSTALLED_CODE: i32 = -1_978_335_135;
+/// `APPINSTALLER_CLI_ERROR_INSTALLER_HASH_MISMATCH` (0x8A150011): o instalador baixado não bate com o hash do catálogo.
+const HASH_MISMATCH_CODE: i32 = -1_978_335_215;
 
 /// Programa do catálogo (`src/data/appCatalog.ts`) → pacote do winget. Igual a `WINGET_PACKAGES` em `src/data/packApps.ts`.
 pub(crate) const PACKAGES: [(&str, &str); 5] = [
@@ -62,6 +71,81 @@ fn op_error(code: &'static str, message: impl Into<String>, recoverable: bool) -
     OpError { code, message: message.into(), recoverable }
 }
 
+/// Assinantes aceitos do CCleaner (nome exato do certificado): a dona atual e o nome antigo.
+const CCLEANER_SIGNERS: [&str; 2] = ["Gen Digital Inc.", "Piriform Software Ltd"];
+
+/// Instalador completo oficial do CCleaner (cerca de 85 MB), baixado do site do fabricante.
+const CCLEANER_INSTALLER: Spec = Spec {
+    url: "https://download.ccleaner.com/ccsetup.exe",
+    signers: &CCLEANER_SIGNERS,
+    final_name: "ccsetup.exe",
+    temp_name: "ccsetup.download.exe",
+    min_bytes: 5_000_000,
+    max_bytes: 500_000_000,
+    timeout: Duration::from_secs(15 * 60),
+};
+
+/// Instalador oficial alternativo de um programa da lista fixa; `None` para os demais.
+pub(crate) fn installer_for(id: &str) -> Option<&'static Spec> {
+    match id {
+        "ccleaner" => Some(&CCLEANER_INSTALLER),
+        _ => None,
+    }
+}
+
+fn spec_or_error(id: &str) -> Result<&'static Spec, OpError> {
+    installer_for(id).ok_or_else(|| op_error("INVALID_REQUEST", format!("Este programa não tem instalador oficial alternativo: {id}"), false))
+}
+
+/// Baixa o instalador oficial do programa (só CCleaner) e confere a assinatura. Um download por vez.
+#[tauri::command]
+pub async fn download_pack_installer(app: AppHandle, state: tauri::State<'_, DownloadState>, id: String) -> Result<Downloaded, OpError> {
+    let spec = spec_or_error(&id)?;
+    if state.running.swap(true, Ordering::SeqCst) {
+        return Err(op_error("BUSY", "Já existe um download em andamento.", true));
+    }
+    let _ = emit_log(&app, LogLevel::Info, format!("[D1] Baixando o instalador oficial de {id} (download.ccleaner.com)…"), Some(OPERATION));
+    let result = tauri::async_runtime::spawn_blocking(move || installer_download::download(spec)).await;
+    app.state::<DownloadState>().running.store(false, Ordering::SeqCst);
+    let result = result.map_err(|e| op_error("FAILED", format!("Falha ao baixar o instalador: {e}"), true))?;
+    match &result {
+        Ok(d) => {
+            let _ = emit_log(&app, LogLevel::Success, format!("[D1] Instalador de {id} baixado e assinatura válida ({}). Salvo em: {}", d.signer, d.path), Some(OPERATION));
+        }
+        Err(e) => {
+            let _ = emit_log(&app, LogLevel::Error, format!("[D1] {}", e.message), Some(OPERATION));
+        }
+    }
+    result
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct InstallerStarted {
+    pub started: bool,
+    pub path: String,
+}
+
+/// Executa o instalador baixado (janela do próprio instalador), só depois de reconferir a assinatura.
+#[tauri::command]
+pub async fn run_pack_installer(app: AppHandle, id: String) -> Result<InstallerStarted, OpError> {
+    let spec = spec_or_error(&id)?;
+    let path = installer_download::target_folder()?.join(spec.final_name);
+    if !path.is_file() {
+        return Err(op_error("NOT_FOUND", "O instalador ainda não foi baixado. Use \"Baixar instalador oficial\" primeiro.", true));
+    }
+    let verify_path = path.clone();
+    let verdict = tauri::async_runtime::spawn_blocking(move || crate::ps::verify_signature(&verify_path, spec.signers))
+        .await
+        .map_err(|e| op_error("READ_FAILED", format!("Falha ao conferir a assinatura: {e}"), false))?;
+    if !verdict.trusted {
+        return Err(op_error("UNTRUSTED", verdict.reason.unwrap_or_else(|| "A assinatura do instalador não pôde ser confirmada.".into()) + " Por segurança, o instalador não foi executado.", false));
+    }
+    std::process::Command::new(&path).spawn().map_err(|e| op_error("LAUNCH_FAILED", format!("Não foi possível abrir o instalador: {e}"), true))?;
+    let _ = emit_log(&app, LogLevel::Info, format!("[D1] Instalador de {id} aberto (assinatura conferida). Conclua a instalação na janela dele e use \"Verificar instalados\"."), Some(OPERATION));
+    Ok(InstallerStarted { started: true, path: path.to_string_lossy().into_owned() })
+}
+
 /// Mantém só ids da lista fixa, sem repetição e na ordem fixa. Qualquer id desconhecido recusa o pedido.
 pub(crate) fn normalize_ids(requested: &[String]) -> Result<Vec<(&'static str, &'static str)>, String> {
     if let Some(bad) = requested.iter().find(|r| !PACKAGES.iter().any(|(id, _)| id == r)) {
@@ -80,6 +164,19 @@ pub(crate) fn install_args(winget_id: &str) -> Vec<String> {
         .iter()
         .map(|s| s.to_string())
         .collect()
+}
+
+/// Argumentos fixos para atualizar o catálogo do winget (sem nenhum dado externo).
+pub(crate) fn source_update_args() -> Vec<String> {
+    ["source", "update", "--disable-interactivity"].iter().map(|s| s.to_string()).collect()
+}
+
+/// Mensagem em português para falhas conhecidas; as demais usam o texto do próprio winget.
+pub(crate) fn friendly_message(code: Option<i32>, raw: String) -> String {
+    match code {
+        Some(HASH_MISMATCH_CODE) => "O winget recusou o instalador: o arquivo atual do fabricante não confere com o hash do catálogo (o fabricante atualizou o instalador e o catálogo ainda não). Por segurança o app não ignora essa verificação. Tente de novo mais tarde ou baixe o instalador na página oficial do fabricante.".into(),
+        _ => raw,
+    }
 }
 
 /// Texto legível da saída do winget: sem barras de progresso, caracteres de controle e linhas vazias; limitado.
@@ -116,10 +213,10 @@ fn winget_path() -> Result<PathBuf, OpError> {
     }
 }
 
-fn run_winget(winget: &PathBuf, winget_id: &str, cancel: &AtomicBool) -> (Option<i32>, String, bool) {
+fn run_winget(winget: &PathBuf, args: &[String], cancel: &AtomicBool) -> (Option<i32>, String, bool) {
     use std::process::{Command, Stdio};
     let mut cmd = Command::new(winget);
-    cmd.args(install_args(winget_id));
+    cmd.args(args);
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -165,6 +262,8 @@ fn run_winget(winget: &PathBuf, winget_id: &str, cancel: &AtomicBool) -> (Option
 
 fn install(app: &AppHandle, list: &[(&'static str, &'static str)], cancel: &AtomicBool) -> Result<PackResult, OpError> {
     let winget = winget_path()?;
+    // Atualiza o catálogo antes (melhor esforço): evita recusar por hash antigo quando o catálogo já foi corrigido.
+    let _ = run_winget(&winget, &source_update_args(), cancel);
     let mut apps = Vec::new();
     for &(id, winget_id) in list {
         if cancel.load(Ordering::Relaxed) {
@@ -172,7 +271,8 @@ fn install(app: &AppHandle, list: &[(&'static str, &'static str)], cancel: &Atom
             continue;
         }
         let _ = emit_log(app, LogLevel::Info, format!("[D1] Instalando {id} pelo winget ({winget_id})…"), Some(OPERATION));
-        let (code, message, started) = run_winget(&winget, winget_id, cancel);
+        let (code, raw_message, started) = run_winget(&winget, &install_args(winget_id), cancel);
+        let message = friendly_message(code, raw_message);
         let status = if started { status_of(code) } else { "failed" };
         let level = match status {
             "installed" => LogLevel::Success,
@@ -252,6 +352,15 @@ mod tests {
     }
 
     #[test]
+    fn hash_diferente_tem_mensagem_clara_e_nunca_e_ignorado() {
+        let m = friendly_message(Some(0x8A15_0011_u32 as i32), "texto do winget".into());
+        assert!(m.contains("hash") && m.contains("não ignora") && !m.contains("texto do winget"));
+        assert_eq!(friendly_message(Some(1), "texto do winget".into()), "texto do winget");
+        assert_eq!(status_of(Some(0x8A15_0011_u32 as i32)), "failed");
+        assert_eq!(source_update_args(), ["source", "update", "--disable-interactivity"]);
+    }
+
+    #[test]
     fn codigos_de_saida() {
         assert_eq!(status_of(Some(0)), "installed");
         assert_eq!(status_of(Some(0x8A15_0061_u32 as i32)), "already-installed");
@@ -272,9 +381,40 @@ mod tests {
     fn o_codigo_nao_usa_shell_nem_download_proprio() {
         let fonte = include_str!("mod.rs");
         let codigo: String = fonte.split("#[cfg(test)]").next().unwrap().lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n");
-        for bad in ["cmd.exe", "powershell", "Invoke-", "DownloadString", "http://", "https://", ".arg(format!", "sh -c"] {
+        for bad in ["cmd.exe", "powershell", "Invoke-", "DownloadString", "http://", ".arg(format!", "sh -c"] {
             assert!(!codigo.contains(bad), "código contém {bad}");
         }
-        assert_eq!(codigo.matches("Command::new").count(), 1);
+        // O único endereço do módulo é o do instalador oficial do fabricante (o download é feito por `installer_download`).
+        assert_eq!(codigo.matches("https://").count(), 1);
+        assert!(codigo.contains("\"https://download.ccleaner.com/ccsetup.exe\""));
+        // Duas chamadas de processo: o winget e o instalador oficial já conferido.
+        assert_eq!(codigo.matches("Command::new").count(), 2);
+        assert!(codigo.contains("if !verdict.trusted"), "o instalador só roda com assinatura confiável");
+    }
+
+    #[test]
+    fn instalador_alternativo_so_existe_para_o_ccleaner_e_e_oficial() {
+        assert!(installer_for("ccleaner").is_some());
+        for id in ["chrome", "firefox", "foxit", "rufus", "notepad", "", "../ccleaner"] {
+            assert!(installer_for(id).is_none(), "{id}");
+        }
+        let spec = installer_for("ccleaner").unwrap();
+        assert!(spec.url.starts_with("https://download.ccleaner.com/"));
+        assert_eq!(spec.signers, ["Gen Digital Inc.", "Piriform Software Ltd"]);
+        assert_eq!(spec.final_name, "ccsetup.exe");
+        assert!(spec_or_error("malware").is_err());
+    }
+
+    /// Download REAL do instalador (usa a internet, ~85 MB, grava em Downloads\JP Windows Toolkit; apaga no fim):
+    /// `cargo test --lib ccleaner_download_real -- --ignored --nocapture`
+    #[cfg(windows)]
+    #[test]
+    #[ignore]
+    fn ccleaner_download_real() {
+        let d = installer_download::download(installer_for("ccleaner").unwrap()).expect("o download oficial deve funcionar e a assinatura deve ser válida");
+        println!("{d:#?}");
+        let path = std::path::PathBuf::from(&d.path);
+        assert!(path.is_file() && path.metadata().unwrap().len() == d.bytes);
+        let _ = std::fs::remove_file(&path);
     }
 }

@@ -41,7 +41,7 @@ export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
   "pack-apps": {
     id: "pack-apps",
     kind: "pacote",
-    description: "Pacote de programas comuns após a formatação: navegadores, leitor de PDF e limpeza.",
+    description: "Pacote de programas comuns após a formatação: navegadores, leitor de PDF e CCleaner. Todos os programas de terceiros ficam aqui.",
     requirements: ["Internet para o winget baixar os instaladores dos fabricantes.", "Administrador para instalar para todos os usuários (o app precisa estar aberto como administrador)."],
     warnings: [
       {
@@ -51,11 +51,12 @@ export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
       },
     ],
     apps: ["chrome", "firefox", "foxit", "ccleaner"],
-    safetyRules: [OFFICIAL_ONLY, "A instalação usa o winget (Microsoft), que confere o hash do instalador do fabricante.", "Lista fixa de 4 programas; a interface só envia ids, nunca comandos.", "Instalação somente dos programas selecionados, após confirmação, um por vez.", "Verificar se já estão instalados antes de oferecer instalação."],
-    neverDoes: ["Instalar sem seleção e confirmação do técnico.", "Usar instaladores de sites espelho ou pacotes modificados.", "Afirmar que um programa está instalado sem verificar.", "Reinstalar programas que já estão instalados."],
+    safetyRules: [OFFICIAL_ONLY, "A instalação usa o winget (Microsoft), que confere o hash do instalador do fabricante.", "Se o winget recusar o CCleaner por hash desatualizado no catálogo, o técnico pode baixar o instalador oficial do fabricante: o app confere a assinatura digital e só o executa se o técnico pedir e a assinatura continuar válida.", "Lista fixa de 4 programas; a interface só envia ids, nunca comandos.", "Instalação somente dos programas selecionados, após confirmação, um por vez.", "Verificar se já estão instalados antes de oferecer instalação."],
+    neverDoes: ["Instalar sem seleção e confirmação do técnico.", "Usar instaladores de sites espelho ou pacotes modificados.", "Afirmar que um programa está instalado sem verificar.", "Reinstalar programas que já estão instalados.", "Ignorar a verificação de hash do winget nem executar um instalador sem assinatura digital válida do fabricante."],
     actions: [
       { id: "verificar", label: "Verificar programas instalados", description: "Consulta quais programas do pacote já estão instalados.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
       { id: "instalar", label: "Instalar selecionados", description: "Instala somente os programas marcados, a partir dos instaladores oficiais.", kind: "instalacao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "between-steps" },
+      { id: "instalador-oficial", label: "Instalador oficial do CCleaner", description: "Alternativa ao winget: baixa o instalador do fabricante, confere a assinatura digital e o abre quando o técnico pedir.", kind: "instalacao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "safe" },
     ],
   },
 
@@ -83,32 +84,6 @@ export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
       { id: "verificar", label: "Procurar o Rufus e conferir a assinatura", description: "Procura o Rufus (winget, Downloads) e confere a assinatura digital do arquivo.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
       { id: "instalar", label: "Instalar o Rufus (winget)", description: "Instala o Rufus pelo winget quando não existe neste computador.", kind: "instalacao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "safe" },
       { id: "abrir", label: "Abrir o Rufus", description: "Abre o Rufus (assinatura válida exigida); a gravação é feita pelo técnico dentro dele.", kind: "alteracao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "safe" },
-    ],
-  },
-
-  ccleaner: {
-    id: "ccleaner",
-    kind: "programa",
-    description: "Limpeza de arquivos temporários e de navegadores pelo CCleaner.",
-    requirements: ["CCleaner instalado (versão gratuita para uso doméstico).", "Fechar os navegadores antes da limpeza."],
-    warnings: [
-      {
-        variant: "warn",
-        title: "A limpeza só deve ser feita após seleção e confirmação.",
-        body: "Revise as opções no CCleaner: limpar navegadores pode apagar sessões, senhas salvas e histórico do cliente.",
-      },
-      {
-        variant: "info",
-        title: "Limpeza de registro não é recomendada.",
-        body: "A Microsoft não oferece suporte a limpadores de registro. Prefira a limpeza de arquivos.",
-      },
-    ],
-    apps: ["ccleaner"],
-    safetyRules: [OFFICIAL_ONLY, "Nenhum arquivo é excluído sem seleção prévia e confirmação.", "Uso comercial exige licença adequada do CCleaner."],
-    neverDoes: [NO_AUTO_INSTALL, "Executar limpeza automaticamente.", "Limpar o registro do Windows."],
-    actions: [
-      { id: "verificar", label: "Verificar instalação", description: "Verifica se o CCleaner está instalado.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
-      { id: "abrir", label: "Abrir o CCleaner", description: "Abre o programa; a limpeza é feita pelo técnico, no próprio CCleaner.", kind: "alteracao", requiresAdmin: "parcial", requiresConfirmation: true, cancelPolicy: "safe" },
     ],
   },
 

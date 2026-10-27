@@ -29,10 +29,15 @@ const rust = read("src-tauri/src/anydesk/mod.rs").split("#[cfg(test)]")[0];
 const code = rust.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
 check("download só do endereço oficial fixo (HTTPS)", code.includes('"https://download.anydesk.com/AnyDesk.exe"'));
 check("assinante exigido = o da interface", code.includes(`"${ANYDESK_SIGNER}"`));
-check("o backend nunca executa o instalador", !code.includes("Command::new") && !/Start-Process|Invoke-Expression/.test(code));
-check("arquivo inválido é descartado (remove o temporário)", code.includes("remove_file(&temp)"));
+const shared = read("src-tauri/src/installer_download.rs")
+  .split("#[cfg(test)]")[0]
+  .split(String.fromCharCode(10))
+  .filter((l) => !l.trim().startsWith("//"))
+  .join(String.fromCharCode(10));
+check("o backend nunca executa o instalador", !code.includes("Command::new") && !shared.includes("Command::new") && !/Start-Process|Invoke-Expression/.test(code + shared));
+check("arquivo inválido é descartado (remove o temporário)", shared.includes("remove_file(&temp)"));
 check("comandos não recebem endereço nem caminho da interface", /fn download_anydesk\(app: AppHandle, state/.test(code) && /fn open_anydesk_folder\(app: AppHandle\)/.test(code));
-check("o destino vem do perfil do usuário (Downloads)", code.includes("USERPROFILE") && code.includes('"Downloads"'));
+check("o destino vem do perfil do usuário (Downloads)", shared.includes("USERPROFILE") && shared.includes('"Downloads"'));
 check("não toca em senhas nem configuração do AnyDesk", !/password|senha|system\.conf|AppData|ad\.anynet/i.test(code));
 check("a interface só chama o download e abrir pasta", /invoke<unknown>\("download_anydesk"\)/.test(read("src/anydesk/api.ts")) && /invoke<unknown>\("open_anydesk_folder"\)/.test(read("src/anydesk/api.ts")));
 

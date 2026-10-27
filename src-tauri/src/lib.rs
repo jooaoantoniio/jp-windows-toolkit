@@ -16,8 +16,9 @@
 //!   (Configurações > Ativação e `slmgr /ato`; nunca instala chave nem usa KMS);
 //! - `download_anydesk` / `open_anydesk_folder`: C3, baixa o instalador OFICIAL do AnyDesk e confere a
 //!   assinatura (não executa nem instala nada);
-//! - `install_pack` / `cancel_pack_install`: D1, instala 4 programas fixos pelo winget (administrador,
-//!   confirmação e um por vez);
+//! - `install_pack` / `cancel_pack_install`: D1, instala programas fixos pelo winget (administrador,
+//!   confirmação e um por vez); `download_pack_installer` / `run_pack_installer`: instalador oficial do
+//!   fabricante (só CCleaner) com assinatura conferida, quando o winget recusa por hash;
 //! - `check_rufus` / `launch_rufus`: D2, localiza o Rufus, confere a assinatura de "Akeo Consulting" e o
 //!   abre (o app nunca grava nem formata pendrives);
 //! - `analyze_cleanup`: C1, tamanho das categorias de limpeza (somente leitura;
@@ -41,6 +42,7 @@ mod devices;
 mod drivers;
 mod eventlog;
 mod health;
+mod installer_download;
 mod license;
 mod logging;
 mod media;
@@ -80,7 +82,7 @@ pub fn run() {
         .manage(drivers::DriverBackupState::default())
         .manage(userbackup::UserBackupState::default())
         .manage(cleanup::clean::CleanupState::default())
-        .manage(anydesk::AnydeskState::default())
+        .manage(installer_download::DownloadState::default())
         .manage(packapps::PackState::default())
         .invoke_handler(tauri::generate_handler![
             ping,
@@ -108,6 +110,8 @@ pub fn run() {
             rufus::launch_rufus,
             packapps::install_pack,
             packapps::cancel_pack_install,
+            packapps::download_pack_installer,
+            packapps::run_pack_installer,
             anydesk::download_anydesk,
             anydesk::open_anydesk_folder,
             activation::open_activation_settings,

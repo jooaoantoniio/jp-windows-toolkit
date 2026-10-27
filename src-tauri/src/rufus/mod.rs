@@ -11,30 +11,10 @@
 use crate::drivers::OpError;
 use crate::logging::{emit_log, LogLevel};
 use serde::Serialize;
-use serde_json::Value;
 use std::path::{Path, PathBuf};
-use std::time::Duration;
 use tauri::AppHandle;
 
 const SIGNER: &str = "Akeo Consulting";
-const TIMEOUT: Duration = Duration::from_secs(60);
-
-/// Script fixo. O arquivo chega pela variável de ambiente `JP_FILE` (nunca interpolado no texto).
-const SCRIPT: &str = r#"
-$ErrorActionPreference = 'Stop'
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-try {
-$f = $env:JP_FILE
-$sig = Get-AuthenticodeSignature -LiteralPath $f
-$subject = $null
-if ($sig.SignerCertificate) { $subject = [string]$sig.SignerCertificate.Subject }
-$ver = (Get-Item -LiteralPath $f).VersionInfo.FileVersion
-ConvertTo-Json -InputObject ([pscustomobject]@{ status = [string]$sig.Status; subject = $subject; version = $ver }) -Compress
-} catch {
-  [Console]::Error.WriteLine($_.Exception.Message)
-  exit 1
-}
-"#;
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -98,36 +78,13 @@ fn env_dir(name: &str) -> Result<PathBuf, OpError> {
     std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from).ok_or_else(|| op_error("READ_FAILED", "Não foi possível localizar as pastas do usuário.", false))
 }
 
-/// Resultado da conferência de assinatura de um arquivo.
-#[derive(Debug, PartialEq, Eq)]
-pub(crate) struct Verdict {
-    pub trusted: bool,
-    pub version: Option<String>,
-    pub reason: Option<String>,
+/// Conferência de assinatura (módulo comum): só "Valid" com o assinante do Rufus é confiável.
+pub(crate) fn judge(json: &str) -> crate::ps::SignatureVerdict {
+    crate::ps::judge_signature(json, &[SIGNER])
 }
 
-/// Interpreta a resposta do script: só "Valid" com o assinante esperado é confiável.
-pub(crate) fn judge(json: &str) -> Verdict {
-    let Ok(v) = serde_json::from_str::<Value>(json.trim().trim_start_matches('\u{feff}')) else {
-        return Verdict { trusted: false, version: None, reason: Some("Não foi possível conferir a assinatura do arquivo.".into()) };
-    };
-    let version = v["version"].as_str().map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
-    let status = v["status"].as_str().unwrap_or("");
-    if status != "Valid" {
-        return Verdict { trusted: false, version, reason: Some(format!("A assinatura digital do arquivo não é válida (situação: {status}).")) };
-    }
-    if !v["subject"].as_str().is_some_and(|s| crate::ps::subject_has_signer(s, SIGNER)) {
-        return Verdict { trusted: false, version, reason: Some(format!("O arquivo não foi assinado por \"{SIGNER}\", o autor do Rufus.")) };
-    }
-    Verdict { trusted: true, version, reason: None }
-}
-
-fn verify(path: &Path) -> Verdict {
-    let file = path.to_string_lossy().into_owned();
-    match crate::ps::run_powershell(SCRIPT, TIMEOUT, &[("JP_FILE", file.as_str())]) {
-        Ok(out) => judge(&out),
-        Err(e) => Verdict { trusted: false, version: None, reason: Some(e.message) },
-    }
+fn verify(path: &Path) -> crate::ps::SignatureVerdict {
+    crate::ps::verify_signature(path, &[SIGNER])
 }
 
 /// Primeiro candidato com assinatura confiável; se nenhum for confiável, devolve o primeiro com o motivo.
@@ -225,14 +182,6 @@ mod tests {
         ] {
             let v = judge(json);
             assert!(!v.trusted && v.reason.is_some(), "{json}");
-        }
-    }
-
-    #[test]
-    fn script_e_fixo_e_so_le() {
-        assert!(SCRIPT.contains("$env:JP_FILE"));
-        for bad in ["Start-Process", "Invoke-Expression", "Invoke-WebRequest", "Remove-Item", "Set-", "New-Item", "Out-File", "& $"] {
-            assert!(!SCRIPT.contains(bad), "script contém {bad}");
         }
     }
 

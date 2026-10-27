@@ -17,6 +17,15 @@ export const PACK_APPS: { appId: string; wingetId: string }[] = [
  */
 export const WINGET_PACKAGES: { appId: string; wingetId: string }[] = [...PACK_APPS, { appId: "rufus", wingetId: "Rufus.Rufus" }];
 
+/**
+ * Programas que têm um instalador OFICIAL alternativo, baixado direto do fabricante quando o winget recusa por
+ * hash desatualizado no catálogo. Valor = assinantes digitais aceitos (igual a `CCLEANER_SIGNERS` em
+ * `src-tauri/src/packapps/mod.rs`).
+ */
+export const PACK_INSTALLER_SIGNERS: Record<string, readonly string[]> = {
+  ccleaner: ["Gen Digital Inc.", "Piriform Software Ltd"],
+};
+
 /** Como reconhecer cada programa no inventário de programas instalados (B3), pelo nome exibido pelo Windows. */
 const DETECTORS: Record<string, (name: string) => boolean> = {
   chrome: (n) => /^google chrome$/i.test(n.trim()),

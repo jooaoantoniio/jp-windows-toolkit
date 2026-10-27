@@ -46,7 +46,6 @@ export const FEATURE_PAGES: Partial<Record<string, ComponentType>> = {
   // Úteis: uma tela genérica, alimentada por data/utilityTools.ts e data/appCatalog.ts.
   "pack-apps": PackAppsPage,
   rufus: RufusPage,
-  ccleaner: AppDetailPage,
   cpuz: AppDetailPage,
   hwmonitor: AppDetailPage,
   "bateria-info": AppDetailPage,

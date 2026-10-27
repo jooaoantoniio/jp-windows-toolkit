@@ -78,9 +78,60 @@ pub(crate) fn subject_has_signer(subject: &str, signer: &str) -> bool {
     })
 }
 
+/// Script fixo que lê a assinatura digital e a versão de UM arquivo. O arquivo chega pela variável de
+/// ambiente `JP_FILE` (nunca interpolado no texto). Somente leitura.
+const SIGNATURE_SCRIPT: &str = r#"
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+try {
+$f = $env:JP_FILE
+$sig = Get-AuthenticodeSignature -LiteralPath $f
+$subject = $null
+if ($sig.SignerCertificate) { $subject = [string]$sig.SignerCertificate.Subject }
+$ver = (Get-Item -LiteralPath $f).VersionInfo.FileVersion
+ConvertTo-Json -InputObject ([pscustomobject]@{ status = [string]$sig.Status; subject = $subject; version = $ver }) -Compress
+} catch {
+  [Console]::Error.WriteLine($_.Exception.Message)
+  exit 1
+}
+"#;
+
+/// Resultado da conferência da assinatura de um arquivo.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct SignatureVerdict {
+    pub trusted: bool,
+    pub version: Option<String>,
+    pub reason: Option<String>,
+}
+
+/// Interpreta a resposta do script: só "Valid" com UM dos assinantes esperados é confiável.
+pub(crate) fn judge_signature(json: &str, signers: &[&str]) -> SignatureVerdict {
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(json.trim().trim_start_matches('﻿')) else {
+        return SignatureVerdict { trusted: false, version: None, reason: Some("Não foi possível conferir a assinatura do arquivo.".into()) };
+    };
+    let version = v["version"].as_str().map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+    let status = v["status"].as_str().unwrap_or("");
+    if status != "Valid" {
+        return SignatureVerdict { trusted: false, version, reason: Some(format!("A assinatura digital do arquivo não é válida (situação: {status}).")) };
+    }
+    if !v["subject"].as_str().is_some_and(|s| signers.iter().any(|signer| subject_has_signer(s, signer))) {
+        return SignatureVerdict { trusted: false, version, reason: Some(format!("O arquivo não foi assinado por \"{}\", o autor do programa.", signers.join("\" nem \""))) };
+    }
+    SignatureVerdict { trusted: true, version, reason: None }
+}
+
+/// Confere a assinatura digital de um arquivo (somente leitura), com limite de tempo.
+pub(crate) fn verify_signature(path: &std::path::Path, signers: &[&str]) -> SignatureVerdict {
+    let file = path.to_string_lossy().into_owned();
+    match run_powershell(SIGNATURE_SCRIPT, Duration::from_secs(60), &[("JP_FILE", file.as_str())]) {
+        Ok(out) => judge_signature(&out, signers),
+        Err(e) => SignatureVerdict { trusted: false, version: None, reason: Some(e.message) },
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::subject_has_signer;
+    use super::{judge_signature, subject_has_signer};
 
     #[test]
     fn assinante_exato_em_cn_ou_o() {
@@ -88,6 +139,24 @@ mod tests {
         assert!(subject_has_signer("C=IE, O=\"Akeo Consulting\"", "Akeo Consulting"));
         for bad in ["CN=Akeo Consulting Evil", "CN=Fake Akeo Consulting", "OU=Akeo Consulting", "CN=x, O=y Akeo Consulting", ""] {
             assert!(!subject_has_signer(bad, "Akeo Consulting"), "{bad}");
+        }
+    }
+
+    #[test]
+    fn aceita_qualquer_um_dos_assinantes_esperados() {
+        let json = |s: &str| format!(r#"{{"status":"Valid","subject":"{s}","version":"1.0"}}"#);
+        assert!(judge_signature(&json("CN=Gen Digital Inc., O=Gen Digital Inc."), &["Gen Digital Inc.", "Piriform Software Ltd"]).trusted);
+        assert!(judge_signature(&json("CN=Piriform Software Ltd"), &["Gen Digital Inc.", "Piriform Software Ltd"]).trusted);
+        assert!(!judge_signature(&json("CN=Outra Empresa"), &["Gen Digital Inc.", "Piriform Software Ltd"]).trusted);
+        assert!(!judge_signature(r#"{"status":"NotSigned","subject":null,"version":null}"#, &["Gen Digital Inc."]).trusted);
+        assert!(!judge_signature("não é json", &["Gen Digital Inc."]).trusted);
+    }
+
+    #[test]
+    fn script_de_assinatura_e_fixo_e_so_le() {
+        assert!(super::SIGNATURE_SCRIPT.contains("$env:JP_FILE"));
+        for bad in ["Start-Process", "Invoke-Expression", "Invoke-WebRequest", "Remove-Item", "Set-", "New-Item", "Out-File", "& $"] {
+            assert!(!super::SIGNATURE_SCRIPT.contains(bad), "script contém {bad}");
         }
     }
 }

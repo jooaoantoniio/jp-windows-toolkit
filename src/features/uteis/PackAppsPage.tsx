@@ -9,9 +9,19 @@ import { Panel } from "../../components/feature/Panel";
 import { PendingAction } from "../../components/feature/PendingAction";
 import { RulesPanels } from "../../components/feature/RulesPanels";
 import { APP_CATALOG, validateAppLink } from "../../data/appCatalog";
-import { findInstalled, PACK_APPS } from "../../data/packApps";
+import { findInstalled, PACK_APPS, PACK_INSTALLER_SIGNERS } from "../../data/packApps";
 import { UTILITY_TOOLS } from "../../data/utilityTools";
-import { cancelPackInstall, installPack, type InstallResult, type InstallStatus } from "../../packapps/api";
+import { formatBytes } from "../../lib/format";
+import {
+  cancelPackInstall,
+  downloadPackInstaller,
+  installPack,
+  runPackInstaller,
+  type InstallResult,
+  type InstallStatus,
+  type PackDownloadResult,
+  type PackRunResult,
+} from "../../packapps/api";
 import { listPrograms } from "../../programs/api";
 import { loadPrograms, type ProgramReadState } from "../../programs/inventory";
 import { useSessionState } from "../../lib/sessionState";
@@ -39,6 +49,11 @@ export function PackAppsPage() {
   const [loading, setLoading] = useState(false);
   const [installing, setInstalling] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  // Instalador oficial alternativo (só programas de PACK_INSTALLER_SIGNERS): resultado por programa e confirmação pendente.
+  const [downloads, setDownloads] = useSessionState<Record<string, PackDownloadResult>>("d1.downloads", {});
+  const [runs, setRuns] = useSessionState<Record<string, PackRunResult>>("d1.runs", {});
+  const [installerBusy, setInstallerBusy] = useState<null | { kind: "download" | "run"; id: string }>(null);
+  const [installerConfirm, setInstallerConfirm] = useState<null | { kind: "download" | "run"; id: string }>(null);
 
   const refresh = async () => {
     setLoading(true);
@@ -81,7 +96,38 @@ export function PackAppsPage() {
     }
   };
 
+  const downloadInstaller = async (id: string) => {
+    setInstallerConfirm(null);
+    setInstallerBusy({ kind: "download", id });
+    try {
+      const r = await downloadPackInstaller(id);
+      setDownloads({ ...downloads, [id]: r });
+      // Um novo download invalida o resultado da execução anterior.
+      setRuns(Object.fromEntries(Object.entries(runs).filter(([key]) => key !== id)));
+      if (r.status === "ok") logger.success(`${prefix} Instalador oficial de ${nameOf(id)} baixado e assinatura conferida (${r.download.signer}): ${r.download.path}`, { operation: feature.id });
+      else if (r.status === "error") logger.error(`${prefix} ${r.message}`, { operation: feature.id });
+      else logger.warning(`${prefix} ${r.message}`, { tag: "indisponivel" });
+    } finally {
+      setInstallerBusy(null);
+    }
+  };
+
+  const runInstaller = async (id: string) => {
+    setInstallerConfirm(null);
+    setInstallerBusy({ kind: "run", id });
+    try {
+      const r = await runPackInstaller(id);
+      setRuns({ ...runs, [id]: r });
+      if (r.status === "ok") logger.info(`${prefix} Instalador de ${nameOf(id)} aberto. Conclua a instalação e use "Verificar instalados".`, { operation: feature.id });
+      else if (r.status === "error") logger.error(`${prefix} ${r.message}`, { operation: feature.id });
+      else logger.warning(`${prefix} ${r.message}`, { tag: "indisponivel" });
+    } finally {
+      setInstallerBusy(null);
+    }
+  };
+
   const done = outcome.status === "ok" ? outcome.result : null;
+  const anyBusy = installing || installerBusy !== null;
 
   return (
     <div className="stack">
@@ -173,6 +219,17 @@ export function PackAppsPage() {
                     <div className="app-row__license">Licença: {app.license}</div>
                     <div className="app-row__url mono">winget: {wingetId}</div>
                     {result?.status === "failed" && result.message && <div className="text-small text-dim">{result.message}</div>}
+                    {PACK_INSTALLER_SIGNERS[appId] && st?.installed === false && desktop && (
+                      <InstallerBlock
+                        name={app.name}
+                        download={downloads[appId]}
+                        run={runs[appId]}
+                        busy={installerBusy?.id === appId ? installerBusy.kind : null}
+                        disabled={anyBusy || loading}
+                        onDownload={() => setInstallerConfirm({ kind: "download", id: appId })}
+                        onRun={() => setInstallerConfirm({ kind: "run", id: appId })}
+                      />
+                    )}
                   </div>
                   <ExternalLinkActions url={app.officialUrl} name={app.name} validate={(url) => validateAppLink(app, url)} desktopLinkId={app.id} />
                 </li>
@@ -207,6 +264,84 @@ export function PackAppsPage() {
         onConfirm={() => void install()}
         onCancel={() => setConfirm(false)}
       />
+      <ConfirmDialog
+        open={installerConfirm?.kind === "download"}
+        icon="download"
+        title={`Baixar o instalador oficial de ${installerConfirm ? nameOf(installerConfirm.id) : ""}?`}
+        message="O app vai baixar o instalador completo (cerca de 85 MB) direto do site do fabricante, salvá-lo em Downloads\JP Windows Toolkit e conferir a assinatura digital. Nada será instalado nem executado agora."
+        confirmLabel="Baixar"
+        onConfirm={() => installerConfirm && void downloadInstaller(installerConfirm.id)}
+        onCancel={() => setInstallerConfirm(null)}
+      />
+      <ConfirmDialog
+        open={installerConfirm?.kind === "run"}
+        icon="rocket"
+        title={`Executar o instalador de ${installerConfirm ? nameOf(installerConfirm.id) : ""}?`}
+        message="O app vai reconferir a assinatura do instalador e abri-lo. A instalação continua na janela do próprio instalador, onde você escolhe as opções. Revise cada tela e desmarque ofertas de software adicional."
+        confirmLabel="Executar o instalador"
+        onConfirm={() => installerConfirm && void runInstaller(installerConfirm.id)}
+        onCancel={() => setInstallerConfirm(null)}
+      />
+    </div>
+  );
+}
+
+interface InstallerBlockProps {
+  name: string;
+  download: PackDownloadResult | undefined;
+  run: PackRunResult | undefined;
+  busy: null | "download" | "run";
+  disabled: boolean;
+  onDownload: () => void;
+  onRun: () => void;
+}
+
+/** Instalador oficial alternativo de um programa: usado quando o winget recusa por hash desatualizado. */
+function InstallerBlock({ name, download, run, busy, disabled, onDownload, onRun }: InstallerBlockProps) {
+  const dl = download?.status === "ok" ? download.download : null;
+  return (
+    <div className="stack" style={{ marginTop: 8 }}>
+      <p className="text-small text-dim" style={{ margin: 0 }}>
+        Se o winget recusar a instalação (hash desatualizado no catálogo dele), use o instalador oficial do fabricante: o app baixa, confere a assinatura digital e,
+        se você pedir, abre o instalador.
+      </p>
+      <div className="toolbar">
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onDownload} disabled={disabled} aria-busy={busy === "download"}>
+          <Icon name="download" size={13} />
+          {busy === "download" ? "Baixando…" : dl ? "Baixar novamente o instalador oficial" : "Baixar instalador oficial"}
+        </button>
+        {dl && (
+          <button type="button" className="btn btn-primary btn-sm" onClick={onRun} disabled={disabled}>
+            <Icon name="rocket" size={13} />
+            {busy === "run" ? "Abrindo…" : "Executar o instalador"}
+          </button>
+        )}
+      </div>
+      {busy === "download" && (
+        <Notice variant="info" title="Baixando o instalador…">
+          São cerca de 85 MB, direto do site do fabricante. Em seguida o app confere a assinatura digital.
+        </Notice>
+      )}
+      {download?.status === "error" && (
+        <Notice variant="warn" title={download.code === "VERIFICATION_FAILED" ? "O arquivo baixado foi recusado." : `Não foi possível baixar o instalador de ${name}.`}>
+          {download.message}
+        </Notice>
+      )}
+      {dl && (
+        <Notice variant="safe" title="Instalador baixado e assinatura digital válida.">
+          Assinado por <strong>{dl.signer}</strong> ({formatBytes(dl.bytes, 1)}). Ainda não foi executado. Arquivo: <span className="mono">{dl.path}</span>
+        </Notice>
+      )}
+      {run?.status === "ok" && (
+        <Notice variant="info" title="Instalador aberto.">
+          Conclua a instalação na janela do instalador e depois clique em "Verificar instalados".
+        </Notice>
+      )}
+      {run?.status === "error" && (
+        <Notice variant="warn" title={run.code === "UNTRUSTED" ? "O instalador não foi executado." : "Não foi possível abrir o instalador."}>
+          {run.message}
+        </Notice>
+      )}
     </div>
   );
 }

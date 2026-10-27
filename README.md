@@ -2,7 +2,18 @@
 
 Aplicativo desktop para Windows voltado a técnicos de informática: preparação para formatação, diagnóstico, manutenção e backup de computadores.
 
-> **Status:** Etapa 1 (estrutura e interface). Os cartões ainda **não executam nenhuma ação no sistema**: mostram um aviso de "em desenvolvimento" e registram o evento no console. O botão "Reiniciar PC" é apenas visual.
+> **Status:** os 24 cartões dos módulos A a D têm função real no aplicativo desktop (no navegador, só a interface). O que altera o sistema pede confirmação e, quando precisa, administrador (a versão final sempre abre como administrador). O botão "Reiniciar PC" da barra lateral ainda é apenas visual.
+
+### Estado das funções
+
+| Módulo | Funções | O que fazem |
+|---|---|---|
+| **A** Formatação | A1–A6 | A1 abre as páginas oficiais da Microsoft (não baixa ISO). A2 identifica ISO e discos (**não grava**). A3 lê o BCD com proteções (**não remove** entradas). A4 exporta drivers (DISM) e A5 copia as pastas do usuário: só cópia. A6 lê o S.M.A.R.T. |
+| **B** Sistema | B1–B6 | Somente leitura: diagnóstico, dispositivos/drivers, programas instalados, licença, rede e eventos críticos. |
+| **C** Manutenção | C1–C5 | C1 mede, limpa e otimiza (confirmação e administrador). C2 consulta o BitLocker. C3 baixa o instalador oficial do AnyDesk (assinatura conferida). C4 consulta a licença, abre Ativação, pede ativação online oficial e troca Home → Pro. C5 identifica drivers de rede/vídeo/áudio e abre páginas oficiais. |
+| **D** Úteis | D1–D8 (sem D3) | D1 instala 4 programas pelo winget (CCleaner também por instalador oficial). D2 Rufus, D4 CPU-Z, D5 HWMonitor e D7 EasyBCD: localizam, conferem a assinatura e abrem. D6 gera o relatório de bateria. D8 copia o driver de rede. |
+
+Programas de terceiros só são abertos com assinatura digital válida do fabricante, e nenhum instalador é ignorado quando o hash ou a assinatura não conferem.
 
 ## Tecnologias
 
@@ -75,7 +86,8 @@ A primeira compilação do Rust demora alguns minutos.
 | `npm run typecheck` | Apenas checagem de tipos TypeScript |
 | `npm test` | Executa os testes de `tests/` (use `npm test -- nome` para filtrar) |
 | `npm run tauri:icon` | Gera os ícones em `src-tauri/icons/` |
-| `npm run tauri:dev` | Abre o app desktop em modo desenvolvimento |
+| `npm run tauri:dev` | Abre o app desktop em modo desenvolvimento (sem administrador) |
+| `npm run dev:admin` | Abre o app desktop em desenvolvimento **como administrador** (pede o UAC) |
 | `npm run tauri:build` | Gera o instalador (NSIS) em `src-tauri/target/release/bundle/` |
 
 ## Estrutura
@@ -98,7 +110,8 @@ A primeira compilação do Rust demora alguns minutos.
 │   │   ├── index.ts          # Registro: id do cartão -> tela
 │   │   ├── formatacao/       # A1 Baixar ISOs (integrada: abre as páginas oficiais da Microsoft;
 │   │   │                     #   não baixa arquivos). A2 Pendrive Virtual: fase de identificação
-│   │   │                     #   (somente leitura; "Gravar" desabilitado). A3–A6: somente interface
+│   │   │                     #   (somente leitura; "Gravar" desabilitado). A3 (leitura do BCD), A4 (backup de
+│   │   │                     #   drivers), A5 (backup do usuário), A6 (S.M.A.R.T.)
 │   │   ├── sistema/          # B1 Diagnóstico, B2 Dispositivos e Drivers, B3 Programas Instalados, B4 Licença do Windows, B5 Rede, B6 Eventos Críticos
 │   │   ├── manutencao/       # C1–C5: uma tela por função (limpeza, BitLocker, AnyDesk, ativação, drivers)
 │   │   └── uteis/            # D1 Pack Apps, D2 Rufus, D4 CPU-Z, D5 HWMonitor, D7 EasyBCD (programas de terceiros), D6 Bateria Info, D8 Driver Rede Off

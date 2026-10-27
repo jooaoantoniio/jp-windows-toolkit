@@ -79,10 +79,6 @@ fn env_dir(name: &str) -> Result<PathBuf, OpError> {
 }
 
 /// Conferência de assinatura (módulo comum): só "Valid" com o assinante do Rufus é confiável.
-pub(crate) fn judge(json: &str) -> crate::ps::SignatureVerdict {
-    crate::ps::judge_signature(json, &[SIGNER])
-}
-
 fn verify(path: &Path) -> crate::ps::SignatureVerdict {
     crate::ps::verify_signature(path, &[SIGNER])
 }
@@ -167,9 +163,14 @@ mod tests {
         let _ = fs::remove_dir_all(&root);
     }
 
+    /// Mesma regra de `verify`, aplicada à resposta do script (sem executar o PowerShell).
+    fn judge(json: &str) -> crate::ps::SignatureVerdict {
+        crate::ps::judge_signature(json, &[SIGNER])
+    }
+
     #[test]
     fn so_assinatura_valida_do_autor_e_confiavel() {
-        let ok = r#"{"status":"Valid","subject":"CN=Akeo Consulting, O=Akeo Consulting, S=Donegal, C=IE","version":"4.15.2300"}"#;
+        let ok =r#"{"status":"Valid","subject":"CN=Akeo Consulting, O=Akeo Consulting, S=Donegal, C=IE","version":"4.15.2300"}"#;
         let v = judge(ok);
         assert!(v.trusted && v.version.as_deref() == Some("4.15.2300") && v.reason.is_none());
         for json in [

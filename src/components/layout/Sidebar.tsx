@@ -17,16 +17,6 @@ export function Sidebar({ sections, activeId, runtime, version, onSelect, onRest
   const pending = restartSeconds !== null;
   return (
     <aside className="sidebar">
-      <div className="sidebar__brand">
-        <div className="sidebar__logo" aria-hidden="true">
-          <Icon name="terminal" size={18} />
-        </div>
-        <div className="sidebar__brand-text">
-          <div className="sidebar__title">JP Windows</div>
-          <div className="sidebar__subtitle">Toolkit</div>
-        </div>
-      </div>
-
       <nav className="sidebar__nav" aria-label="Módulos">
         <div className="sidebar__nav-label">Módulos</div>
         {sections.map((section) => {

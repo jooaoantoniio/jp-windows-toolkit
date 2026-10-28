@@ -1,4 +1,4 @@
-// C1 — Limpeza Turbo (fase de análise): validação da resposta do backend e garantias de somente leitura.
+// C1 — Limpeza / Otimização (fase de análise): validação da resposta do backend e garantias de somente leitura.
 import { readFileSync } from "node:fs";
 import { parseCleanupAnalysis } from "../src/cleanup/api";
 import { CLEANUP_CATEGORIES } from "../src/data/cleanupPlan";

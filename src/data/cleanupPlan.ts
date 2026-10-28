@@ -9,7 +9,7 @@ export interface CleanupCategory {
   note?: string;
 }
 
-/** Categorias que a Limpeza Turbo poderá remover. Nenhuma contém arquivos pessoais. */
+/** Categorias que a Limpeza / Otimização poderá remover. Nenhuma contém arquivos pessoais. */
 export const CLEANUP_CATEGORIES: CleanupCategory[] = [
   { id: "temp-usuario", label: "Temporários do usuário", location: "%TEMP%", requiresAdmin: false },
   { id: "temp-sistema", label: "Temporários do sistema", location: "%SystemRoot%\\Temp", requiresAdmin: true },

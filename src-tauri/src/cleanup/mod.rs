@@ -1,4 +1,4 @@
-//! C1 — Limpeza Turbo. Este arquivo é a fase de ANÁLISE: mede o tamanho de cada categoria, SOMENTE LEITURA.
+//! C1 — Limpeza / Otimização. Este arquivo é a fase de ANÁLISE: mede o tamanho de cada categoria, SOMENTE LEITURA.
 //! A remoção está em `clean` e a otimização das unidades em `optimize`.
 //! Aqui nenhum arquivo é apagado, movido ou alterado. Os locais vêm de uma lista fixa (sem nenhum dado
 //! da interface), são resolvidos por variáveis de ambiente do Windows e percorridos sem seguir

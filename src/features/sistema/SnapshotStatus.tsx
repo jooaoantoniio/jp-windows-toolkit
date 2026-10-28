@@ -35,15 +35,15 @@ export function SourceNotice({ snapshot }: { snapshot: SystemSnapshot | null }) 
 interface SnapshotToolbarProps {
   snapshot: SystemSnapshot | null;
   loading: boolean;
-  demo: boolean;
-  onDemoChange: (on: boolean) => void;
+  demo?: boolean;
+  onDemoChange?: (on: boolean) => void;
   onRefresh: () => void;
   /** Mostra a contagem de categorias disponíveis (padrão: sim). */
   showCount?: boolean;
 }
 
 /** Barra com origem dos dados, horário da coleta, alternância de demonstração e "Atualizar". */
-export function SnapshotToolbar({ snapshot, loading, demo, onDemoChange, onRefresh, showCount = true }: SnapshotToolbarProps) {
+export function SnapshotToolbar({ snapshot, loading, onRefresh, showCount = true }: SnapshotToolbarProps) {
   return (
     <div className="toolbar sys-toolbar">
       <SourceBadge snapshot={snapshot} />
@@ -54,10 +54,6 @@ export function SnapshotToolbar({ snapshot, loading, demo, onDemoChange, onRefre
         </span>
       )}
       <span className="toolbar__spacer" />
-      <label className="check-label">
-        <input type="checkbox" className="checkbox" checked={demo} onChange={(e) => onDemoChange(e.target.checked)} />
-        Mostrar dados de demonstração
-      </label>
       <button type="button" className="btn btn-ghost btn-sm" onClick={onRefresh} disabled={loading}>
         <Icon name="refresh" size={13} />
         {loading ? "Coletando…" : "Atualizar"}

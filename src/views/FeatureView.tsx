@@ -2,7 +2,6 @@ import { useEffect, useMemo } from "react";
 import { Icon } from "../components/common/Icon";
 import { Badge } from "../components/feature/Badge";
 import { FeatureContext } from "../components/feature/FeatureContext";
-import { RISK_LABELS } from "../data/sections";
 import { FEATURE_PAGES } from "../features";
 import { isTextEntry } from "../lib/dom";
 import type { Feature, RuntimeKind, Section } from "../types";
@@ -46,9 +45,6 @@ export function FeatureView({ section, feature, runtime, onBack }: FeatureViewPr
             <Icon name={feature.icon} size={26} />
           </span>
           <div className="feature-view__heading">
-            <div className="feature-view__eyebrow">
-              {feature.code} · {RISK_LABELS[feature.risk]}
-            </div>
             <h1 className="feature-view__title">{feature.title}</h1>
             <p className="feature-view__desc">{feature.description}</p>
           </div>

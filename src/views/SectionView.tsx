@@ -8,9 +8,6 @@ interface SectionViewProps {
 }
 
 export function SectionView({ section, onActivate }: SectionViewProps) {
-  const available = section.features.filter((f) => f.status === "disponivel").length;
-  const withScreen = section.features.filter((f) => f.status === "interface").length;
-
   return (
     <div className="section-view">
       <header className="section-view__header">
@@ -20,16 +17,6 @@ export function SectionView({ section, onActivate }: SectionViewProps) {
           <p className="section-view__subtitle">{section.subtitle}</p>
         </div>
 
-        <div className="section-view__counts">
-          {withScreen > 0 && (
-            <div className="section-view__count">
-              <strong>{withScreen}</strong>/{section.features.length} com tela
-            </div>
-          )}
-          <div className="section-view__count">
-            <strong>{available}</strong>/{section.features.length} integradas
-          </div>
-        </div>
       </header>
 
       {section.groups ? (

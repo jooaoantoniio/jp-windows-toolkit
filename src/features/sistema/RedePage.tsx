@@ -106,70 +106,6 @@ export function RedePage() {
       </Notice>
 
       <Panel
-        title="Adaptadores de rede"
-        icon="network"
-        badge={diagnosis ? <Badge kind={LEVEL_BADGE[diagnosis.level].kind}>{LEVEL_BADGE[diagnosis.level].label}</Badge> : <Badge kind="pending">{loading ? "Lendo…" : "Não lido"}</Badge>}
-        actions={
-          desktop ? (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => void refresh()} disabled={loading} aria-busy={loading}>
-              <Icon name="refresh" size={13} />
-              {loading ? "Lendo…" : report ? "Atualizar" : "Ler adaptadores"}
-            </button>
-          ) : (
-            <PendingAction size="sm" icon="refresh" label="Ler adaptadores" reason="disponível apenas no aplicativo desktop." />
-          )
-        }
-      >
-        <div className="stack">
-          {read.status === "error" && (
-            <Notice variant="warn" title="Não foi possível ler os adaptadores de rede.">
-              {read.message}
-            </Notice>
-          )}
-          {read.status === "unavailable" && (
-            <Notice variant="info" title="Leitura indisponível.">
-              {read.message}
-            </Notice>
-          )}
-          {read.status === "never" && !loading && (
-            <p className="text-dim text-small" style={{ margin: 0 }}>
-              {desktop ? 'Clique em "Ler adaptadores" para consultar a rede deste computador.' : "A leitura funciona apenas no aplicativo desktop."}
-            </p>
-          )}
-
-          {report && diagnosis && groups && (
-            <>
-              <Notice variant={LEVEL_NOTICE[diagnosis.level]} title={diagnosis.title}>
-                {diagnosis.detail}
-              </Notice>
-              {groups.main.length === 0 ? (
-                <span className="sys-card__muted">Nenhum adaptador Ethernet ou Wi-Fi encontrado.</span>
-              ) : (
-                <div className="stack">
-                  {groups.main.map((a) => (
-                    <AdapterCard key={a.name} a={a} />
-                  ))}
-                </div>
-              )}
-              {groups.other.length > 0 && (
-                <details className="sys-more">
-                  <summary>Virtuais e outros ({groups.other.length})</summary>
-                  <div className="stack">
-                    {groups.other.map((a) => (
-                      <AdapterCard key={a.name} a={a} />
-                    ))}
-                  </div>
-                </details>
-              )}
-              <p className="text-dim text-small" style={{ margin: 0 }}>
-                Lido em {new Date(report.readAtMs).toLocaleString("pt-BR")}.
-              </p>
-            </>
-          )}
-        </div>
-      </Panel>
-
-      <Panel
         title="Teste de conectividade"
         icon="gauge"
         badge={testReport ? <Badge kind={LEVEL_BADGE[diagnoseTest(report?.adapters ?? [], testReport).level].kind}>{LEVEL_BADGE[diagnoseTest(report?.adapters ?? [], testReport).level].label}</Badge> : <Badge kind="pending">Não executado</Badge>}
@@ -237,6 +173,70 @@ export function RedePage() {
               <p className="text-dim text-small" style={{ margin: 0 }}>
                 Executado em {new Date(testReport.startedAtMs).toLocaleString("pt-BR")} · duração {(testReport.durationMs / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} s. Ping pode ser bloqueado por
                 alguns roteadores e servidores: confira também o resultado da conexão HTTPS e dos nomes.
+              </p>
+            </>
+          )}
+        </div>
+      </Panel>
+
+      <Panel
+        title="Adaptadores de rede"
+        icon="network"
+        badge={diagnosis ? <Badge kind={LEVEL_BADGE[diagnosis.level].kind}>{LEVEL_BADGE[diagnosis.level].label}</Badge> : <Badge kind="pending">{loading ? "Lendo…" : "Não lido"}</Badge>}
+        actions={
+          desktop ? (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => void refresh()} disabled={loading} aria-busy={loading}>
+              <Icon name="refresh" size={13} />
+              {loading ? "Lendo…" : report ? "Atualizar" : "Ler adaptadores"}
+            </button>
+          ) : (
+            <PendingAction size="sm" icon="refresh" label="Ler adaptadores" reason="disponível apenas no aplicativo desktop." />
+          )
+        }
+      >
+        <div className="stack">
+          {read.status === "error" && (
+            <Notice variant="warn" title="Não foi possível ler os adaptadores de rede.">
+              {read.message}
+            </Notice>
+          )}
+          {read.status === "unavailable" && (
+            <Notice variant="info" title="Leitura indisponível.">
+              {read.message}
+            </Notice>
+          )}
+          {read.status === "never" && !loading && (
+            <p className="text-dim text-small" style={{ margin: 0 }}>
+              {desktop ? 'Clique em "Ler adaptadores" para consultar a rede deste computador.' : "A leitura funciona apenas no aplicativo desktop."}
+            </p>
+          )}
+
+          {report && diagnosis && groups && (
+            <>
+              <Notice variant={LEVEL_NOTICE[diagnosis.level]} title={diagnosis.title}>
+                {diagnosis.detail}
+              </Notice>
+              {groups.main.length === 0 ? (
+                <span className="sys-card__muted">Nenhum adaptador Ethernet ou Wi-Fi encontrado.</span>
+              ) : (
+                <div className="stack">
+                  {groups.main.map((a) => (
+                    <AdapterCard key={a.name} a={a} />
+                  ))}
+                </div>
+              )}
+              {groups.other.length > 0 && (
+                <details className="sys-more">
+                  <summary>Virtuais e outros ({groups.other.length})</summary>
+                  <div className="stack">
+                    {groups.other.map((a) => (
+                      <AdapterCard key={a.name} a={a} />
+                    ))}
+                  </div>
+                </details>
+              )}
+              <p className="text-dim text-small" style={{ margin: 0 }}>
+                Lido em {new Date(report.readAtMs).toLocaleString("pt-BR")}.
               </p>
             </>
           )}

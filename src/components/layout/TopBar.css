@@ -74,3 +74,25 @@
     display: none;
   }
 }
+
+.topbar__theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.topbar__theme:hover {
+  background: var(--panel-hover);
+}
+
+.topbar__theme:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

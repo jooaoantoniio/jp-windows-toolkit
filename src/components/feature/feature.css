@@ -99,7 +99,7 @@
 /* ---------- Avisos (InfoBar do Windows 11) ---------- */
 .notice {
   --notice: var(--info);
-  --notice-bg: #f6f6f6;
+  --notice-bg: var(--panel-hover);
   display: flex;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
@@ -115,7 +115,7 @@
 
 .notice-info {
   --notice: var(--info);
-  --notice-bg: #f6f6f6;
+  --notice-bg: var(--panel-hover);
 }
 
 .notice-warn {

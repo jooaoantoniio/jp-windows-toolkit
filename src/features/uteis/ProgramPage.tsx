@@ -24,7 +24,7 @@ const LOCATION_TEXT: Record<AppLocation, string> = {
   downloads: "pasta Downloads",
 };
 
-/** Tela comum dos programas de terceiros localizados e abertos pelo app (CPU-Z, HWMonitor e EasyBCD). */
+/** Tela comum dos programas de terceiros localizados e abertos pelo app (CPU-Z e HWMonitor). */
 export function ProgramPage() {
   const { feature } = useCurrentFeature();
   const config = PROGRAM_PAGES[feature.id];

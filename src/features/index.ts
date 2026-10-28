@@ -51,6 +51,5 @@ export const FEATURE_PAGES: Partial<Record<string, ComponentType>> = {
   cpuz: ProgramPage,
   hwmonitor: ProgramPage,
   "bateria-info": BateriaInfoPage,
-  easybcd: ProgramPage,
   "driver-rede-off": DriverRedeOffPage,
 };

@@ -15,8 +15,8 @@ const d = SECTIONS.find((s) => s.id === "uteis")!;
 const specs = Object.values(UTILITY_TOOLS);
 
 console.log("--- Cartões da aba D ---");
-const expected = ["Pack Apps", "Rufus", "CPU-Z", "HWMonitor", "Bateria Info", "EasyBCD", "Driver Rede Off"];
-check(`7 cartões na ordem pedida (o CCleaner fica dentro do Pack Apps)`, JSON.stringify(d.features.map((f) => f.title)) === JSON.stringify(expected));
+const expected = ["Pack Apps", "Rufus", "CPU-Z", "HWMonitor", "Bateria Info", "Driver Rede Off"];
+check(`6 cartões na ordem pedida (o CCleaner fica dentro do Pack Apps)`, JSON.stringify(d.features.map((f) => f.title)) === JSON.stringify(expected));
 for (const f of d.features) check(`${f.code} "${f.id}" tem especificação`, Boolean(UTILITY_TOOLS[f.id]));
 check("aba D sem grupos antigos", d.groups === undefined);
 check("Pack Apps = Chrome, Firefox, Foxit, CCleaner", JSON.stringify(UTILITY_TOOLS["pack-apps"].apps) === JSON.stringify(["chrome", "firefox", "foxit", "ccleaner"]));
@@ -44,8 +44,6 @@ for (const s of specs) {
   check(`${s.id}: proíbe baixar/instalar ou alterar automaticamente`, s.neverDoes.length > 0);
 }
 check("Rufus: aviso de que apaga os dados do pendrive", UTILITY_TOOLS.rufus.warnings.some((w) => w.variant === "warn" && /APAGA/.test(w.title)));
-check("EasyBCD: aviso sobre o BCD", UTILITY_TOOLS.easybcd.warnings.some((w) => w.variant === "warn" && /BCD/.test(w.title)));
-check("EasyBCD: licença não comercial informada", /não comercial/.test(APP_CATALOG.easybcd.license));
 check("HWMonitor: proíbe inventar leituras", UTILITY_TOOLS.hwmonitor.neverDoes.some((n) => /Inventar/.test(n)));
 check("Bateria: proíbe inventar saúde", UTILITY_TOOLS["bateria-info"].neverDoes.some((n) => /Inventar/.test(n)));
 check("Bateria: só recurso do Windows (sem programas)", UTILITY_TOOLS["bateria-info"].kind === "recurso-windows" && UTILITY_TOOLS["bateria-info"].apps.length === 0);

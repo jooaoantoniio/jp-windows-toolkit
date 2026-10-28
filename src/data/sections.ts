@@ -67,7 +67,6 @@ export const SECTIONS: Section[] = [
       { id: "cpuz", code: "D4", title: "CPU-Z", description: "Informações de hardware.", icon: "chip", risk: "leitura", status: "disponivel" },
       { id: "hwmonitor", code: "D5", title: "HWMonitor", description: "Temperaturas e voltagens.", icon: "thermometer", risk: "leitura", status: "disponivel" },
       { id: "bateria-info", code: "D6", title: "Bateria Info", description: "Saúde de baterias.", icon: "battery", risk: "leitura", status: "disponivel", accent: "green" },
-      { id: "easybcd", code: "D7", title: "EasyBCD", description: "Gerenciamento de inicialização.", icon: "boot", risk: "critico", status: "disponivel" },
       { id: "driver-rede-off", code: "D8", title: "Driver Rede Off", description: "Backup do driver de rede para uso offline.", icon: "network", risk: "escrita", status: "disponivel", accent: "yellow" },
     ],
   },

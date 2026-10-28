@@ -11,7 +11,7 @@ Aplicativo desktop para Windows voltado a técnicos de informática: preparaçã
 | **A** Formatação | A1–A6 | A1 abre as páginas oficiais da Microsoft (não baixa ISO). A2 identifica ISO e discos (**não grava**). A3 lê o BCD e remove UMA entrada por vez, só se passar em todas as proteções, com cópia de segurança do BCD antes (exige administrador). A4 exporta drivers (DISM) e A5 copia as pastas do usuário: só cópia. A6 lê o S.M.A.R.T. |
 | **B** Sistema | B1–B6 | Somente leitura: diagnóstico, dispositivos/drivers, programas instalados, licença, rede e eventos críticos. |
 | **C** Manutenção | C1–C5 | C1 mede, limpa e otimiza (confirmação e administrador). C2 consulta o BitLocker. C3 baixa o instalador oficial do AnyDesk (assinatura conferida). C4 consulta a licença, abre Ativação, pede ativação online oficial e troca Home → Pro. C5 identifica drivers de rede/vídeo/áudio e abre páginas oficiais. |
-| **D** Úteis | D1–D8 (sem D3) | D1 instala 4 programas pelo winget (CCleaner também por instalador oficial). D2 Rufus, D4 CPU-Z, D5 HWMonitor e D7 EasyBCD: localizam, conferem a assinatura e abrem. D6 gera o relatório de bateria. D8 copia o driver de rede. |
+| **D** Úteis | D1–D8 (sem D3 e D7) | D1 instala 4 programas pelo winget (CCleaner também por instalador oficial). D2 Rufus, D4 CPU-Z e D5 HWMonitor: localizam, conferem a assinatura e abrem. D6 gera o relatório de bateria. D8 copia o driver de rede. |
 
 Programas de terceiros só são abertos com assinatura digital válida do fabricante, e nenhum instalador é ignorado quando o hash ou a assinatura não conferem.
 
@@ -153,7 +153,7 @@ Modelos para copiar:
 │   │   │                     #   drivers), A5 (backup do usuário), A6 (S.M.A.R.T.)
 │   │   ├── sistema/          # B1 Diagnóstico, B2 Dispositivos e Drivers, B3 Programas Instalados, B4 Licença do Windows, B5 Rede, B6 Eventos Críticos
 │   │   ├── manutencao/       # C1–C5: uma tela por função (limpeza, BitLocker, AnyDesk, ativação, drivers)
-│   │   └── uteis/            # D1 Pack Apps, D2 Rufus, D4 CPU-Z, D5 HWMonitor, D7 EasyBCD (programas de terceiros), D6 Bateria Info, D8 Driver Rede Off
+│   │   └── uteis/            # D1 Pack Apps, D2 Rufus, D4 CPU-Z, D5 HWMonitor (programas de terceiros), D6 Bateria Info, D8 Driver Rede Off
 │   ├── apps/                 # Detecção de programas instalados (instalado / disponível / não verificado)
 │   ├── media/                # A2: tipos, validação, chamadas e regras de revisão (sem gravação)
 │   ├── launchers/            # Abertura de links externos validados por domínio

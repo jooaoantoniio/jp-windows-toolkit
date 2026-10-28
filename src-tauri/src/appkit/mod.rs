@@ -1,12 +1,11 @@
-//! D4 (CPU-Z), D5 (HWMonitor) e D7 (EasyBCD): localiza o programa, confere a assinatura digital e o abre.
+//! D4 (CPU-Z) e D5 (HWMonitor): localiza o programa, confere a assinatura digital e o abre.
 //! O app só abre o programa: as informações e as alterações ficam por conta do próprio programa.
 //!
 //! - O programa é procurado só em locais fixos (pastas de instalação padrão, Downloads\JP Windows Toolkit e
 //!   Downloads); a interface envia apenas o `id` de uma lista fixa, nunca caminho nem argumentos.
 //! - Antes de abrir, o arquivo precisa ter assinatura digital VÁLIDA do fabricante. Um arquivo sem assinatura,
 //!   adulterado ou de outro nome nunca é aberto.
-//! - Para instalar (CPU-Z e HWMonitor), a interface usa o mesmo caminho do D1 (winget); o EasyBCD não está no
-//!   winget e é instalado pelo técnico a partir da página oficial.
+//! - Para instalar (CPU-Z e HWMonitor), a interface usa o mesmo caminho do D1 (winget).
 
 use crate::drivers::OpError;
 use crate::logging::{emit_log, LogLevel};
@@ -50,15 +49,9 @@ fn is_hwmonitor(n: &str) -> bool {
     n.ends_with(".exe") && n.starts_with("hwmonitor") && !n.strip_prefix("hwmonitor_").is_some_and(|r| r.chars().next().is_some_and(|c| c.is_ascii_digit()))
 }
 
-fn is_easybcd(n: &str) -> bool {
-    n == "easybcd.exe"
-}
-
-pub(crate) const SPECS: [AppSpec; 3] = [
+pub(crate) const SPECS: [AppSpec; 2] = [
     AppSpec { id: "cpuz", name: "CPU-Z", signers: &["CPUID"], install_dirs: &["CPUID\\CPU-Z"], is_app: is_cpuz },
     AppSpec { id: "hwmonitor", name: "HWMonitor", signers: &["CPUID"], install_dirs: &["CPUID\\HWMonitor"], is_app: is_hwmonitor },
-    // O EasyBCD não está no winget; o nome do assinante é o publicado pela NeoSmart (variações do nome da empresa).
-    AppSpec { id: "easybcd", name: "EasyBCD", signers: &["NeoSmart Technologies", "NeoSmart Technologies LLC", "NeoSmart Technologies Inc."], install_dirs: &["NeoSmart Technologies\\EasyBCD"], is_app: is_easybcd },
 ];
 
 pub(crate) fn spec_for(id: &str) -> Option<&'static AppSpec> {
@@ -183,7 +176,6 @@ mod tests {
         assert!(is_hwmonitor("hwmonitor.exe") && is_hwmonitor("hwmonitor_x64.exe"));
         assert!(!is_hwmonitor("hwmonitor_1.68.zip") && !is_hwmonitor("leiame.exe"));
         assert!(!is_hwmonitor("hwmonitor_1.68.exe"));
-        assert!(is_easybcd("easybcd.exe") && !is_easybcd("easybcd_setup.exe") && !is_easybcd("outro.exe"));
     }
 
     #[test]
@@ -199,7 +191,6 @@ mod tests {
         fs::write(dl.join("cpu-z_3.01-en.exe"), b"x").unwrap();
         let roots = Roots { program_files: Some(pf), program_files_x86: Some(pf86), user_profile: Some(profile) };
         assert_eq!(names(candidates(spec_for("cpuz").unwrap(), &roots)), vec![("cpuz.exe".into(), "program-files"), ("cpuz_x64.exe".into(), "app-downloads"), ("cpuz_x64.exe".into(), "downloads")]);
-        assert!(candidates(spec_for("easybcd").unwrap(), &roots).is_empty());
         let _ = fs::remove_dir_all(&root);
     }
 
@@ -213,7 +204,7 @@ mod tests {
 
     #[test]
     fn lista_fixa_de_programas_e_assinantes() {
-        assert_eq!(SPECS.iter().map(|s| s.id).collect::<Vec<_>>(), ["cpuz", "hwmonitor", "easybcd"]);
+        assert_eq!(SPECS.iter().map(|s| s.id).collect::<Vec<_>>(), ["cpuz", "hwmonitor"]);
         assert_eq!(spec_for("cpuz").unwrap().signers, ["CPUID"]);
         for id in ["", "rufus", "../cpuz", "CPUZ", "cmd"] {
             assert!(spec_for(id).is_none(), "{id}");

@@ -25,7 +25,6 @@ pub const OFFICIAL_LINKS: &[(&str, &str)] = &[
     ("rufus", "https://rufus.ie/pt_BR/"),
     ("cpuz", "https://www.cpuid.com/softwares/cpu-z.html"),
     ("hwmonitor", "https://www.cpuid.com/softwares/hwmonitor.html"),
-    ("easybcd", "https://neosmart.net/EasyBCD/"),
     // C5 — páginas oficiais de drivers dos fabricantes (somente abrir a página; nada é baixado pelo app).
     ("drv-intel", "https://www.intel.com.br/content/www/br/pt/download-center/home.html"),
     ("drv-amd", "https://www.amd.com/pt/support/download/drivers.html"),
@@ -48,7 +47,6 @@ pub const ALLOWED_HOSTS: &[&str] = &[
     "www.ccleaner.com",
     "rufus.ie",
     "www.cpuid.com",
-    "neosmart.net",
     "www.intel.com.br",
     "www.amd.com",
     "www.nvidia.com",

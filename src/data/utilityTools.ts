@@ -152,37 +152,6 @@ export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
     ],
   },
 
-  easybcd: {
-    id: "easybcd",
-    kind: "programa",
-    description: "Gerenciamento de entradas de inicialização (BCD) pelo EasyBCD.",
-    requirements: ["EasyBCD instalado.", "Licença comercial para uso em atendimento pago.", "Backup do BCD antes de qualquer alteração (o EasyBCD oferece esse recurso)."],
-    warnings: [
-      {
-        variant: "warn",
-        title: "Alterar o BCD pode impedir o Windows de iniciar.",
-        body: "Faça backup do BCD e tenha uma mídia de recuperação antes de editar entradas.",
-      },
-      {
-        variant: "info",
-        title: "Licença: o EasyBCD gratuito é apenas para uso não comercial.",
-        body: "Confirme os termos na página oficial da NeoSmart.",
-      },
-    ],
-    apps: ["easybcd"],
-    safetyRules: [
-      OFFICIAL_ONLY,
-      "O EasyBCD é procurado só em locais fixos e só é aberto com assinatura digital válida da NeoSmart Technologies.",
-      "O JP Windows Toolkit não altera o BCD; alterações são feitas pelo técnico, no EasyBCD.",
-      "O EasyBCD não está no winget: a instalação é feita pelo técnico, a partir da página oficial.",
-    ],
-    neverDoes: ["Abrir um arquivo do EasyBCD sem assinatura válida da NeoSmart.", "Baixar ou instalar o EasyBCD.", "Alterar o BCD ou configurações de inicialização automaticamente."],
-    actions: [
-      { id: "verificar", label: "Procurar o EasyBCD e conferir a assinatura", description: "Procura o EasyBCD instalado e confere a assinatura digital do executável.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
-      { id: "abrir", label: "Abrir o EasyBCD", description: "Abre o programa (assinatura válida exigida); o Windows pedirá administrador (UAC).", kind: "alteracao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "safe" },
-    ],
-  },
-
   "driver-rede-off": {
     id: "driver-rede-off",
     kind: "recurso-windows",

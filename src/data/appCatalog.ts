@@ -71,15 +71,7 @@ export const APP_CATALOG: Record<string, ThirdPartyApp> = {
     officialUrl: "https://www.cpuid.com/softwares/hwmonitor.html",
     allowedHosts: ["www.cpuid.com"],
     license: "Gratuito (versão Pro paga)",
-  },
-  easybcd: {
-    id: "easybcd",
-    name: "EasyBCD",
-    publisher: "NeoSmart Technologies",
-    officialUrl: "https://neosmart.net/EasyBCD/",
-    allowedHosts: ["neosmart.net"],
-    license: "Gratuito apenas para uso não comercial; uso por técnicos em atendimento pago exige licença comercial",
-  },
+  },
 };
 
 /** Valida um link contra os domínios do próprio programa. */

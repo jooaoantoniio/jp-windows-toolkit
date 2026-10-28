@@ -27,7 +27,7 @@
 //! - `generate_battery_report`: D6, relatório oficial de bateria do Windows (powercfg) na pasta escolhida;
 //! - `list_network_drivers` / `export_network_drivers`: D8, copia o driver de rede (pnputil /export-driver,
 //!   administrador) para uma subpasta nova do destino; nada é removido ou instalado;
-//! - `check_app` / `launch_app`: D4 (CPU-Z), D5 (HWMonitor) e D7 (EasyBCD), localizam o programa, conferem a
+//! - `check_app` / `launch_app`: D4 (CPU-Z) e D5 (HWMonitor), localizam o programa, conferem a
 //!   assinatura do fabricante e o abrem (sem argumentos);
 //! - `check_rufus` / `launch_rufus`: D2, localiza o Rufus, confere a assinatura de "Akeo Consulting" e o
 //!   abre (o app nunca grava nem formata pendrives);

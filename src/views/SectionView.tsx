@@ -12,7 +12,6 @@ export function SectionView({ section, onActivate }: SectionViewProps) {
     <div className="section-view">
       <header className="section-view__header">
         <div>
-          <div className="section-view__eyebrow">Módulo {section.key}</div>
           <h1 className="section-view__title">{section.label}</h1>
           <p className="section-view__subtitle">{section.subtitle}</p>
         </div>

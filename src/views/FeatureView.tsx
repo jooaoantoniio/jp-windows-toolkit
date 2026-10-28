@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from "react";
 import { Icon } from "../components/common/Icon";
-import { Badge } from "../components/feature/Badge";
 import { FeatureContext } from "../components/feature/FeatureContext";
 import { FEATURE_PAGES } from "../features";
 import { isTextEntry } from "../lib/dom";
@@ -48,15 +47,6 @@ export function FeatureView({ section, feature, runtime, onBack }: FeatureViewPr
             <h1 className="feature-view__title">{feature.title}</h1>
             <p className="feature-view__desc">{feature.description}</p>
           </div>
-          {feature.status === "disponivel" ? (
-            <Badge kind="real" title="Integrada ao sistema no aplicativo desktop (somente leitura).">
-              Integrada (desktop)
-            </Badge>
-          ) : (
-            <Badge kind="pending" title="A tela existe, mas ainda não há integração com o sistema.">
-              Somente interface
-            </Badge>
-          )}
         </header>
 
         {Page ? (

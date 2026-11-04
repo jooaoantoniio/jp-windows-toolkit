@@ -14,7 +14,7 @@ const allActions = specs.flatMap((s) => s.actions.map((a) => ({ tool: s.id, ...a
 
 console.log("--- Cartões da aba C ---");
 check(`5 cartões (tem ${c.features.length})`, c.features.length === 5);
-const expected = ["Limpeza / Otimização", "BitLocker Check", "Config. AnyDesk", "Ativar Windows", "Buscar Drivers"];
+const expected = ["Limpeza / Otimização", "BitLocker Check", "Acesso Remoto (AnyDesk)", "Ativar Windows", "Buscar Drivers"];
 check("títulos e ordem conforme o pedido", JSON.stringify(c.features.map((f) => f.title)) === JSON.stringify(expected));
 for (const f of c.features) {
   check(`${f.code} "${f.id}" tem especificação`, Boolean(MAINTENANCE_TOOL_SPECS[f.id]));

@@ -91,11 +91,6 @@ export function ProgramasInstaladosPage() {
 
   return (
     <div className="stack">
-      <Notice variant="safe" title="Somente leitura.">
-        A lista vem do registro do Windows (a mesma de "Programas e Recursos"). Nenhum programa é aberto, instalado,
-        atualizado ou desinstalado, e não é preciso ser administrador. Aplicativos da Microsoft Store não aparecem aqui.
-      </Notice>
-
       <Panel
         title="Programas instalados"
         icon="apps"

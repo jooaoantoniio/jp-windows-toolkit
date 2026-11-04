@@ -62,11 +62,6 @@ export function LicencaWindowsPage() {
 
   return (
     <div className="stack">
-      <Notice variant="safe" title="Somente leitura. A chave de produto não é lida nem exibida.">
-        O app consulta o serviço de licenciamento do próprio Windows, sem executar programas externos nem exigir
-        administrador. Nada é ativado, alterado ou removido (para ativar, use a função C4).
-      </Notice>
-
       <Panel
         title="Licença do Windows"
         icon="key"

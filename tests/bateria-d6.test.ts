@@ -50,7 +50,6 @@ check("a interface só envia a pasta ao gerar e nada ao abrir", /invoke<unknown>
 const page = read("src/features/uteis/BateriaInfoPage.tsx");
 check("gerar só fica disponível com pasta válida", page.includes("!dest.valid") && page.includes("useDestinationFolder"));
 check("a tela usa o campo de pasta e o seletor do Windows", page.includes("<DestinationField") && page.includes("onPick"));
-check("a tela diz que nada é estimado", /nada é estimado/.test(page));
 const card = SECTIONS.find((s) => s.id === "uteis")!.features.find((f) => f.id === "bateria-info")!;
 check("cartão D6 disponível e de leitura", card.status === "disponivel" && card.risk === "leitura");
 check("especificação proíbe estimar a saúde e alterar planos de energia", UTILITY_TOOLS["bateria-info"].neverDoes.some((n) => /estimar/.test(n)) && UTILITY_TOOLS["bateria-info"].neverDoes.some((n) => /planos de energia/.test(n)));

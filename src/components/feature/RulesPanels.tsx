@@ -12,7 +12,7 @@ interface RulesPanelsProps {
 export function RulesPanels({ rules, never }: RulesPanelsProps) {
   return (
     <div className="grid-2">
-      <Panel title="Regras de segurança" icon="shield">
+      <Panel title="Regras de segurança" icon="shield" collapsible>
         <ul className="doc-list">
           {rules.map((r) => (
             <li key={r}>
@@ -23,7 +23,7 @@ export function RulesPanels({ rules, never }: RulesPanelsProps) {
         </ul>
       </Panel>
 
-      <Panel title="Esta ferramenta nunca" icon="xCircle">
+      <Panel title="Esta ferramenta nunca" icon="xCircle" collapsible>
         <ul className="doc-list is-never">
           {never.map((n) => (
             <li key={n}>

@@ -156,11 +156,6 @@ export function BackupUsuarioPage() {
 
   return (
     <div className="stack">
-      <Notice variant="safe" title="Somente cópia: nenhum arquivo original é movido, alterado ou excluído.">
-        O app copia as pastas escolhidas para uma subpasta nova dentro do destino. Links e junções são ignorados e nada
-        existente no destino é sobrescrito. Não há opção de mover arquivos.
-      </Notice>
-
       <Panel
         title="1. Pastas do usuário"
         icon="user"

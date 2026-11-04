@@ -66,11 +66,6 @@ export function BaixarIsosPage() {
 
   return (
     <div className="stack">
-      <Notice variant="safe" title="O JP Windows Toolkit não baixa nem hospeda imagens do Windows.">
-        Os botões abrem as páginas oficiais da Microsoft no navegador. O download é iniciado e concluído por você, na
-        própria página; o app não acompanha nem confirma downloads.
-      </Notice>
-
       <Panel title="1. Sistema" icon="disk">
         <div className="iso-choices" role="radiogroup" aria-label="Sistema Windows">
           {WINDOWS_ISO_SOURCES.map((s) => {

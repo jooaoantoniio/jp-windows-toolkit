@@ -104,7 +104,6 @@ const html = renderToStaticMarkup(
   createElement(LogProvider, null, createElement(FeatureContext.Provider, { value: { feature, runtime: "browser" } }, createElement(LicencaWindowsPage))),
 );
 const plain = html.replace(/<[^>]+>/g, " ");
-check("aviso: chave não é lida nem exibida", plain.includes("A chave de produto não é lida nem exibida"));
 check("navegador: explica que só funciona no desktop", plain.includes("apenas no aplicativo desktop"));
 check("sem leitura: copiar/salvar e orientações não aparecem", !plain.includes("Copiar resumo") && !plain.includes("Antes de formatar"));
 

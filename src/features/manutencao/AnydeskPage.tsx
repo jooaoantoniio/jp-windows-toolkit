@@ -55,12 +55,6 @@ export function AnydeskPage() {
 
   return (
     <div className="stack">
-      <Notice variant="safe" title="Baixa só do site oficial e confere a assinatura. Não instala nem executa o AnyDesk.">
-        O app baixa o instalador do endereço oficial (download.anydesk.com), confere se a assinatura digital é válida e do assinante "
-        {ANYDESK_SIGNER}" e só então guarda o arquivo na pasta Downloads. Qualquer arquivo com assinatura diferente é descartado. Senhas e
-        configurações do AnyDesk não são lidas nem alteradas por este app.
-      </Notice>
-
       <Panel
         title="Baixar o AnyDesk"
         icon="download"
@@ -149,14 +143,16 @@ export function AnydeskPage() {
         </Panel>
 
         <Panel title="Segurança no acesso remoto" icon="shield">
-          <ul className="doc-list">
-            {SAFETY_TIPS.map((t) => (
-              <li key={t}>
-                <Icon name="shield" size={14} />
-                {t}
-              </li>
-            ))}
-          </ul>
+          <div className="stack">
+            <ul className="doc-list">
+              {SAFETY_TIPS.map((t) => (
+                <li key={t}>
+                  <Icon name="shield" size={14} />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
         </Panel>
       </div>
 

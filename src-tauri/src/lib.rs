@@ -148,6 +148,7 @@ pub fn run() {
             cleanup::analyze_cleanup,
             cleanup::clean::run_cleanup,
             cleanup::clean::cancel_cleanup,
+            cleanup::script::run_cleanup_script,
             cleanup::optimize::list_optimization,
             cleanup::optimize::run_optimization,
             userbackup::scan_user_folders,

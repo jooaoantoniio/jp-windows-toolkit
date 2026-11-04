@@ -63,11 +63,6 @@ export function BateriaInfoPage() {
 
   return (
     <div className="stack">
-      <Notice variant="safe" title="Somente leitura do sistema. Usa o relatório oficial de bateria do Windows.">
-        O app executa o <span className="mono">powercfg /batteryreport</span> do próprio Windows e grava o relatório HTML só na pasta que você escolher. Nenhuma configuração de energia
-        ou de bateria é alterada, e valores que o Windows não informa aparecem como "não informados" (nada é estimado).
-      </Notice>
-
       <div className="grid-2">
         <Panel title="Destino do relatório" icon="folder">
           <div className="stack">

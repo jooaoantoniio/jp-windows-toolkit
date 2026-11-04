@@ -6,6 +6,7 @@
 
 pub(crate) mod clean;
 pub(crate) mod optimize;
+pub(crate) mod script;
 
 use crate::drivers::OpError;
 use serde::Serialize;

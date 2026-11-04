@@ -130,7 +130,6 @@ const html = renderToStaticMarkup(
   createElement(LogProvider, null, createElement(FeatureContext.Provider, { value: { feature, runtime: "browser" } }, createElement(BackupDriversPage))),
 );
 const plain = html.replace(/<[^>]+>/g, " ");
-check("aviso de somente cópia", plain.includes("nenhum driver é removido, alterado ou desinstalado"));
 check("botão 'Exportar drivers' desabilitado no navegador", /<button[^>]*disabled=""[^>]*title="disponível apenas no aplicativo desktop."[^>]*>.*?Exportar drivers/.test(html));
 check("seletor de pasta indisponível no navegador (botão pendente)", html.includes("seletor de pastas do Windows ainda não integrado"));
 check("sem backup anterior: painel de resultado oculto", !plain.includes("Último backup concluído"));

@@ -116,11 +116,6 @@ export function BackupDriversPage() {
 
   return (
     <div className="stack">
-      <Notice variant="safe" title="Somente cópia: nenhum driver é removido, alterado ou desinstalado.">
-        O app executa <span className="mono">dism /online /export-driver</span>, que copia os pacotes de drivers de
-        terceiros instalados para uma subpasta nova dentro do destino escolhido.
-      </Notice>
-
       <Panel
         title="1. Privilégios e drivers de terceiros"
         icon="shield"

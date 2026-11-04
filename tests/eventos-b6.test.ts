@@ -142,7 +142,6 @@ const html = renderToStaticMarkup(
   createElement(LogProvider, null, createElement(FeatureContext.Provider, { value: { feature, runtime: "browser" } }, createElement(EventosCriticosPage))),
 );
 const plain = html.replace(/<[^>]+>/g, " ");
-check("aviso: somente leitura e Segurança nunca é lido", plain.includes("Somente leitura") && plain.includes("Segurança nunca é lido"));
 check("períodos e opção de avisos", ["Últimas 24 h", "7 dias", "30 dias", "Incluir avisos"].every((t) => plain.includes(t)));
 check("sem leitura: tabela explica e copiar/salvar não aparecem", plain.includes("Eventos não lidos") && !plain.includes("Copiar resumo") && !plain.includes("Salvar como"));
 

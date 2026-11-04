@@ -72,12 +72,6 @@ export function BitlockerPage() {
 
   return (
     <div className="stack">
-      <Notice variant="safe" title="Somente consulta. Nada é suspenso, ativado, desativado ou alterado.">
-        O app lê o estado de cada unidade e os TIPOS dos protetores (por exemplo, TPM ou senha de recuperação).
-        Chaves de recuperação e senhas nunca são lidas, exibidas ou registradas no console. O Windows só informa o
-        estado do BitLocker a administradores.
-      </Notice>
-
       <Panel
         title="Status por unidade"
         icon="lock"

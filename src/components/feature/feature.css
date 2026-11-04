@@ -32,6 +32,35 @@
   color: var(--accent-text);
 }
 
+/* Painel expansível: o título inteiro vira o botão. */
+.panel__head.is-collapsed {
+  border-bottom-color: transparent;
+}
+
+.panel__title:has(.panel__toggle) {
+  flex: 1;
+}
+
+.panel__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panel__toggle .panel__chevron {
+  margin-left: auto;
+  color: var(--text-dim);
+}
+
 .panel__actions {
   display: flex;
   gap: var(--space-2);

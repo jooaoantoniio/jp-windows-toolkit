@@ -116,7 +116,6 @@ const html = renderToStaticMarkup(
   createElement(LogProvider, null, createElement(FeatureContext.Provider, { value: { feature, runtime: "browser" } }, createElement(ProgramasInstaladosPage))),
 );
 const plain = html.replace(/<[^>]+>/g, " ");
-check("aviso de somente leitura", plain.includes("Nenhum programa é aberto, instalado") && plain.includes("Microsoft Store"));
 check("sem leitura: tabela explica que a lista não foi carregada", plain.includes("Lista não carregada") && plain.includes("apenas no aplicativo desktop"));
 check("sem leitura: copiar e salvar não aparecem", !plain.includes("Copiar lista") && !plain.includes("Salvar como"));
 

@@ -12,6 +12,7 @@ import {
   cancelCleanup,
   listOptimization,
   runCleanup,
+  runCleanupScript,
   runOptimization,
   type ApiResult,
   type CategoryResult,
@@ -70,8 +71,9 @@ export function LimpezaTurboPage() {
   const [drivesResult, setDrivesResult] = useSessionState<ApiResult<DriveOptimization[]> | { status: "never" }>("c1.drives", { status: "never" });
   const [optResult, setOptResult] = useSessionState<ApiResult<DriveOptimization[]> | { status: "never" }>("c1.optimized", { status: "never" });
   const [drivePick, setDrivePick] = useSessionState<string[]>("c1.drive-pick", []);
-  const [busy, setBusy] = useState<null | "analyze" | "clean" | "drives" | "optimize">(null);
-  const [confirm, setConfirm] = useState<null | "clean" | "optimize">(null);
+  const [busy, setBusy] = useState<null | "analyze" | "clean" | "drives" | "optimize" | "script">(null);
+  const [confirm, setConfirm] = useState<null | "clean" | "optimize" | "script">(null);
+  const [scriptResult, setScriptResult] = useSessionState<ApiResult<null> | { status: "never" }>("c1.script", { status: "never" });
 
   const analysis = analysisResult.status === "ok" ? analysisResult.analysis : null;
   const measured = new Map((analysis?.categories ?? []).map((c) => [c.id, c]));
@@ -107,6 +109,22 @@ export function LimpezaTurboPage() {
     }
   };
 
+  const runScript = async () => {
+    setConfirm(null);
+    setBusy("script");
+    logger.info(`${prefix} Script de limpeza iniciado.`, { operation: feature.id });
+    try {
+      const r = await runCleanupScript();
+      setScriptResult(r);
+      if (r.status === "error") logger.error(`${prefix} Falha no script de limpeza: ${r.message}`, { operation: feature.id });
+      else if (r.status === "ok") logger.success(`${prefix} Script de limpeza finalizado.`, { operation: feature.id });
+      else logger.warning(`${prefix} ${r.message}`, { tag: "indisponivel" });
+      setAnalysisResult({ status: "never" });
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const loadDrives = async () => {
     setBusy("drives");
     try {
@@ -137,41 +155,59 @@ export function LimpezaTurboPage() {
   const cleanDone = cleanResult.status === "ok" ? cleanResult.value : null;
   const optRows = optResult.status === "ok" ? optResult.value : null;
   const pickedRows = (drives ?? []).filter((d) => drivePick.includes(d.drive));
-  const working = busy === "clean" || busy === "optimize";
+  const working = busy === "clean" || busy === "optimize" || busy === "script";
 
   return (
     <div className="stack">
-      <Notice variant="warn" title="Esta ferramenta apaga arquivos temporários e otimiza unidades.">
-        Só as categorias listadas abaixo são limpas, e apenas o conteúdo delas. Documentos, Downloads, Área de Trabalho, Lixeira e
-        pastas de outros usuários nunca são tocados. Arquivos em uso são ignorados. Toda ação pede confirmação, e as de sistema
-        exigem o app aberto como administrador.
-      </Notice>
-
-      <div className="grid-2">
-        <Panel title="Pré-requisitos" icon="checkCircle">
-          <ul className="doc-list">
-            {spec.prerequisites.map((p) => (
-              <li key={p}>
-                <Icon name="check" size={14} />
-                {p}
-              </li>
-            ))}
-          </ul>
-        </Panel>
-        <Panel title="Nunca incluídos" icon="lock">
-          <ul className="doc-list">
-            {PROTECTED_LOCATIONS.map((p) => (
-              <li key={p}>
-                <Icon name="shield" size={14} />
-                {p}
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      </div>
+      <Panel
+        title="Limpeza de arquivos (script)"
+        icon="broom"
+        badge={busy === "script" ? <Badge kind="pending">Executando…</Badge> : scriptResult.status === "ok" ? <Badge kind="ok">Concluído</Badge> : <Badge kind="warn">Admin recomendado</Badge>}
+        actions={
+          <button type="button" className="btn btn-danger btn-sm" onClick={() => setConfirm("script")} disabled={busy !== null} aria-busy={busy === "script"}>
+            <Icon name="broom" size={13} />
+            {busy === "script" ? "Executando…" : "Executar limpeza"}
+          </button>
+        }
+      >
+        <div className="stack">
+          <p className="text-dim text-small" style={{ margin: 0 }}>
+            Executa o script de limpeza de temporários (V4.1) em uma janela de console: Lixeira, Temp e logs do Windows, Prefetch, caches de
+            navegadores (Edge, Chrome, Firefox, Vivaldi, Brave), Adobe, Spotify, OneDrive e TeamViewer, em todos os perfis de usuário.
+          </p>
+          <Notice variant="warn" title="O script também faz estas alterações:">
+            <ul className="doc-list">
+              <li>Fecha Edge, Chrome, Firefox, Vivaldi, Brave e OneDrive (salve o que estiver aberto).</li>
+              <li>Desativa a hibernação (remove o hiberfil.sys).</li>
+              <li>Reinicia o Explorer (a tela pode piscar).</li>
+              <li>Esvazia a Lixeira e apaga o Prefetch.</li>
+            </ul>
+          </Notice>
+          {busy === "script" && (
+            <Notice variant="info" title="Executando o script…">
+              Acompanhe na janela de console que foi aberta. Ao final, pressione uma tecla nela para fechar.
+            </Notice>
+          )}
+          {scriptResult.status === "error" && (
+            <Notice variant="warn" title={errorTitle(scriptResult.code, "Não foi possível executar o script.")}>
+              {scriptResult.message}
+            </Notice>
+          )}
+          {scriptResult.status === "unavailable" && (
+            <Notice variant="info" title="Disponível apenas no aplicativo desktop.">
+              {scriptResult.message}
+            </Notice>
+          )}
+          {scriptResult.status === "ok" && (
+            <Notice variant="safe" title="Script de limpeza finalizado.">
+              Confira o resultado na janela de console do script.
+            </Notice>
+          )}
+        </div>
+      </Panel>
 
       <Panel
-        title="Limpeza de arquivos"
+        title="Limpeza por categoria"
         icon="broom"
         badge={analysis ? <Badge kind="real">Medido: {formatBytes(selectedBytes)}</Badge> : <Badge kind="pending">{busy === "analyze" ? "Medindo…" : "Tamanho não calculado"}</Badge>}
         actions={
@@ -365,6 +401,35 @@ export function LimpezaTurboPage() {
 
       <RulesPanels rules={spec.safetyRules} never={spec.neverDoes} />
 
+      <Notice variant="warn" title="Esta ferramenta apaga arquivos temporários e otimiza unidades.">
+        Só as categorias listadas abaixo são limpas, e apenas o conteúdo delas. Documentos, Downloads, Área de Trabalho, Lixeira e
+        pastas de outros usuários nunca são tocados. Arquivos em uso são ignorados. Toda ação pede confirmação, e as de sistema
+        exigem o app aberto como administrador.
+      </Notice>
+
+      <div className="grid-2">
+        <Panel title="Pré-requisitos" icon="checkCircle">
+          <ul className="doc-list">
+            {spec.prerequisites.map((p) => (
+              <li key={p}>
+                <Icon name="check" size={14} />
+                {p}
+              </li>
+            ))}
+          </ul>
+        </Panel>
+        <Panel title="Nunca incluídos" icon="lock">
+          <ul className="doc-list">
+            {PROTECTED_LOCATIONS.map((p) => (
+              <li key={p}>
+                <Icon name="shield" size={14} />
+                {p}
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      </div>
+
       <ConfirmDialog
         open={confirm === "clean"}
         danger
@@ -373,6 +438,16 @@ export function LimpezaTurboPage() {
         message={`Serão removidos os arquivos de: ${selected.map((id) => LABEL.get(id)).join("; ")}.${analysis ? ` Tamanho medido: ${formatBytes(selectedBytes)}.` : ""} Arquivos pessoais não são tocados e arquivos em uso são ignorados. Esta ação não pode ser desfeita.`}
         confirmLabel="Limpar"
         onConfirm={() => void clean()}
+        onCancel={() => setConfirm(null)}
+      />
+      <ConfirmDialog
+        open={confirm === "script"}
+        danger
+        icon="broom"
+        title="Executar o script de limpeza?"
+        message="O script apaga temporários, caches e logs de TODOS os perfis de usuário, esvazia a Lixeira, apaga o Prefetch, fecha navegadores e o OneDrive, desativa a hibernação e reinicia o Explorer. Salve seu trabalho antes. Esta ação não pode ser desfeita."
+        confirmLabel="Executar"
+        onConfirm={() => void runScript()}
         onCancel={() => setConfirm(null)}
       />
       <ConfirmDialog

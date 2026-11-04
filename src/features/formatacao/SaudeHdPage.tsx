@@ -80,12 +80,6 @@ export function SaudeHdPage() {
 
   return (
     <div className="stack">
-      <Notice variant="safe" title="Somente leitura.">
-        "Ler discos" faz apenas consultas ao Windows: nada é gravado, nenhum teste de superfície, reparo ou CHKDSK é
-        executado. O estado de saúde só é mostrado com dados realmente informados pelo disco; esta tela nunca afirma que
-        um disco está saudável.
-      </Notice>
-
       <Panel
         title="Discos detectados"
         icon="disk"

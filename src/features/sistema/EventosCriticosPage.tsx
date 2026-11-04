@@ -110,12 +110,6 @@ export function EventosCriticosPage() {
 
   return (
     <div className="stack">
-      <Notice variant="safe" title="Somente leitura.">
-        Lê os logs Sistema e Aplicativo do Visualizador de Eventos (eventos Críticos e de Erro; Avisos se você marcar).
-        Nada é apagado, exportado ou limpo, o log de Segurança nunca é lido e não é preciso ser administrador. Nomes de
-        usuário em caminhos das mensagens são omitidos.
-      </Notice>
-
       <Panel
         title="Eventos críticos e erros"
         icon="alert"

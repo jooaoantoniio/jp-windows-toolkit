@@ -57,11 +57,6 @@ export function DispositivosDriversPage() {
 
   return (
     <div className="stack">
-      <Notice variant="safe" title="Somente leitura.">
-        A lista vem das APIs de Plug and Play do Windows (as mesmas do Gerenciador de Dispositivos). Nenhum driver é
-        instalado, atualizado, desativado ou removido, e não é preciso ser administrador.
-      </Notice>
-
       <Panel
         title="Dispositivos e drivers"
         icon="device"

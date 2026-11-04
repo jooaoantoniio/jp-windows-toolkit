@@ -114,7 +114,6 @@ const html = renderToStaticMarkup(
   createElement(LogProvider, null, createElement(FeatureContext.Provider, { value: { feature, runtime: "browser" } }, createElement(DispositivosDriversPage))),
 );
 const plain = html.replace(/<[^>]+>/g, " ");
-check("aviso de somente leitura", plain.includes("Nenhum driver é") && plain.includes("instalado, atualizado, desativado ou removido"));
 check("navegador: sem leitura e sem dados inventados", plain.includes("Lista não carregada") && !plain.includes("Mouse") && !plain.includes("presente(s)"));
 check("navegador: botão de leitura pendente", html.includes("disponível apenas no aplicativo desktop."));
 check("legenda com todas as situações", ["Com problema", "Desativado", "Funcionando", "Desconectado", "Não identificado"].every((l) => plain.includes(l)));

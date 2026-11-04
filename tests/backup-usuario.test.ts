@@ -164,7 +164,6 @@ const html = renderToStaticMarkup(
   createElement(LogProvider, null, createElement(FeatureContext.Provider, { value: { feature, runtime: "browser" } }, createElement(BackupUsuarioPage))),
 );
 const plain = html.replace(/<[^>]+>/g, " ");
-check("aviso de somente cópia", plain.includes("nenhum arquivo original é movido, alterado ou excluído"));
 check("cinco pastas listadas", ["Área de Trabalho", "Documentos", "Downloads", "Imagens", "Vídeos"].every((n) => plain.includes(n)));
 check("botão 'Iniciar backup' desabilitado no navegador", /<button[^>]*disabled=""[^>]*title="disponível apenas no aplicativo desktop."[^>]*>.*?Iniciar backup/.test(html));
 check("sem backup anterior: painel de resultado oculto", !plain.includes("Último backup"));

@@ -163,6 +163,11 @@ export const runCleanup = (ids: string[], knownIds: readonly string[]) => call("
 export const listOptimization = () => call("list_optimization", undefined, parseOptimization, "o resultado da leitura das unidades");
 export const runOptimization = (drives: string[]) => call("run_optimization", { drives }, parseOptimization, "o resultado da otimização");
 
+/** Executa o script de limpeza (limpeza.bat) em uma janela de console e espera o fim. */
+export async function runCleanupScript(): Promise<ApiResult<null>> {
+  return call("run_cleanup_script", undefined, () => null as null, "o resultado do script");
+}
+
 export async function cancelCleanup(): Promise<void> {
   if (detectRuntime() !== "tauri") return;
   try {

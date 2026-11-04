@@ -55,12 +55,6 @@ export function BuscarDriversPage() {
 
   return (
     <div className="stack">
-      <Notice variant="safe" title="Somente leitura. Nenhum driver é baixado, instalado ou removido.">
-        O app lê os dispositivos de Rede, Vídeo e Áudio e mostra o estado do driver de cada um (mesmas informações do Gerenciador de
-        Dispositivos). Para obter o driver, ele só abre a página oficial do fabricante no navegador: o download e a instalação são feitos
-        por você, depois de conferir o modelo e a versão.
-      </Notice>
-
       <Panel
         title="Dispositivos de Rede, Vídeo e Áudio"
         icon="chip"

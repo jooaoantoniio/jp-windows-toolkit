@@ -143,7 +143,6 @@ const html = renderToStaticMarkup(
   createElement(LogProvider, null, createElement(FeatureContext.Provider, { value: { feature, runtime: "browser" } }, createElement(RedePage))),
 );
 const plain = html.replace(/<[^>]+>/g, " ");
-check("aviso: nada é alterado e MAC não é lido", plain.includes("Nenhuma configuração de rede é alterada") && plain.includes("MAC não é lido"));
 check("mostra o que o teste contata ANTES de executar", plain.includes("1.1.1.1") && plain.includes("8.8.8.8") && plain.includes("www.microsoft.com") && plain.includes("roteador"));
 check("navegador: botão de teste pendente (desktop)", plain.includes("Executar teste") && plain.includes("apenas no aplicativo desktop") === false || html.includes("Indisponível nesta versão"));
 check("sem leitura: copiar e salvar não aparecem", !plain.includes("Copiar resumo") && !plain.includes("Salvar como"));

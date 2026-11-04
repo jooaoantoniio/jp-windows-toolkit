@@ -105,10 +105,12 @@ function Program() {
 
   return (
     <div className="stack">
-      <Notice variant={config.danger ? "warn" : "safe"} title={`O app só localiza e abre o ${config.name}.`}>
-        O arquivo é procurado só em locais fixos e só é aberto se tiver assinatura digital válida de "{config.signerName}". O app não lê, altera ou
-        reproduz as informações do programa{config.danger ? " e nunca altera o BCD" : ""}: o que o programa mostra ou faz é responsabilidade dele.
-      </Notice>
+      {config.danger && (
+        <Notice variant="warn" title={`O app só localiza e abre o ${config.name}.`}>
+          O arquivo é procurado só em locais fixos e só é aberto se tiver assinatura digital válida de "{config.signerName}". O app não lê, altera ou
+          reproduz as informações do programa e nunca altera o BCD: o que o programa mostra ou faz é responsabilidade dele.
+        </Notice>
+      )}
 
       {spec.warnings.map((w) => (
         <Notice key={w.title} variant={w.variant} title={w.title}>

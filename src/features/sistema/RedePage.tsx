@@ -100,11 +100,6 @@ export function RedePage() {
 
   return (
     <div className="stack">
-      <Notice variant="safe" title="Nenhuma configuração de rede é alterada.">
-        A lista de adaptadores é somente leitura (sem administrador; o endereço MAC não é lido). O teste de
-        conectividade só roda quando você clicar em "Executar teste" e usa alvos fixos escolhidos pelo app.
-      </Notice>
-
       <Panel
         title="Teste de conectividade"
         icon="gauge"

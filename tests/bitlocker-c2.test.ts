@@ -120,7 +120,6 @@ const html = renderToStaticMarkup(
   createElement(LogProvider, null, createElement(FeatureContext.Provider, { value: { feature, runtime: "browser" } }, createElement(BitlockerPage))),
 );
 const plain = html.replace(/<[^>]+>/g, " ");
-check("aviso: somente consulta e chaves nunca lidas", plain.includes("Somente consulta") && plain.includes("nunca são lidas, exibidas ou registradas"));
 check("sem consulta: tabela explica e copiar/salvar/orientações não aparecem", plain.includes("Nenhuma unidade consultada") && !plain.includes("Copiar resumo") && !plain.includes("Antes de formatar"));
 
 console.log("--- Código: segurança ---");

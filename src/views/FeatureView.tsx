@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import { Icon } from "../components/common/Icon";
 import { FeatureContext } from "../components/feature/FeatureContext";
 import { FEATURE_PAGES } from "../features";
-import { isTextEntry } from "../lib/dom";
+import { escapeAction } from "../lib/dom";
 import type { Feature, RuntimeKind, Section } from "../types";
 import "../components/feature/feature.css";
 import "./FeatureView.css";
@@ -19,11 +19,16 @@ export function FeatureView({ section, feature, runtime, onBack }: FeatureViewPr
   const Page = FEATURE_PAGES[feature.id];
   const ctx = useMemo(() => ({ feature, runtime }), [feature, runtime]);
 
-  // Esc volta para a lista (exceto quando o foco está em um campo de digitação).
+  // Esc volta para a lista do módulo. Com o foco em um campo de digitação, o primeiro Esc só tira o foco do campo
+  // (a segunda vez volta). Se uma janela de confirmação tratou o Esc (fechou a janela), não sai da tela.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (isTextEntry(e.target as HTMLInputElement | null)) return;
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const target = e.target as HTMLElement | null;
+      if (escapeAction(target) === "blur") {
+        target?.blur?.();
+        return;
+      }
       onBack();
     };
     window.addEventListener("keydown", onKey);

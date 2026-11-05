@@ -29,11 +29,15 @@ export function ConfirmDialog({
   useEffect(() => {
     if (!open) return;
     cancelRef.current?.focus();
+    // Fase de captura + stopPropagation: o Esc só fecha esta janela e não chega à navegação (que sairia da tela).
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCancel();
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      onCancel();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [open, onCancel]);
 
   if (!open) return null;

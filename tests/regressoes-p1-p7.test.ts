@@ -59,7 +59,7 @@ for (const tag of ["DIV", "SPAN", "A", "BODY", "SECTION", "LABEL"]) {
   check(`${tag} comum NÃO é campo de digitação`, safe({ tagName: tag }) === false);
 }
 check("SPAN editável (contenteditable) é campo de digitação", safe({ tagName: "SPAN", isContentEditable: true }) === true);
-check("FeatureView usa isTextEntry", /isTextEntry\(/.test(src("src/views/FeatureView.tsx")) && !/closest\("input/.test(src("src/views/FeatureView.tsx")));
+check("FeatureView usa escapeAction (que usa isTextEntry)", /escapeAction\(/.test(src("src/views/FeatureView.tsx")) && /isTextEntry\(el\)/.test(src("src/lib/dom.ts")) && !/closest\("input/.test(src("src/views/FeatureView.tsx")));
 check("App usa isTextEntry", /isTextEntry\(/.test(src("src/App.tsx")) && !/closest\("input/.test(src("src/App.tsx")));
 
 console.log("--- P3: abertura de cartão sem etiqueta DEMONSTRAÇÃO ---");

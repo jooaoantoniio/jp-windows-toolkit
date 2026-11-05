@@ -1,9 +1,16 @@
-# Gera o executavel UNICO (sem instalador) do JP Windows Toolkit: release\JP Windows Toolkit.exe
-# Funciona em Windows 10 e 11, de 32 e de 64 bits, mesmo sem internet e sem o WebView2 instalado.
+# Gera o executavel UNICO (sem instalador) do JP Windows Toolkit, mesmo sem internet e sem o WebView2 instalado.
+#
+#   npm run build:portable       -> release\JP Windows Toolkit.exe            (Windows 10/11 de 32 e de 64 bits)
+#   npm run build:portable:x64   -> release\JP Windows Toolkit (64 bits).exe  (so Windows 10/11 de 64 bits; menor)
+#
+# Etapas:
 #   1. app de 64 bits   (tauri build --no-bundle)
-#   2. app de 32 bits   (tauri build --no-bundle --target i686-pc-windows-msvc)
-#   3. instaladores OFICIAIS do WebView2 Runtime (x64 e x86), baixados uma vez e com a assinatura da Microsoft conferida
-#   4. lancador de 32 bits (launcher\) e, anexados ao final dele, os 4 arquivos acima + um bloco "JPTKPAY1"
+#   2. app de 32 bits   (tauri build --no-bundle --target i686-pc-windows-msvc)            [nao com -X64Only]
+#   3. instaladores OFICIAIS do WebView2 Runtime, baixados uma vez e com a assinatura da Microsoft conferida
+#   4. lancador (launcher\) e, anexados ao final dele, os arquivos acima + um bloco "JPTKPAY1".
+#      Completo: lancador de 32 bits (roda em qualquer Windows). Com -X64Only: lancador nativo de 64 bits.
+param([switch]$X64Only)
+
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
@@ -33,29 +40,42 @@ function Get-WebView2Installer([string]$url, [string]$dest) {
 }
 
 Invoke-Step 'App de 64 bits' { npm.cmd run tauri -- build --no-bundle }
-Invoke-Step 'App de 32 bits' { npm.cmd run tauri -- build --no-bundle --target i686-pc-windows-msvc }
-
 New-Item -ItemType Directory -Force -Path $payload | Out-Null
 Copy-Item -LiteralPath 'src-tauri\target\release\jp-windows-toolkit.exe' -Destination (Join-Path $payload 'app-x64.exe') -Force
-Copy-Item -LiteralPath 'src-tauri\target\i686-pc-windows-msvc\release\jp-windows-toolkit.exe' -Destination (Join-Path $payload 'app-x86.exe') -Force
+if (-not $X64Only) {
+  Invoke-Step 'App de 32 bits' { npm.cmd run tauri -- build --no-bundle --target i686-pc-windows-msvc }
+  Copy-Item -LiteralPath 'src-tauri\target\i686-pc-windows-msvc\release\jp-windows-toolkit.exe' -Destination (Join-Path $payload 'app-x86.exe') -Force
+}
 
 Write-Host '==> WebView2 Runtime (instaladores oficiais da Microsoft)' -ForegroundColor Cyan
 Get-WebView2Installer 'https://go.microsoft.com/fwlink/?linkid=2124701' (Join-Path $payload 'webview2-x64.exe')
-Get-WebView2Installer 'https://go.microsoft.com/fwlink/?linkid=2099617' (Join-Path $payload 'webview2-x86.exe')
+if (-not $X64Only) {
+  Get-WebView2Installer 'https://go.microsoft.com/fwlink/?linkid=2099617' (Join-Path $payload 'webview2-x86.exe')
+}
 
-Invoke-Step 'Lancador de 32 bits' { cargo build --release --target i686-pc-windows-msvc --manifest-path 'launcher\Cargo.toml' }
+# Completo: lancador de 32 bits. So 64 bits: lancador nativo de 64 bits.
+$launcherTarget = if ($X64Only) { 'x86_64-pc-windows-msvc' } else { 'i686-pc-windows-msvc' }
+Invoke-Step "Lancador ($launcherTarget)" { cargo build --release --target $launcherTarget --manifest-path 'launcher\Cargo.toml' }
 
 Write-Host '==> Montando o executavel unico' -ForegroundColor Cyan
 New-Item -ItemType Directory -Force -Path 'release' | Out-Null
-$out = Join-Path $root 'release\JP Windows Toolkit.exe'
-$launcher = Join-Path $root 'launcher\target\i686-pc-windows-msvc\release\jp-windows-toolkit-portable.exe'
-$parts = 'app-x64.exe', 'app-x86.exe', 'webview2-x64.exe', 'webview2-x86.exe' | ForEach-Object { Join-Path $payload $_ }
+$outName = if ($X64Only) { 'JP Windows Toolkit (64 bits).exe' } else { 'JP Windows Toolkit.exe' }
+$out = Join-Path $root "release\$outName"
+$launcher = Join-Path $root "launcher\target\$launcherTarget\release\jp-windows-toolkit-portable.exe"
+# Ordem fixa dos blocos: app x64, app x86, WebView2 x64, WebView2 x86. $null = bloco ausente (so 64 bits).
+$parts = @(
+  (Join-Path $payload 'app-x64.exe'),
+  $(if ($X64Only) { $null } else { Join-Path $payload 'app-x86.exe' }),
+  (Join-Path $payload 'webview2-x64.exe'),
+  $(if ($X64Only) { $null } else { Join-Path $payload 'webview2-x86.exe' })
+)
 
 $fs = [IO.File]::Create($out)
 try {
   $in = [IO.File]::OpenRead($launcher); try { $in.CopyTo($fs) } finally { $in.Dispose() }
   $entries = @()
   foreach ($p in $parts) {
+    if (-not $p) { $entries += , @([UInt64]0, [UInt64]0, '0000000000000000'); continue }
     $offset = $fs.Position
     $in = [IO.File]::OpenRead($p); try { $in.CopyTo($fs) } finally { $in.Dispose() }
     $id = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.Substring(0, 16).ToLowerInvariant()
@@ -69,8 +89,9 @@ try {
   $bw.Flush()
 } finally { $fs.Dispose() }
 
-# Confere o arquivo final: 4 blocos no lugar, cada um com a arquitetura certa.
+# Confere o arquivo final: blocos no lugar, cada um com a arquitetura certa (e, so 64 bits, sem blocos de 32).
 $env:JP_PORTABLE_EXE = $out
+$env:JP_PORTABLE_ONLY64 = if ($X64Only) { '1' } else { '0' }
 Invoke-Step 'Conferindo o executavel final' { cargo test --manifest-path 'launcher\Cargo.toml' --target-dir 'launcher\target\host-test' verify_package -- --ignored --nocapture }
 
 $mb = [math]::Round((Get-Item -LiteralPath $out).Length / 1MB, 1)

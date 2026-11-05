@@ -80,17 +80,21 @@ struct Payloads {
 }
 
 impl Payloads {
-    fn app(&self, a: Arch) -> Entry {
-        match a {
+    /// App da arquitetura, ou `None` se este pacote não o inclui (versão só de 64 bits: bloco com offset e tamanho 0).
+    fn app(&self, a: Arch) -> Option<Entry> {
+        let e = match a {
             Arch::X64 => self.app_x64,
             Arch::X86 => self.app_x86,
-        }
+        };
+        (e.len > 0).then_some(e)
     }
-    fn webview2(&self, a: Arch) -> Entry {
-        match a {
+    /// Instalador do WebView2 da arquitetura, ou `None` se este pacote não o inclui.
+    fn webview2(&self, a: Arch) -> Option<Entry> {
+        let e = match a {
             Arch::X64 => self.wv2_x64,
             Arch::X86 => self.wv2_x86,
-        }
+        };
+        (e.len > 0).then_some(e)
     }
 }
 
@@ -107,7 +111,11 @@ fn parse_trailer(trailer: &[u8], file_len: u64) -> io::Result<Payloads> {
         let offset = u64::from_le_bytes(b[0..8].try_into().unwrap());
         let len = u64::from_le_bytes(b[8..16].try_into().unwrap());
         let id: [u8; 16] = b[16..32].try_into().unwrap();
-        if len == 0 || offset.checked_add(len).is_none_or(|end| end > data_end) {
+        // Bloco ausente (versão só de 64 bits): offset 0 e tamanho 0. Tamanho 0 com offset diferente de 0 é inválido.
+        if len == 0 && offset != 0 {
+            return Err(bad("bloco anexado vazio"));
+        }
+        if len > 0 && offset.checked_add(len).is_none_or(|end| end > data_end) {
             return Err(bad("bloco anexado fora do arquivo"));
         }
         if !id.iter().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(c)) {
@@ -365,7 +373,9 @@ fn run() -> Result<(), String> {
     let payloads = read_payloads(&mut src).map_err(|e| format!("Pacote do programa inválido ({e}). Gere o executável com: npm run build:portable"))?;
 
     let arch = arch_from(|k| std::env::var(k).ok());
-    let app = payloads.app(arch);
+    let Some(app) = payloads.app(arch) else {
+        return Err("Esta versão do JP Windows Toolkit é só para Windows de 64 bits. Use a versão que inclui o Windows de 32 bits.".into());
+    };
     match pe_machine(&mut src, &app) {
         Ok(m) if m == arch.machine() => {}
         Ok(_) => return Err(format!("O app embutido não é de {} bits.", if arch == Arch::X64 { 64 } else { 32 })),
@@ -373,7 +383,10 @@ fn run() -> Result<(), String> {
     }
 
     if !webview2_installed() {
-        install_webview2(&mut src, arch, &payloads.webview2(arch))?;
+        let Some(wv2) = payloads.webview2(arch) else {
+            return Err("Este computador não tem o WebView2 Runtime e este pacote não o inclui. Instale o WebView2 Runtime da Microsoft e abra o programa de novo.".into());
+        };
+        install_webview2(&mut src, arch, &wv2)?;
     }
 
     let name = app_name(arch, &app);
@@ -418,6 +431,13 @@ mod tests {
         let mut out = b"LAUNCHER-FALSO".to_vec();
         let mut trailer = Vec::new();
         for (i, b) in blocks.iter().enumerate() {
+            if b.is_empty() {
+                // Bloco ausente (versão só de 64 bits).
+                trailer.extend(0u64.to_le_bytes());
+                trailer.extend(0u64.to_le_bytes());
+                trailer.extend(b"0000000000000000");
+                continue;
+            }
             trailer.extend((out.len() as u64).to_le_bytes());
             trailer.extend((b.len() as u64).to_le_bytes());
             trailer.extend(format!("{:016x}", 0xabc0 + i).as_bytes());
@@ -457,9 +477,20 @@ mod tests {
         assert_eq!((p.app_x64.len, p.app_x86.len, p.wv2_x64.len, p.wv2_x86.len), (300, 200, 50, 60));
         assert_eq!(p.app_x64.offset, b"LAUNCHER-FALSO".len() as u64);
         assert_eq!(&file[p.wv2_x86.offset as usize..][..60], &d[..]);
-        assert_eq!(p.app(Arch::X86), p.app_x86);
-        assert_eq!(p.webview2(Arch::X64), p.wv2_x64);
+        assert_eq!(p.app(Arch::X86), Some(p.app_x86));
+        assert_eq!(p.webview2(Arch::X64), Some(p.wv2_x64));
         assert_eq!(app_name(Arch::X64, &p.app_x64), "JP-Windows-Toolkit-app-x64-000000000000abc0.exe");
+    }
+
+    #[test]
+    fn pacote_so_de_64_bits_nao_tem_os_blocos_de_32() {
+        let app = fake_pe(0x8664, 300);
+        let file = package([&app, &[], &[7u8; 50], &[]]);
+        let p = read_payloads(&mut Cursor::new(file)).unwrap();
+        assert_eq!(p.app(Arch::X64).map(|e| e.len), Some(300));
+        assert_eq!(p.webview2(Arch::X64).map(|e| e.len), Some(50));
+        assert_eq!(p.app(Arch::X86), None, "sem app de 32 bits");
+        assert_eq!(p.webview2(Arch::X86), None, "sem instalador de 32 bits");
     }
 
     #[test]
@@ -586,7 +617,13 @@ mod tests {
         let mut src = File::open(&path).unwrap();
         let p = read_payloads(&mut src).expect("o executável final deve ter os 4 blocos anexados");
         // Os apps têm a arquitetura do nome. Os instaladores do WebView2 da Microsoft são programas de 32 bits nas duas versões.
-        for (name, e, machine) in [("app x64", p.app_x64, 0x8664), ("app x86", p.app_x86, 0x014c), ("webview2 x64", p.wv2_x64, 0x014c), ("webview2 x86", p.wv2_x86, 0x014c)] {
+        // JP_PORTABLE_ONLY64=1: versão só de 64 bits (os blocos de 32 bits têm que estar ausentes).
+        let only64 = std::env::var("JP_PORTABLE_ONLY64").is_ok_and(|v| v == "1");
+        if only64 {
+            assert!(p.app(Arch::X86).is_none() && p.webview2(Arch::X86).is_none(), "a versão só de 64 bits não deve ter blocos de 32 bits");
+        }
+        let all = [("app x64", p.app_x64, 0x8664), ("app x86", p.app_x86, 0x014c), ("webview2 x64", p.wv2_x64, 0x014c), ("webview2 x86", p.wv2_x86, 0x014c)];
+        for (name, e, machine) in all.into_iter().filter(|(n, _, _)| !only64 || !n.ends_with("x86")) {
             let m = pe_machine(&mut src, &e).unwrap_or_else(|err| panic!("{name}: {err}"));
             println!("{name}: {:.1} MB, id {}, Machine 0x{m:04x}", e.len as f64 / 1_048_576.0, e.id());
             assert_eq!(m, machine, "{name}: arquitetura errada");

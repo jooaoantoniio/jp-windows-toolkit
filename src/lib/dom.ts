@@ -34,3 +34,14 @@ export function isTextEntry(el: ElementLike | null | undefined): boolean {
   if (tag === "INPUT") return TEXT_INPUT_TYPES.has((el.type || "text").toLowerCase());
   return false;
 }
+
+/**
+ * O que a tecla Esc faz na navegação.
+ * - Com o foco em um campo de digitação: "blur" (só tira o foco do campo, para não sair da tela no meio de uma digitação);
+ * - nos demais casos: "back" (volta para a lista do módulo).
+ */
+export type EscapeAction = "blur" | "back";
+
+export function escapeAction(el: ElementLike | null | undefined): EscapeAction {
+  return isTextEntry(el) ? "blur" : "back";
+}

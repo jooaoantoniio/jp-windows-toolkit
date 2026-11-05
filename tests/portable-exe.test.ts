@@ -16,7 +16,7 @@ check("detecta a arquitetura do Windows (WOW64)", code.includes("PROCESSOR_ARCHI
 check("confere a arquitetura (PE) do app antes de abrir", code.includes("pe_machine(&mut src, &app)") && code.includes("0x8664") && code.includes("0x014c"));
 check("confere os bytes e trava a escrita antes de abrir", code.includes("share_mode(FILE_SHARE_READ)") && code.includes("fn open_locked") && code.includes("same_content("));
 check("detecta o WebView2 nas duas visões do registro", code.includes("RRF_SUBKEY_WOW6464KEY") && code.includes("RRF_SUBKEY_WOW6432KEY") && code.includes("F3017226-FE2A-4295-8BDF-00C3A9A7E4C5"));
-check("só instala o WebView2 quando ele falta, com o instalador embutido", /if !webview2_installed\(\) \{\s*install_webview2\(/.test(code) && code.includes('"/silent", "/install"'));
+check("só instala o WebView2 quando ele falta, com o instalador embutido", /if !webview2_installed\(\) \{[\s\S]*?install_webview2\(&mut src, arch, &wv2\)/.test(code) && code.includes('"/silent", "/install"'));
 check("só executa o app embutido e o instalador do WebView2 (nada vindo de fora)", (code.match(/Command::new/g) ?? []).length === 2 && !/powershell|cmd\.exe|http/i.test(code));
 
 const build = read("launcher/build.rs");
@@ -31,8 +31,13 @@ check("anexa os 4 blocos e o bloco final JPTKPAY1", ["app-x64.exe", "app-x86.exe
 check("confere o executável final depois de montar", script.includes("verify_package") && script.includes("JP_PORTABLE_EXE"));
 check("a saída é release\\JP Windows Toolkit.exe", script.includes("release\\JP Windows Toolkit.exe"));
 
+check("versão só de 64 bits: o script aceita -X64Only e usa o lançador nativo de 64 bits", script.includes("param([switch]$X64Only)") && script.includes("x86_64-pc-windows-msvc") && script.includes("JP Windows Toolkit (64 bits).exe"));
+check("versão só de 64 bits: sem app nem WebView2 de 32 bits (blocos ausentes)", /if \(\$X64Only\) \{ \$null \}/.test(script) && code.includes("(e.len > 0).then_some(e)"));
+check("versão só de 64 bits: avisa em Windows de 32 bits em vez de abrir errado", code.includes("só para Windows de 64 bits"));
+
 const pkg = JSON.parse(read("package.json"));
 check("script npm run build:portable", /build-portable\.ps1/.test(pkg.scripts["build:portable"]));
+check("script npm run build:portable:x64", /build-portable\.ps1 -X64Only/.test(pkg.scripts["build:portable:x64"]));
 const ignore = read(".gitignore");
 check("payload e target do lançador ficam fora do Git", /launcher\/payload\//.test(ignore) && /launcher\/target\//.test(ignore));
 

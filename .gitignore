@@ -21,3 +21,7 @@ Thumbs.db
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
+
+# Executavel unico: as duas versoes do app sao copiadas para o payload na hora do build
+launcher/target/
+launcher/payload/

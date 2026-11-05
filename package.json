@@ -14,6 +14,8 @@
     "tauri:dev": "tauri dev",
     "dev:admin": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev-admin.ps1",
     "tauri:build": "tauri build",
+    "build:portable": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-portable.ps1",
+    "tauri:build:x86": "tauri build --target i686-pc-windows-msvc",
     "tauri:icon": "tauri icon app-icon.svg"
   },
   "dependencies": {

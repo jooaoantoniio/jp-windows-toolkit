@@ -1,0 +1,22 @@
+[package]
+name = "jp-windows-toolkit-portable"
+version = "0.1.0"
+description = "Executável único (sem instalador) do JP Windows Toolkit: escolhe a versão de 32 ou 64 bits."
+authors = ["João Antônio"]
+edition = "2021"
+
+[dependencies]
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Registry", "Win32_UI_WindowsAndMessaging"] }
+
+[target.'cfg(windows)'.build-dependencies]
+# Mesma biblioteca que o Tauri usa para embutir ícone e dados de versão no .exe.
+tauri-winres = "0.3"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

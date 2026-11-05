@@ -194,9 +194,11 @@ mod win {
                 .or_else(|| reg_string(set.0, &dev, SPDRP_DEVICEDESC))
                 .unwrap_or_else(|| instance_id.clone());
 
+            // Cópia local: em 32 bits (x86) o SP_DEVINFO_DATA é "packed" e não se pode tomar referência a um campo dele.
+            let class_guid = dev.ClassGuid;
             out.push(DeviceInfo {
                 name,
-                class_name: class_description(&dev.ClassGuid, &mut classes),
+                class_name: class_description(&class_guid, &mut classes),
                 class_id: reg_string(set.0, &dev, SPDRP_CLASS),
                 manufacturer: reg_string(set.0, &dev, SPDRP_MFG),
                 driver_provider: prop_string(set.0, &dev, &DEVPKEY_Device_DriverProvider),

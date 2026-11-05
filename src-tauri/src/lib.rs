@@ -72,6 +72,7 @@ mod ps;
 mod system;
 mod system_drive;
 mod userbackup;
+mod webview_data;
 
 #[tauri::command]
 fn ping() -> String {
@@ -94,6 +95,17 @@ async fn get_system_snapshot() -> Result<system::SystemSnapshot, String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // A janela é criada aqui (`"create": false` no tauri.conf.json) para escolher uma pasta de dados do
+        // WebView2 em que se consegue gravar; ver `webview_data`.
+        .setup(|app| {
+            let config = app.config().app.windows.first().cloned().ok_or("nenhuma janela definida no tauri.conf.json")?;
+            let mut window = tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?;
+            if let Some(dir) = webview_data::pick() {
+                window = window.data_directory(dir);
+            }
+            window.build()?;
+            Ok(())
+        })
         .plugin(tauri_plugin_opener::init())
         .manage(media::MediaState::default())
         .manage(drivers::DriverBackupState::default())

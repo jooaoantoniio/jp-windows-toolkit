@@ -100,7 +100,7 @@ export const SOURCE_ORDER: { title: string; detail: string; tag: string; kind: B
   { title: "Windows Update", detail: "Configurações > Windows Update > Opções avançadas > Atualizações opcionais > Atualizações de driver.", tag: "Oficial", kind: "ok" },
   { title: "Fabricante do computador", detail: "Site de suporte da marca, pelo modelo ou número de série.", tag: "Oficial", kind: "ok" },
   { title: "Fabricante do chip", detail: "Intel, AMD, NVIDIA, Realtek: quando o fabricante do PC não oferece versão atual.", tag: "Fabricante", kind: "neutral" },
-  { title: "3DP Chip", detail: "Ferramenta de terceiros para identificar hardware. Uso opcional; o app não baixa nem instala.", tag: "Terceiros", kind: "warn" },
+  { title: "3DP Chip", detail: "Ferramenta de terceiros para identificar hardware, já incluída no app (botão no topo da tela). Uso opcional; o app não baixa nem instala drivers.", tag: "Terceiros", kind: "warn" },
 ];
 
 /** Resumo em texto para copiar. Só dados que o Windows informou; nada é inventado. */

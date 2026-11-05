@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Icon } from "../../components/common/Icon";
 import { Badge } from "../../components/feature/Badge";
+import { EmbeddedProgramPanel } from "../../components/feature/EmbeddedProgramPanel";
 import { EmptyState } from "../../components/feature/EmptyState";
 import { ExternalLinkActions } from "../../components/feature/ExternalLinkActions";
 import { useCurrentFeature } from "../../components/feature/FeatureContext";
@@ -55,6 +56,8 @@ export function BuscarDriversPage() {
 
   return (
     <div className="stack">
+      <EmbeddedProgramPanel id="3dp-chip" />
+
       <Panel
         title="Dispositivos de Rede, Vídeo e Áudio"
         icon="chip"

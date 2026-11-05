@@ -47,7 +47,7 @@ check("não há campo para digitar senha", !/<input/i.test(page));
 check("painel de orientação de instalação existe", page.includes("INSTALL_STEPS") && INSTALL_STEPS.length >= 5);
 check("a orientação diz que o app nunca vê a senha", INSTALL_STEPS.some((s) => /nunca a vê/.test(s.detail)));
 const spec = MAINTENANCE_TOOL_SPECS.anydesk;
-check("especificação: só baixar e abrir pasta (sem senha/ID/unattended)", spec.actions.map((a) => a.id).join() === "baixar,abrir-pasta");
+check("especificação: abrir o incluído, baixar e abrir pasta (sem senha/ID/unattended)", spec.actions.map((a) => a.id).join() === "abrir-incluido,baixar,abrir-pasta");
 check("especificação proíbe executar/instalar e mexer em senhas", spec.neverDoes.some((n) => /executar/.test(n)) && spec.neverDoes.some((n) => /senhas/.test(n)));
 
 check("o download pede confirmação antes de baixar", page.includes("<ConfirmDialog") && page.includes("setConfirm(true)") && spec.actions.find((a) => a.id === "baixar")?.requiresConfirmation === true);

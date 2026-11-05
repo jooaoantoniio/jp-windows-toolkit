@@ -16,6 +16,8 @@
 //!   (Configurações > Ativação e `slmgr /ato`; nunca instala chave nem usa KMS);
 //! - `download_anydesk` / `open_anydesk_folder`: C3, baixa o instalador OFICIAL do AnyDesk e confere a
 //!   assinatura (não executa nem instala nada);
+//! - `open_embedded_program`: AnyDesk e 3DP Chip INCLUÍDOS no app (sem download nem pasta): grava a cópia,
+//!   confere a assinatura digital e abre o programa;
 //! - `install_pack` / `cancel_pack_install`: D1, instala programas fixos pelo winget (administrador,
 //!   confirmação e um por vez); `download_pack_installer` / `run_pack_installer`: instalador oficial do
 //!   fabricante (só CCleaner) com assinatura conferida, quando o winget recusa por hash;
@@ -52,6 +54,7 @@ mod bitlocker;
 mod cleanup;
 mod devices;
 mod drivers;
+mod embedded;
 mod eventlog;
 mod health;
 mod installer_download;
@@ -142,6 +145,7 @@ pub fn run() {
             packapps::run_pack_installer,
             anydesk::download_anydesk,
             anydesk::open_anydesk_folder,
+            embedded::open_embedded_program,
             activation::open_activation_settings,
             activation::try_online_activation,
             activation::change_edition_to_pro,

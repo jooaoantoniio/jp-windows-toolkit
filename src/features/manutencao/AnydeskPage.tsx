@@ -3,6 +3,7 @@ import { downloadAnydesk, openAnydeskFolder, type DownloadResult } from "../../a
 import { ConfirmDialog } from "../../components/common/ConfirmDialog";
 import { Icon } from "../../components/common/Icon";
 import { Badge } from "../../components/feature/Badge";
+import { EmbeddedProgramPanel } from "../../components/feature/EmbeddedProgramPanel";
 import { ExternalLinkActions } from "../../components/feature/ExternalLinkActions";
 import { useCurrentFeature } from "../../components/feature/FeatureContext";
 import { Notice } from "../../components/feature/Notice";
@@ -55,8 +56,10 @@ export function AnydeskPage() {
 
   return (
     <div className="stack">
+      <EmbeddedProgramPanel id="anydesk" />
+
       <Panel
-        title="Baixar o AnyDesk"
+        title="Baixar o AnyDesk (site oficial, versão mais recente)"
         icon="download"
         badge={done ? <Badge kind="ok">Baixado e conferido</Badge> : <Badge kind="pending">{busy === "download" ? "Baixando…" : "Não baixado"}</Badge>}
         actions={

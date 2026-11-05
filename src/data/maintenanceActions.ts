@@ -97,15 +97,16 @@ export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
     objective:
       "Baixar o instalador oficial do AnyDesk (conferindo a assinatura digital) e orientar a instalação e o uso seguro do acesso remoto.",
     functionState:
-      "Implementada: baixa o instalador de download.anydesk.com, confere a assinatura digital e guarda o arquivo em Downloads. O app não instala nem executa o AnyDesk e não define, lê ou mostra senhas.",
+      "Implementada: abre o AnyDesk 6.0.6 incluído no app (sem internet, com a assinatura conferida) ou baixa a versão mais recente de download.anydesk.com, também com a assinatura conferida. O app só abre o AnyDesk quando você clica, não o instala e não define, lê ou mostra senhas.",
     prerequisites: [
-      "Internet para o download (cerca de 8 MB).",
+      "Nenhuma internet para a versão incluída; o download da versão mais recente precisa de internet (cerca de 8 MB).",
       "Autorização do cliente para qualquer acesso remoto ao computador dele.",
       "A instalação e a senha de acesso não assistido são feitas por você, no próprio AnyDesk.",
     ],
     safetyRules: [
       "O download só vem do endereço oficial fixo (HTTPS); a interface não envia endereço nem destino.",
-      "O arquivo só é mantido com assinatura digital válida de \"AnyDesk Software GmbH\"; qualquer outro é descartado.",
+      "O arquivo baixado só é mantido com assinatura digital válida de \"AnyDesk Software GmbH\"; qualquer outro é descartado.",
+      "A cópia incluída no app só é aberta com assinatura digital válida de \"philandro Software GmbH\" (nome atual da empresa do AnyDesk); sem isso o arquivo é apagado.",
       "Senhas nunca são exibidas, salvas ou registradas no console: o app não as conhece.",
       "Acesso não assistido só com autorização explícita do cliente, configurado por você no AnyDesk.",
     ],
@@ -116,6 +117,7 @@ export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
       "Enviar senha, ID ou configuração para qualquer servidor.",
     ],
     actions: [
+      { id: "abrir-incluido", label: "Abrir o AnyDesk incluído no app", description: "Grava a cópia incluída em Downloads\\JP Windows Toolkit, confere a assinatura digital e abre o programa (sem internet).", kind: "alteracao", requiresAdmin: "nao", requiresConfirmation: true, cancelPolicy: "safe" },
       { id: "baixar", label: "Baixar o AnyDesk (site oficial)", description: "Baixa o instalador, confere a assinatura digital e guarda em Downloads\\JP Windows Toolkit.", kind: "alteracao", requiresAdmin: "nao", requiresConfirmation: true, cancelPolicy: "safe" },
       { id: "abrir-pasta", label: "Abrir a pasta do instalador", description: "Abre no Explorador a pasta onde o instalador foi guardado.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
     ],
@@ -155,7 +157,7 @@ export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
     id: "buscar-drivers",
     objective:
       "Identificar dispositivos de Rede, Vídeo e Áudio sem driver adequado e indicar onde obter o driver, priorizando fontes oficiais.",
-    functionState: "Implementada (somente leitura): identifica os dispositivos de Rede, Vídeo e Áudio e o estado do driver, e abre as páginas oficiais dos fabricantes. O app nunca baixa nem instala drivers.",
+    functionState: "Implementada (somente leitura): identifica os dispositivos de Rede, Vídeo e Áudio e o estado do driver, e abre as páginas oficiais dos fabricantes e abre o 3DP Chip incluído no app (sem internet, com a assinatura conferida). O app nunca baixa nem instala drivers: quem usa o 3DP Chip é você.",
     prerequisites: [
       "Driver de rede disponível offline (ver A4 Backup Drivers): sem rede não há download.",
       "Identificação do modelo do computador ou da placa-mãe.",
@@ -164,7 +166,7 @@ export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
     safetyRules: [
       "Prioridade: Windows Update → fabricante do computador → fabricante do chip → ferramentas de terceiros.",
       "Nenhuma instalação sem confirmação explícita, mostrando dispositivo, versão e origem.",
-      "Ferramentas de terceiros (ex.: 3DP Chip) são apenas referência; o app não as baixa nem instala.",
+      "O 3DP Chip vai incluído no app e só é aberto quando você clica, com assinatura digital válida de \"3DP\"; o app não baixa nem instala drivers por conta própria.",
     ],
     neverDoes: [
       "Instalar drivers automaticamente.",
@@ -172,6 +174,7 @@ export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
       "Remover drivers existentes.",
     ],
     actions: [
+      { id: "abrir-3dp", label: "Abrir o 3DP Chip incluído no app", description: "Grava a cópia incluída em Downloads\\JP Windows Toolkit, confere a assinatura digital e abre o programa (sem internet).", kind: "alteracao", requiresAdmin: "nao", requiresConfirmation: true, cancelPolicy: "safe" },
       { id: "identificar", label: "Identificar dispositivos sem driver", description: "Lista dispositivos de Rede, Vídeo e Áudio e o estado do driver.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
       { id: "fontes", label: "Abrir a página oficial do fabricante", description: "Abre no navegador a página de drivers do fabricante escolhido; o download é feito por você.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
     ],

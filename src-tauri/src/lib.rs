@@ -99,12 +99,19 @@ pub fn run() {
         // WebView2 em que se consegue gravar; ver `webview_data`.
         .setup(|app| {
             let config = app.config().app.windows.first().cloned().ok_or("nenhuma janela definida no tauri.conf.json")?;
-            let mut window = tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?;
-            if let Some(dir) = webview_data::pick() {
-                window = window.data_directory(dir);
+            // Tenta cada pasta de dados em que se consegue gravar; se o WebView2 recusar uma, passa para a próxima.
+            let mut last_err = None;
+            for dir in webview_data::writable_dirs() {
+                match tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?.data_directory(dir).build() {
+                    Ok(_) => return Ok(()),
+                    Err(e) => last_err = Some(e),
+                }
             }
-            window.build()?;
-            Ok(())
+            // Nenhuma serviu (ou nenhuma aceitou gravação): último recurso, o padrão do Tauri.
+            match tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?.build() {
+                Ok(_) => Ok(()),
+                Err(e) => Err(last_err.unwrap_or(e).into()),
+            }
         })
         .plugin(tauri_plugin_opener::init())
         .manage(media::MediaState::default())

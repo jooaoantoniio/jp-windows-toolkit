@@ -13,13 +13,13 @@ const win = conf.app.windows[0];
 check("a janela principal não é criada automaticamente (é criada no setup)", win.create === false && win.label === "main");
 
 const lib = read("src-tauri/src/lib.rs");
-check("o setup cria a janela com a pasta de dados escolhida", lib.includes("WebviewWindowBuilder::from_config") && lib.includes("data_directory(dir)") && lib.includes("webview_data::pick()"));
+check("o setup cria a janela com a pasta de dados escolhida", lib.includes("WebviewWindowBuilder::from_config") && lib.includes("data_directory(dir)") && lib.includes("webview_data::writable_dirs()"));
 check("o módulo webview_data está registrado", lib.includes("mod webview_data;"));
 
 const code = read("src-tauri/src/webview_data.rs").split("#[cfg(test)]")[0].split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
 check("testa a gravação antes de usar o local", code.includes("create_dir_all") && code.includes("fs::write") && code.includes("remove_file"));
-const order = ["LOCALAPPDATA", "ProgramData", "TEMP", "current_exe"].map((k) => code.indexOf(k));
-check("ordem: perfil do usuário, ProgramData, Temp, ao lado do exe", order.every((i) => i >= 0) && order.every((v, i) => i === 0 || v > order[i - 1]));
+const order = ["ProgramData", "LOCALAPPDATA", "TEMP", "current_exe"].map((k) => code.indexOf(k));
+check("ordem: ProgramData, perfil do usuário, Temp, ao lado do exe", order.every((i) => i >= 0) && order.every((v, i) => i === 0 || v > order[i - 1]));
 check("nenhum caminho vem da interface", !/#\[tauri::command\]/.test(code));
 
 const pkg = JSON.parse(read("package.json"));

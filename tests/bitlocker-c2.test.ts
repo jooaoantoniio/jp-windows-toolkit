@@ -113,8 +113,8 @@ const logger: BitlockerLogger = {
 check("navegador: nada é lido", (await readBitlocker()).status === "unavailable");
 
 console.log("--- Tela ---");
-const feature = SECTIONS.find((s) => s.id === "manutencao")!.features.find((f) => f.id === "bitlocker")!;
-check("cartão: 'BitLocker Check', disponível, somente leitura", feature.title === "BitLocker Check" && feature.status === "disponivel" && feature.risk === "leitura");
+const feature = SECTIONS.find((s) => s.id === "formatacao")!.features.find((f) => f.id === "bitlocker")!;
+check("cartão: 'BitLocker' (Formatação), disponível, somente leitura", feature.title === "BitLocker" && feature.status === "disponivel" && feature.risk === "leitura");
 check("tela registrada", FEATURE_PAGES["bitlocker"] === BitlockerPage);
 const html = renderToStaticMarkup(
   createElement(LogProvider, null, createElement(FeatureContext.Provider, { value: { feature, runtime: "browser" } }, createElement(BitlockerPage))),

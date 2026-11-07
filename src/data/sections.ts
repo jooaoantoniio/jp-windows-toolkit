@@ -21,10 +21,9 @@ export const SECTIONS: Section[] = [
       { id: "backup-usuario", code: "A5", title: "Backup Usuário", description: "Copiar Desktop, Documentos, Downloads, Imagens e Vídeos.", icon: "user", risk: "escrita", status: "disponivel", tags: ["offline"] },
       { id: "backup-drivers", code: "A4", title: "Backup de Drivers", description: "Todos os de terceiros (DISM) ou só o de rede.", icon: "chip", risk: "escrita", status: "disponivel", tags: ["admin", "offline"] },
       { id: "programas-atalho", code: "B3", title: "Programas Instalados", description: "Lista para reinstalar depois. Também em Sistema.", icon: "apps", risk: "leitura", status: "disponivel", tags: ["offline"], opens: "programas" },
-      { id: "bitlocker-atalho", code: "C2", title: "BitLocker", description: "Ver status e conferir onde está a chave de recuperação.", icon: "lock", risk: "leitura", status: "disponivel", tags: ["admin"], opens: "bitlocker" },
+      { id: "bitlocker", code: "C2", title: "BitLocker", description: "Ver status e conferir onde está a chave de recuperação.", icon: "lock", risk: "leitura", status: "disponivel", tags: ["admin"] },
       { id: "baixar-isos", code: "A1", title: "Baixar ISOs", description: "Imagens oficiais do Windows.", icon: "download", risk: "leitura", status: "disponivel", tags: ["internet"] },
       { id: "pendrive-instalacao", code: "D2", title: "Pendrive de Instalação", description: "Gravar a ISO em um pendrive (via Rufus).", icon: "usb", risk: "critico", status: "disponivel", tags: ["admin", "disco"], opens: "rufus" },
-      { id: "pendrive-virtual", code: "A2", title: "Pendrive Virtual", description: "Identificar ISO e disco de destino (gravação ainda não disponível).", icon: "usb", risk: "critico", status: "disponivel", tags: ["admin", "disco"] },
     ],
   },
   {
@@ -51,7 +50,7 @@ export const SECTIONS: Section[] = [
     icon: "wrench",
     features: [
       { id: "limpeza-turbo", code: "C1", title: "Limpeza / Otimização", description: "Limpeza, Defrag, otimização.", icon: "broom", risk: "escrita", status: "disponivel", tags: ["admin", "disco"] },
-      { id: "bitlocker", code: "C2", title: "BitLocker Check", description: "Verificar status da criptografia.", icon: "lock", risk: "leitura", status: "disponivel", tags: ["admin", "offline"] },
+      { id: "bitlocker-manutencao", code: "C2", title: "BitLocker Check", description: "Ver status e conferir onde está a chave de recuperação.", icon: "lock", risk: "leitura", status: "disponivel", tags: ["admin"], opens: "bitlocker" },
       { id: "anydesk", code: "C3", title: "Acesso Remoto (AnyDesk)", description: "AnyDesk incluído no app, download oficial e orientação de uso.", icon: "monitor", risk: "escrita", status: "disponivel", tags: ["offline", "internet"] },
       { id: "ativacao", code: "C4", title: "Ativar Windows", description: "Ativação digital oficial (HWID).", icon: "shield", risk: "escrita", status: "disponivel", tags: ["admin", "internet"] },
       { id: "buscar-drivers", code: "C5", title: "Buscar Drivers", description: "3DP Chip (Rede/Vídeo/Áudio).", icon: "chip", risk: "leitura", status: "disponivel", tags: ["internet", "offline"] },
@@ -67,6 +66,7 @@ export const SECTIONS: Section[] = [
     features: [
       { id: "pack-apps", code: "D1", title: "Pack Apps", description: "Chrome, Firefox, Foxit, CCleaner.", icon: "package", risk: "escrita", status: "disponivel", tags: ["admin", "internet"] },
       { id: "rufus", code: "D2", title: "Rufus", description: "Criar pendrive bootável abrindo o Rufus.", icon: "usb", risk: "critico", status: "disponivel", tags: ["admin", "disco"] },
+      { id: "pendrive-virtual", code: "D7", title: "Pendrive Virtual", description: "Identificar ISO e disco de destino (gravação ainda não disponível).", icon: "usb", risk: "critico", status: "disponivel", tags: ["admin", "disco"] },
       { id: "cpuz", code: "D4", title: "CPU-Z", description: "Informações de hardware.", icon: "chip", risk: "leitura", status: "disponivel", tags: ["offline"] },
       { id: "hwmonitor", code: "D5", title: "HWMonitor", description: "Temperaturas e voltagens.", icon: "thermometer", risk: "leitura", status: "disponivel", tags: ["offline"] },
       { id: "bateria-info", code: "D6", title: "Bateria Info", description: "Saúde de baterias.", icon: "battery", risk: "leitura", status: "disponivel", tags: ["offline"] },    ],

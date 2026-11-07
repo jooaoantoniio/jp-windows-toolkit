@@ -57,6 +57,10 @@ check("o rodapé não mostra mais 'Ambiente: Desktop'", !/Ambiente/.test(h));
 const css = read("src/components/layout/Sidebar.css");
 check("rodapé não corta: textos quebram e o rodapé não encolhe", /overflow-wrap: anywhere/.test(css) && /\.sidebar__footer \{\s*flex: none/.test(css) && !/\.sidebar__restart \{[^}]*nowrap/.test(css));
 
+console.log("--- Marca no topo da barra lateral ---");
+check("nome do app e versão logo abaixo, acima de Módulos", h.indexOf("JP Windows Toolkit") > -1 && h.indexOf("Versão 9.9") > h.indexOf("JP Windows Toolkit") && h.indexOf("Versão 9.9") < h.indexOf("Módulos") && h.split("Versão 9.9").length === 2);
+check("ícone 32x32 com fundo #0f3a55", /.sidebar__logo {[^}]*width: 32px;[^}]*height: 32px;[^}]*background: #0f3a55/.test(css));
+
 console.log("--- Privilégios ---");
 const real = (isElevated: boolean) => ({ status: "ok", data: { privileges: { status: "available", value: { isElevated } } } }) as any;
 check("elevado → admin; não elevado → user", privilegeState(real(true)) === "admin" && privilegeState(real(false)) === "user");

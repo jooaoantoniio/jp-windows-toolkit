@@ -16,7 +16,7 @@ console.log("--- Cartões da aba C ---");
 check(`6 cartões (tem ${c.features.length})`, c.features.length === 6);
 const expected = ["Limpeza / Otimização", "BitLocker Check", "Acesso Remoto (AnyDesk)", "Ativar Windows", "Buscar Drivers", "Remover Boot"];
 check("títulos e ordem conforme o pedido", JSON.stringify(c.features.map((f) => f.title)) === JSON.stringify(expected));
-for (const f of c.features.filter((x) => x.id !== "remover-boot")) { // Remover Boot (C6) tem tela própria, sem especificação de manutenção
+for (const f of c.features.filter((x) => x.id !== "remover-boot" && !x.opens)) { // Remover Boot (C6) tem tela própria, sem especificação de manutenção
   check(`${f.code} "${f.id}" tem especificação`, Boolean(MAINTENANCE_TOOL_SPECS[f.id]));
 }
 const ids = SECTIONS.flatMap((s) => s.features.map((f) => f.id));

@@ -25,7 +25,7 @@ export const CHECKLIST_ITEMS: ChecklistItemDef[] = [
   { id: "backup-usuario", label: "Backup dos arquivos do usuário", card: "backup-usuario", auto: true, hint: "Concluído quando o Backup Usuário termina sem falhas." },
   { id: "drivers", label: "Exportar drivers", card: "backup-drivers", auto: true, hint: "Concluído quando o backup de drivers (DISM ou só o de rede) termina." },
   { id: "programas", label: "Salvar lista de programas", card: "programas-atalho", auto: true, hint: "Concluído quando a lista de programas é salva em arquivo." },
-  { id: "bitlocker", label: "Salvar chave do BitLocker", card: "bitlocker-atalho", auto: false, hint: "Marque manualmente depois de conferir onde está a chave de recuperação (o app não lê a chave)." },
+  { id: "bitlocker", label: "Salvar chave do BitLocker", card: "bitlocker", auto: false, hint: "Marque manualmente depois de conferir onde está a chave de recuperação (o app não lê a chave)." },
   { id: "licenca", label: "Conferir licença do Windows", card: "licenca", auto: true, hint: "Concluído quando a licença é lida com sucesso." },
   { id: "pendrive", label: "Preparar pendrive de instalação", card: "pendrive-instalacao", auto: false, hint: "Marque manualmente depois de gravar o pendrive no Rufus." },
 ];

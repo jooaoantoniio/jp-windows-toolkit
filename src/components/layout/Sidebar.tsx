@@ -28,6 +28,16 @@ export function Sidebar({ sections, activeId, privilege, online, version, onSele
   const pending = restartSeconds !== null;
   return (
     <aside className="sidebar">
+      <div className="sidebar__brand">
+        <span className="sidebar__logo" aria-hidden="true">
+          <Icon name="wrench" size={18} />
+        </span>
+        <span className="sidebar__brand-text">
+          <span className="sidebar__title">JP Windows Toolkit</span>
+          <span className="sidebar__subtitle">Versão {version}</span>
+        </span>
+      </div>
+
       <nav className="sidebar__nav" aria-label="Módulos">
         <div className="sidebar__nav-label">Módulos</div>
         {sections.map((section) => {
@@ -58,7 +68,6 @@ export function Sidebar({ sections, activeId, privilege, online, version, onSele
         <ul className="sidebar__status" aria-label="Estado do computador">
           <li className={PRIVILEGE[privilege].tone}>{PRIVILEGE[privilege].text}</li>
           <li className={online ? "is-ok" : "is-warn"}>{online ? "Internet conectada" : "Sem internet"}</li>
-          <li className="is-version">Versão {version}</li>
         </ul>
 
         <button type="button" className={`sidebar__restart${pending ? " is-pending" : ""}`} onClick={onRestartClick} aria-live="polite">

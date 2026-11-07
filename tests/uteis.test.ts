@@ -15,9 +15,9 @@ const d = SECTIONS.find((s) => s.id === "uteis")!;
 const specs = Object.values(UTILITY_TOOLS);
 
 console.log("--- Cartões da aba D ---");
-const expected = ["Pack Apps", "Rufus", "CPU-Z", "HWMonitor", "Bateria Info"];
-check(`5 cartões na ordem pedida (o CCleaner fica dentro do Pack Apps)`, JSON.stringify(d.features.map((f) => f.title)) === JSON.stringify(expected));
-for (const f of d.features) check(`${f.code} "${f.id}" tem especificação`, Boolean(UTILITY_TOOLS[f.id]));
+const expected = ["Pack Apps", "Rufus", "Pendrive Virtual", "CPU-Z", "HWMonitor", "Bateria Info"];
+check(`6 cartões na ordem pedida (o CCleaner fica dentro do Pack Apps)`, JSON.stringify(d.features.map((f) => f.title)) === JSON.stringify(expected));
+for (const f of d.features.filter((x) => x.id !== "pendrive-virtual")) check(`${f.code} "${f.id}" tem especificação`, Boolean(UTILITY_TOOLS[f.id]));
 check("aba D sem grupos antigos", d.groups === undefined);
 check("Pack Apps = Chrome, Firefox, Foxit, CCleaner", JSON.stringify(UTILITY_TOOLS["pack-apps"].apps) === JSON.stringify(["chrome", "firefox", "foxit", "ccleaner"]));
 for (const s of specs) for (const id of s.apps) check(`${s.id}: programa "${id}" existe no catálogo`, Boolean(APP_CATALOG[id]));

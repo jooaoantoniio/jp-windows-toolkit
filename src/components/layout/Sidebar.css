@@ -6,37 +6,41 @@
   background: var(--bg-sidebar);
 }
 
-/* Marca */
+/* Marca: ícone 32x32 e versão logo abaixo do nome */
 .sidebar__brand {
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  height: var(--topbar-height);
-  padding: 0 var(--space-4);
+  min-height: var(--topbar-height);
+  padding: var(--space-3) var(--space-4) var(--space-2);
 }
 
 .sidebar__logo {
   flex: none;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: var(--text-on-accent);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #0f3a55;
+  color: #4cc2ff;
 }
 
 .sidebar__brand-text {
   display: flex;
-  align-items: baseline;
-  gap: 5px;
+  flex-direction: column;
   min-width: 0;
-  white-space: nowrap;
+  line-height: 1.25;
 }
 
 .sidebar__title {
-  font-size: var(--fs-caption);
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sidebar__subtitle {
@@ -221,9 +225,6 @@
   background: var(--warning);
 }
 
-.sidebar__status li.is-version {
-  color: var(--text-dim);
-}
 
 /* Botão de reinício (apenas visual): secundário com texto vermelho. */
 .sidebar__restart {

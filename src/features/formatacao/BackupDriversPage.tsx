@@ -275,7 +275,7 @@ function DismBackup() {
           {running && (
             <p className="text-dim text-small" style={{ margin: 0 }}>
               A exportação pode levar alguns minutos e não pode ser interrompida com segurança. A interface continua
-              disponível; se sair desta tela, o resultado aparece no console.
+              disponível; se sair desta tela, o resultado fica guardado e aparece em "Último backup concluído" quando voltar.
             </p>
           )}
           {failure?.code === "ELEVATION_REQUIRED" && (

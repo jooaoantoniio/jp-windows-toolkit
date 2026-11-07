@@ -73,18 +73,6 @@
   --warn: var(--warning);
   --ok: var(--success);
 
-  /* ---------- Console de logs (painel escuro estilo terminal) ----------
-   * Contraste >= 4.5:1 de todas as cores sobre --console-bg. */
-  --console-bg: #1f1f1f;
-  --console-bar: #2b2b2b;
-  --console-border: #3d3d3d;
-  --console-text: #cccccc;
-  --console-dim: #a8a8a8;
-  --console-info: #8cc8ff;
-  --console-success: #6ccb5f;
-  --console-warning: #f2c661;
-  --console-error: #ff99a4;
-  --console-accent: #60cdff;
 
   /* ---------- Ícones e etiquetas dos cartões (contraste >= 4.5:1 conferido) ---------- */
   --icon-blue-bg: #dceeff;
@@ -128,8 +116,6 @@
   --space-6: 32px;
   --sidebar-width: 240px;
   --topbar-height: 48px;
-  --console-height: 200px;
-  --console-collapsed: 38px;
 }
 
 /*
@@ -196,14 +182,10 @@
   --shadow-flyout: 0 8px 16px rgba(0, 0, 0, 0.4);
   --shadow-dialog: 0 32px 64px rgba(0, 0, 0, 0.5), 0 2px 21px rgba(0, 0, 0, 0.4);
 
-  --console-bg: #181818;
-  --console-bar: #232323;
-  --console-border: #333333;
 }
 
 @media (max-width: 900px) {
   :root {
     --sidebar-width: 200px;
-    --console-height: 168px;
   }
 }

@@ -142,7 +142,6 @@ Modelos para copiar:
 │   ├── components/
 │   │   ├── layout/           # AppShell, Sidebar, TopBar
 │   │   ├── cards/            # FeatureCard, FeatureGrid
-│   │   ├── console/          # LogConsole (reutilizável), LogLine
 │   │   ├── common/           # Icon, Toast, ConfirmDialog (reservado p/ ações críticas)
 │   │   └── feature/          # Blocos das telas: Panel, Notice, Badge, PendingAction, DestinationField...
 │   ├── features/
@@ -190,7 +189,7 @@ Modelos para copiar:
 
 - Menu lateral **[A] Formatação**, **[B] Sistema**, **[C] Manutenção**, **[D] Úteis**. As teclas `A`–`D` também trocam de módulo.
 - Cartões em **ciano** são funções comuns; cartões em **roxo** são funções críticas (boot, partições, serviços). O rodapé de cada cartão indica o impacto (somente leitura, altera arquivos, crítico).
-- O console inferior mostra os eventos da interface e uma barra de status (estado, painel, ambiente). Pode ser recolhido, copiado e limpo.
+- O app não tem mais o console inferior de eventos; os resultados aparecem nas próprias telas. Os eventos continuam sendo registrados internamente (módulo `logging`).
 
 ## Princípios de segurança
 

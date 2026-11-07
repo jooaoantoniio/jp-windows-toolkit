@@ -23,6 +23,8 @@ export function ChecklistPanel({ onOpenTool }: Props) {
   const summary = useSummary();
   const state = useChecklistState();
   const [busy, setBusy] = useState(false);
+  // Resultado do último relatório, mostrado no próprio painel (o app não tem mais console de eventos).
+  const [result, setResult] = useState<{ kind: "ok" | "warn"; text: string } | null>(null);
 
   const bl = summary ? bitlockerChip(summary.sources.bitlocker) : null;
   const bitlockerOff = bl?.state === "ready" && bl.value === "Desligado";
@@ -33,6 +35,7 @@ export function ChecklistPanel({ onOpenTool }: Props) {
   const exportReport = async () => {
     if (!summary) return;
     setBusy(true);
+    setResult(null);
     try {
       const snap = summary.sources.snapshot;
       const computer = snap.status === "ok" && snap.data.computerName.status === "available" ? snap.data.computerName.value : null;
@@ -51,15 +54,25 @@ export function ChecklistPanel({ onOpenTool }: Props) {
       const inBackup = await saveEquipmentReport(text, name);
       if (inBackup.ok) {
         logger.success(`[Checklist] Relatório do equipamento salvo na pasta do backup do usuário: ${inBackup.path}`);
+        setResult({ kind: "ok", text: `Relatório salvo na pasta do backup: ${inBackup.path}` });
         return;
       }
       // Sem backup nesta sessão (ou fora do desktop): oferece o "Salvar como" do Windows.
       logger.info(`[Checklist] ${inBackup.message} Escolha onde salvar o relatório.`);
       const r = await saveReport(text, name);
-      if (r.status === "saved") logger.success(`[Checklist] Relatório do equipamento salvo em: ${r.path}`);
-      else if (r.status === "cancelled") logger.info("[Checklist] Salvamento do relatório cancelado.");
-      else if (r.status === "error") logger.error(`[Checklist] Não foi possível salvar o relatório: ${r.message}`);
-      else logger.warning(`[Checklist] ${r.message}`, { tag: "indisponivel" });
+      if (r.status === "saved") {
+        logger.success(`[Checklist] Relatório do equipamento salvo em: ${r.path}`);
+        setResult({ kind: "ok", text: `Relatório salvo em: ${r.path}` });
+      } else if (r.status === "cancelled") {
+        logger.info("[Checklist] Salvamento do relatório cancelado.");
+        setResult({ kind: "warn", text: "Salvamento cancelado: nenhum arquivo foi criado." });
+      } else if (r.status === "error") {
+        logger.error(`[Checklist] Não foi possível salvar o relatório: ${r.message}`);
+        setResult({ kind: "warn", text: `Não foi possível salvar o relatório: ${r.message}` });
+      } else {
+        logger.warning(`[Checklist] ${r.message}`, { tag: "indisponivel" });
+        setResult({ kind: "warn", text: r.message });
+      }
     } finally {
       setBusy(false);
     }
@@ -90,6 +103,11 @@ export function ChecklistPanel({ onOpenTool }: Props) {
         <Icon name="report" size={14} />
         {busy ? "Gerando relatório…" : "Exportar relatório do equipamento"}
       </button>
+      {result && (
+        <p className={`checklist__result is-${result.kind}`} role="status">
+          {result.text}
+        </p>
+      )}
       <p className="checklist__note">O relatório (TXT) leva o resumo da máquina, a lista de programas e este checklist. Fica na pasta do último backup do usuário; sem backup, você escolhe onde salvar. Não leva chave de produto nem chave de recuperação.</p>
     </aside>
   );

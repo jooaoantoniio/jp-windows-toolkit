@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmDialog } from "./components/common/ConfirmDialog";
 import { Toast, type ToastMessage } from "./components/common/Toast";
-import { LogConsole, type StatusItem } from "./components/console/LogConsole";
 import { AppShell } from "./components/layout/AppShell";
 import { Sidebar } from "./components/layout/Sidebar";
 import { TopBar } from "./components/layout/TopBar";
@@ -18,7 +17,7 @@ import { isTextEntry } from "./lib/dom";
 import { detectRuntime, pingBackend } from "./lib/runtime";
 import { cancelRestart, restartPc } from "./power/api";
 import { getSystemDrive } from "./lib/systemDrive";
-import { useLog, useLogEntries } from "./logging/LogProvider";
+import { useLog } from "./logging/LogProvider";
 import type { Feature, Section, SectionId } from "./types";
 import { FeatureView } from "./views/FeatureView";
 import { SectionView } from "./views/SectionView";
@@ -31,14 +30,11 @@ type NavOrigin = "menu" | "atalho";
 export default function App() {
   const [activeId, setActiveId] = useState<SectionId>("formatacao");
   const [openFeatureId, setOpenFeatureId] = useState<string | null>(null);
-  // O console sempre inicia recolhido; o técnico o expande quando quiser.
-  const [consoleCollapsed, setConsoleCollapsed] = useState(true);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [restartAt, setRestartAt] = useState<number | null>(null);
   const [restartLeft, setRestartLeft] = useState<number | null>(null);
   const [confirmRestart, setConfirmRestart] = useState(false);
   const logger = useLog();
-  const entries = useLogEntries();
   const runtime = useMemo(detectRuntime, []);
   const summary = useMachineSummary();
   const online = useOnline();
@@ -219,29 +215,9 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [restartAt]);
 
-  const toggleConsole = useCallback(() => setConsoleCollapsed((c) => !c), []);
-
-  const handleCopy = useCallback(
-    (count: number, ok: boolean) => {
-      if (ok) logger.info(`${count} evento${count === 1 ? "" : "s"} copiado${count === 1 ? "" : "s"} para a área de transferência.`);
-      else logger.error("Não foi possível copiar os eventos para a área de transferência.");
-    },
-    [logger],
-  );
-
-  const status: StatusItem[] = [
-    { label: "ESTADO", value: "PRONTO", tone: "ok" },
-    { label: "PAINEL", value: activeSection.label.toUpperCase() },
-    ...(openFeature ? [{ label: "TELA", value: `${openFeature.code} ${openFeature.title.toUpperCase()}` }] : []),
-    runtime === "tauri"
-      ? { label: "AMBIENTE", value: "DESKTOP", tone: "ok" }
-      : { label: "AMBIENTE", value: "NAVEGADOR (DEMO)", tone: "warn" },
-  ];
-
   return (
     <SummaryContext.Provider value={summary}>
     <AppShell
-      consoleCollapsed={consoleCollapsed}
       sidebar={
         <Sidebar
           sections={SECTIONS}
@@ -256,16 +232,6 @@ export default function App() {
       }
       topbar={<TopBar section={activeSection} feature={openFeature} sections={SECTIONS} onPickTool={pickTool} />}
       summary={<MachineSummaryBar sources={summary.sources} onReload={summary.reload} />}
-      console={
-        <LogConsole
-          entries={entries}
-          status={status}
-          collapsed={consoleCollapsed}
-          onToggle={toggleConsole}
-          onClear={logger.clear}
-          onCopy={handleCopy}
-        />
-      }
       overlay={
         <>
           <Toast toast={toast} onClose={closeToast} />

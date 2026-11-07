@@ -1,5 +1,5 @@
 // Etapa 3: busca de ferramentas (Ctrl+K), contagem na barra lateral e indicadores do rodapé.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
 import { Sidebar } from "../src/components/layout/Sidebar";
@@ -60,6 +60,13 @@ check("rodapé não corta: textos quebram e o rodapé não encolhe", /overflow-w
 console.log("--- Marca no topo da barra lateral ---");
 check("nome do app e versão logo abaixo, acima de Módulos", h.indexOf("JP Windows Toolkit") > -1 && h.indexOf("Versão 9.9") > h.indexOf("JP Windows Toolkit") && h.indexOf("Versão 9.9") < h.indexOf("Módulos") && h.split("Versão 9.9").length === 2);
 check("logotipo JP 32x32 na marca da barra lateral", /\.sidebar__logo \{[^}]*width: 32px;[^}]*height: 32px/.test(css) && /<img class="sidebar__logo" src="\/logo\.png"/.test(h));
+
+console.log("--- Console inferior removido ---");
+const shell = read("src/components/layout/AppShell.tsx") + read("src/components/layout/AppShell.css");
+check("o layout não tem mais a linha nem a propriedade do console", !/console/i.test(shell) && /grid-template-rows: var\(--topbar-height\) auto minmax\(0, 1fr\);/.test(shell));
+check("o App não monta mais o console", !/LogConsole|useLogEntries|consoleCollapsed/.test(read("src/App.tsx")));
+check("o componente do console foi apagado", !existsSync("src/components/console"));
+check("nenhum aviso da interface manda olhar o console", !/no console/i.test(read("src/features/formatacao/BackupUsuarioPage.tsx") + read("src/features/formatacao/BackupDriversPage.tsx")));
 
 console.log("--- Privilégios ---");
 const real = (isElevated: boolean) => ({ status: "ok", data: { privileges: { status: "available", value: { isElevated } } } }) as any;

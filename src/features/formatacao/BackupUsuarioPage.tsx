@@ -351,7 +351,7 @@ export function BackupUsuarioPage() {
                     </li>
                   ))}
                 </ul>
-                {last.failed > last.failures.length && <p style={{ margin: 0 }}>A lista completa está no console.</p>}
+                {last.failed > last.failures.length && <p style={{ margin: 0 }}>Há mais falhas do que as listadas acima ({last.failed} no total).</p>}
               </Notice>
             )}
             <div className="toolbar">

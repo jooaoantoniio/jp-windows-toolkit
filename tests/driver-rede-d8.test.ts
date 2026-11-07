@@ -46,13 +46,13 @@ check("a interface não envia nome de pacote nem caminho de abertura", /invoke<u
 check("'Abrir pasta' só abre a pasta da última exportação", /fn open_netdriver_folder\(app: AppHandle, state/.test(code));
 
 // Tela e especificação
-const page = read("src/features/uteis/DriverRedeOffPage.tsx");
+const page = read("src/features/formatacao/DriverRedeOffPanel.tsx");
 check("exportar pede confirmação", page.includes("<ConfirmDialog") && page.includes("setConfirm(true)"));
 check("exportar só fica disponível com destino válido, pacote de terceiros e administrador", /const canExport = desktop && dest\.valid && thirdParty\.length > 0 && elevated !== false && busy === null/.test(page));
 check("avisa quando o destino está na unidade do Windows", page.includes("check.onSystemDrive") && /unidade do Windows/.test(page));
 check("orienta a reinstalação sem internet", /Procurar drivers no meu computador/.test(page) && /Incluir subpastas/.test(page));
-const card = SECTIONS.find((s) => s.id === "uteis")!.features.find((f) => f.id === "driver-rede-off")!;
-check("cartão D8 disponível", card.status === "disponivel");
+const card = SECTIONS.find((s) => s.id === "formatacao")!.features.find((f) => f.id === "backup-drivers")!;
+check("cartão Backup de Drivers (modo rede) disponível", card.status === "disponivel");
 check("especificação: nunca remove ou substitui drivers", UTILITY_TOOLS["driver-rede-off"].neverDoes.some((n) => /Remover ou substituir/.test(n)));
 
 process.exit(fail ? 1 : 0);

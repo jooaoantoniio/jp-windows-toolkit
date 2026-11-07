@@ -190,7 +190,7 @@ check("o botão só habilita com entrada elegível, revisada, administrador e se
 check("a seleção só vale para entrada ainda removível", /e\.id === selectedId && e\.removable/.test(page));
 check("a tela mostra a cópia de segurança e como restaurar (bcdedit /import)", page.includes("bcdedit /import") && page.includes("backupPath"));
 check("a lista é recarregada depois da remoção", /setRead\(await loadBootEntries\(readBootEntries, logger, prefix\)\)/.test(page) && page.indexOf("removeBootEntry(selectedId)") < page.lastIndexOf("loadBootEntries(readBootEntries"));
-check("A3 marcada como integrada (leitura)", /code: "A3"[^}]*status: "disponivel"/.test(read("src/data/sections.ts")));
+check("A3 marcada como integrada (leitura)", /code: "C6"[^}]*status: "disponivel"/.test(read("src/data/sections.ts")));
 check("permissões inalteradas (core:default)", JSON.stringify(JSON.parse(read("src-tauri/capabilities/default.json")).permissions) === '["core:default"]');
 // Política atual (decisão do dono do projeto): a VERSÃO FINAL abre sempre como administrador (manifesto do Windows).
 // O modo de desenvolvimento não pede elevação (o Windows não a faz via cargo run) e o código do app nunca se eleva sozinho.

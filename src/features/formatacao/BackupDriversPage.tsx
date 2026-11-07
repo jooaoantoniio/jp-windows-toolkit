@@ -15,6 +15,7 @@ import { useSessionState, writeSessionState } from "../../lib/sessionState";
 import { validateDestinationPath } from "../../lib/validation/destinationPath";
 import { useLog } from "../../logging/LogProvider";
 import { useOperation } from "../../operations/useOperation";
+import { DriverRedeOffPanel } from "./DriverRedeOffPanel";
 import { OperationView } from "../manutencao/OperationView";
 import "../manutencao/manutencao.css";
 import "./formatacao.css";
@@ -26,7 +27,37 @@ const ELEVATION_STEPS = [
   "Confirme o aviso do Windows e volte a esta tela: a pasta escolhida continua preenchida enquanto o app estiver aberto.",
 ];
 
+type BackupMode = "dism" | "rede";
+
+const MODES: { id: BackupMode; label: string }[] = [
+  { id: "dism", label: "Todos os drivers de terceiros (DISM)" },
+  { id: "rede", label: "Somente driver de rede (uso offline)" },
+];
+
+/** Escolha do modo de backup: todos os drivers (DISM) ou só o driver de rede (uso offline). */
 export function BackupDriversPage() {
+  const [mode, setMode] = useSessionState<BackupMode>("a4.mode", "dism");
+  return (
+    <div className="stack">
+      <div className="toolbar" role="group" aria-label="Modo do backup">
+        {MODES.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            className={`btn btn-sm ${mode === m.id ? "btn-primary" : "btn-ghost"}`}
+            aria-pressed={mode === m.id}
+            onClick={() => setMode(m.id)}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+      {mode === "dism" ? <DismBackup /> : <DriverRedeOffPanel />}
+    </div>
+  );
+}
+
+function DismBackup() {
   const logger = useLog();
   const { feature, runtime } = useCurrentFeature();
   const prefix = `[${feature.code}]`;

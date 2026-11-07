@@ -17,7 +17,7 @@ import { useSessionState } from "../../lib/sessionState";
 import { useLog } from "../../logging/LogProvider";
 import "../sistema/sistema.css";
 import "../manutencao/manutencao.css";
-import "./uteis.css";
+import "../uteis/uteis.css";
 
 const NA = <span className="text-dim">—</span>;
 const formatDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("pt-BR");
@@ -29,10 +29,10 @@ const REINSTALL_STEPS = [
   "Com a rede funcionando, use o Windows Update ou a função C5 (Buscar Drivers) para os demais drivers.",
 ];
 
-export function DriverRedeOffPage() {
+export function DriverRedeOffPanel() {
   const logger = useLog();
   const { feature, runtime } = useCurrentFeature();
-  const spec = UTILITY_TOOLS[feature.id];
+  const spec = UTILITY_TOOLS["driver-rede-off"];
   const prefix = `[${feature.code}]`;
   const desktop = runtime === "tauri";
   const dest = useDestinationFolder("d8.destination", desktop, prefix);

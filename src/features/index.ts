@@ -17,7 +17,6 @@ import { LicencaWindowsPage } from "./sistema/LicencaWindowsPage";
 import { ProgramasInstaladosPage } from "./sistema/ProgramasInstaladosPage";
 import { RedePage } from "./sistema/RedePage";
 import { BateriaInfoPage } from "./uteis/BateriaInfoPage";
-import { DriverRedeOffPage } from "./uteis/DriverRedeOffPage";
 import { PackAppsPage } from "./uteis/PackAppsPage";
 import { ProgramPage } from "./uteis/ProgramPage";
 import { RufusPage } from "./uteis/RufusPage";
@@ -51,5 +50,4 @@ export const FEATURE_PAGES: Partial<Record<string, ComponentType>> = {
   cpuz: ProgramPage,
   hwmonitor: ProgramPage,
   "bateria-info": BateriaInfoPage,
-  "driver-rede-off": DriverRedeOffPage,
 };

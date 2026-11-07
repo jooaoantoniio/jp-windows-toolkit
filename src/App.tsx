@@ -6,6 +6,8 @@ import { AppShell } from "./components/layout/AppShell";
 import { Sidebar } from "./components/layout/Sidebar";
 import { TopBar } from "./components/layout/TopBar";
 import { SECTIONS } from "./data/sections";
+import { MachineSummaryBar } from "./summary/MachineSummaryBar";
+import { useMachineSummary } from "./summary/useMachineSummary";
 import { FEATURE_PAGES } from "./features";
 import { isTextEntry } from "./lib/dom";
 import { detectRuntime, pingBackend } from "./lib/runtime";
@@ -33,6 +35,7 @@ export default function App() {
   const logger = useLog();
   const entries = useLogEntries();
   const runtime = useMemo(detectRuntime, []);
+  const summary = useMachineSummary();
   const booted = useRef(false);
   const toastId = useRef(0);
 
@@ -220,6 +223,7 @@ export default function App() {
         />
       }
       topbar={<TopBar section={activeSection} feature={openFeature} />}
+      summary={<MachineSummaryBar sources={summary.sources} onReload={summary.reload} />}
       console={
         <LogConsole
           entries={entries}

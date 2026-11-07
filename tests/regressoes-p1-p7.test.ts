@@ -78,7 +78,7 @@ check("domínio antigo (mozilla.org) continua aceito", validateAppLink(ff, "http
 check("firefox.com.exemplo.net recusado", !validateAppLink(ff, "https://www.firefox.com.exemplo.net/").valid);
 
 console.log("--- P6: favicon ---");
-check("index.html referencia /favicon.png", /rel="icon"[^>]*href="/favicon.png"/.test(src("index.html")));
+check("index.html referencia /favicon.png", /rel="icon"[^>]*href="\/favicon\.png"/.test(src("index.html")));
 check("public/favicon.png existe", existsSync(`${root}/public/favicon.png`));
 
 console.log("--- P7: mensagem por tela ---");

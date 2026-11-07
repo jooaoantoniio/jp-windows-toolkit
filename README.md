@@ -62,7 +62,7 @@ Abra <http://localhost:1420>. A barra lateral indicará **Ambiente: Navegador**.
 
 ### Como aplicativo desktop (precisa de Rust + Build Tools)
 
-Antes da primeira execução, gere os ícones a partir de `app-icon.svg`:
+Antes da primeira execução, gere os ícones a partir de `app-icon.png`:
 
 ```powershell
 npm run tauri:icon
@@ -135,7 +135,7 @@ Modelos para copiar:
 ├── index.html
 ├── tests/                    # Testes automatizados (*.test.ts), executados por "npm test"
 ├── scripts/run-tests.mjs     # Executor dos testes (usa o esbuild do Vite; sem dependências extras)
-├── app-icon.svg              # Ícone-fonte (gerar com npm run tauri:icon)
+├── app-icon.png              # Ícone-fonte (logotipo JP, 1024x1024) (gerar com npm run tauri:icon)
 ├── src/
 │   ├── main.tsx              # Ponto de entrada React
 │   ├── App.tsx               # Estado global e composição da tela

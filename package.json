@@ -17,7 +17,7 @@
     "build:portable": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-portable.ps1",
     "build:portable:x64": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-portable.ps1 -X64Only",
     "tauri:build:x86": "tauri build --target i686-pc-windows-msvc",
-    "tauri:icon": "tauri icon app-icon.svg"
+    "tauri:icon": "tauri icon app-icon.png"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",

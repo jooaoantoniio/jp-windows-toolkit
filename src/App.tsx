@@ -5,10 +5,13 @@ import { LogConsole, type StatusItem } from "./components/console/LogConsole";
 import { AppShell } from "./components/layout/AppShell";
 import { Sidebar } from "./components/layout/Sidebar";
 import { TopBar } from "./components/layout/TopBar";
-import { SECTIONS } from "./data/sections";
 import { useOnline } from "./lib/online";
 import { privilegeState } from "./summary/privilege";
+import { ChecklistPanel } from "./checklist/ChecklistPanel";
+import { SECTIONS } from "./data/sections";
+import { findFeature, resolveFeature } from "./data/shortcuts";
 import { MachineSummaryBar } from "./summary/MachineSummaryBar";
+import { SummaryContext } from "./summary/SummaryContext";
 import { useMachineSummary } from "./summary/useMachineSummary";
 import { FEATURE_PAGES } from "./features";
 import { isTextEntry } from "./lib/dom";
@@ -43,7 +46,9 @@ export default function App() {
   const toastId = useRef(0);
 
   const activeSection = SECTIONS.find((s) => s.id === activeId) ?? SECTIONS[0];
-  const openFeature = activeSection.features.find((f) => f.id === openFeatureId) ?? null;
+  // Atalhos (cartões com `opens`) abrem a ferramenta de origem; o botão Voltar continua no módulo atual.
+  const openCard = activeSection.features.find((f) => f.id === openFeatureId) ?? null;
+  const openFeature = openCard ? resolveFeature(SECTIONS, openCard) : null;
 
   const showToast = useCallback((t: Omit<ToastMessage, "id">) => {
     setToast({ ...t, id: ++toastId.current });
@@ -110,7 +115,8 @@ export default function App() {
   }, [selectSection]);
 
   const handleFeature = useCallback(
-    (feature: Feature) => {
+    (card: Feature) => {
+      const feature = resolveFeature(SECTIONS, card);
       const label = `[${feature.code}] ${feature.title.toUpperCase()}`;
       if (FEATURE_PAGES[feature.id]) {
         // Sem etiqueta: DEMONSTRAÇÃO é reservada para dados fictícios.
@@ -119,7 +125,7 @@ export default function App() {
             ? `Cartão ${label} clicado: tela aberta.`
             : `Cartão ${label} clicado: tela aberta (somente interface: nenhuma ação é executada).`,
         );
-        setOpenFeatureId(feature.id);
+        setOpenFeatureId(card.id);
         return;
       }
       if (feature.status === "planejado") {
@@ -147,6 +153,17 @@ export default function App() {
       handleFeature(feature);
     },
     [logger, handleFeature],
+  );
+
+  // Checklist: abre a ferramenta pelo id do cartão (troca de módulo quando ela está em outra aba).
+  const openToolById = useCallback(
+    (id: string) => {
+      const hit = findFeature(SECTIONS, id);
+      if (!hit) return;
+      setActiveId(hit.section.id);
+      handleFeature(hit.feature);
+    },
+    [handleFeature],
   );
 
   // Reiniciar PC: confirma, agenda o reinício com prazo (30 s, sem forçar os programas) e permite cancelar.
@@ -222,6 +239,7 @@ export default function App() {
   ];
 
   return (
+    <SummaryContext.Provider value={summary}>
     <AppShell
       consoleCollapsed={consoleCollapsed}
       sidebar={
@@ -273,8 +291,14 @@ export default function App() {
           onBack={closeFeature}
         />
       ) : (
-        <SectionView key={activeSection.id} section={activeSection} onActivate={handleFeature} />
+        <SectionView
+          key={activeSection.id}
+          section={activeSection}
+          onActivate={handleFeature}
+          aside={activeSection.id === "formatacao" ? <ChecklistPanel onOpenTool={openToolById} /> : undefined}
+        />
       )}
     </AppShell>
+    </SummaryContext.Provider>
   );
 }

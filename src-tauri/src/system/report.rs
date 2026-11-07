@@ -8,7 +8,7 @@
 const MAX_REPORT_BYTES: usize = 256 * 1024;
 
 /// Nome sugerido seguro: só letras, números, `.`, `_`, `-`, sempre terminando em `.txt`.
-fn suggested_file_name(name: &str) -> String {
+pub(crate) fn suggested_file_name(name: &str) -> String {
     let stem: String = name
         .trim()
         .trim_end_matches(".txt")

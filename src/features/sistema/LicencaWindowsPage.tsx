@@ -7,6 +7,7 @@ import { Panel } from "../../components/feature/Panel";
 import { PendingAction } from "../../components/feature/PendingAction";
 import { readLicense } from "../../license/api";
 import { buildLicenseReport, formatTips, hex, licenseFileName, loadLicense, remainingText, statusDetail, STATUS_META, type LicenseReadState } from "../../license/view";
+import { markChecklistDone } from "../../checklist/store";
 import { useSessionState } from "../../lib/sessionState";
 import { useLog } from "../../logging/LogProvider";
 import { copyReport, saveReport } from "../../system/reportApi";
@@ -26,7 +27,9 @@ export function LicencaWindowsPage() {
   const refresh = async () => {
     setLoading(true);
     try {
-      setRead(await loadLicense(readLicense, logger, prefix));
+      const next = await loadLicense(readLicense, logger, prefix);
+      setRead(next);
+      if (next.status === "ok") markChecklistDone("licenca");
     } finally {
       setLoading(false);
     }

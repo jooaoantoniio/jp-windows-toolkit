@@ -93,3 +93,25 @@
     gap: var(--space-3);
   }
 }
+
+/* Módulo com painel lateral (checklist): cartões à esquerda, painel à direita; em janela estreita, painel embaixo. */
+.section-view.has-aside {
+  max-width: 1320px;
+}
+
+.section-view__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.section-view__main {
+  min-width: 0;
+}
+
+@media (max-width: 1180px) {
+  .section-view__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

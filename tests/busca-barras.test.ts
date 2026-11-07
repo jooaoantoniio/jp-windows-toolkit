@@ -28,7 +28,8 @@ check("título que começa com a busca vem primeiro", titles("rede")[0] === "Red
 check("sem resultado devolve lista vazia", titles("zzzzzz").length === 0);
 check("limite de resultados", searchFeatures(SECTIONS, "a", 5).length <= 5);
 check("cada resultado traz o módulo certo", searchFeatures(SECTIONS, "remover boot")[0]?.section.id === "manutencao");
-check("todo cartão encontrável tem tela registrada", SECTIONS.flatMap((s) => s.features).every((f) => Boolean(FEATURE_PAGES[f.id])));
+check("todo cartão encontrável tem tela registrada", SECTIONS.flatMap((s) => s.features).filter((f) => !f.opens).every((f) => Boolean(FEATURE_PAGES[f.id])));
+check("atalhos não aparecem na busca (a ferramenta de origem aparece uma vez)", titles("programas instalados").length === 1);
 
 console.log("--- Barra superior ---");
 const top = read("src/components/layout/TopBar.tsx");

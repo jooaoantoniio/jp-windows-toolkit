@@ -23,6 +23,7 @@ export function searchFeatures(sections: Section[], query: string, limit = 8): S
   let order = 0;
   for (const section of sections) {
     for (const feature of section.features) {
+      if (feature.opens) continue; // atalho: a ferramenta de origem já é encontrada
       const title = normalize(feature.title);
       const hay = `${title} ${normalize(feature.description)} ${normalize(feature.code)}`;
       order++;

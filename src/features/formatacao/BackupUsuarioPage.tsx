@@ -7,6 +7,7 @@ import { Notice } from "../../components/feature/Notice";
 import { Panel } from "../../components/feature/Panel";
 import { pickBackupFolder } from "../../drivers/api";
 import { formatBytes } from "../../lib/format";
+import { markChecklistDone } from "../../checklist/store";
 import { useSessionState, writeSessionState } from "../../lib/sessionState";
 import { knownDrive, useSystemDrive } from "../../lib/systemDrive";
 import { validateDestinationPath } from "../../lib/validation/destinationPath";
@@ -111,6 +112,8 @@ export function BackupUsuarioPage() {
         // Gravado direto na sessão: vale mesmo se a tela tiver sido fechada durante a cópia.
         writeSessionState(LAST_KEY, r);
         setLast(r);
+        // Checklist: só conta como concluído quando nenhum arquivo falhou.
+        if (r.failed === 0) markChecklistDone("backup-usuario");
       }),
     [destination, selectedIds, setLast],
   );

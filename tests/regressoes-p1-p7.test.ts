@@ -64,7 +64,7 @@ check("App usa isTextEntry", /isTextEntry\(/.test(src("src/App.tsx")) && !/close
 
 console.log("--- P3: abertura de cartão sem etiqueta DEMONSTRAÇÃO ---");
 const app = src("src/App.tsx");
-const openBlock = app.slice(app.indexOf("if (FEATURE_PAGES[feature.id])"), app.indexOf("setOpenFeatureId(feature.id)"));
+const openBlock = app.slice(app.indexOf("if (FEATURE_PAGES[feature.id])"), app.indexOf("setOpenFeatureId(card.id)"));
 check("bloco de abertura não usa tag", !/tag:/.test(openBlock));
 
 console.log("--- P4: mensagem coerente com o botão ---");

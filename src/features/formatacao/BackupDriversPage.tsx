@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { markChecklistDone } from "../../checklist/store";
 import { Icon } from "../../components/common/Icon";
 import { Badge } from "../../components/feature/Badge";
 import { DestinationField } from "../../components/feature/DestinationField";
@@ -107,6 +108,7 @@ function DismBackup() {
         // Gravado direto na sessão: vale mesmo se a tela tiver sido fechada durante a exportação.
         writeSessionState(LAST_KEY, r);
         setLast(r);
+        markChecklistDone("drivers");
       }),
     [destination, setLast],
   );

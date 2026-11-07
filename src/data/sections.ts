@@ -18,10 +18,13 @@ export const SECTIONS: Section[] = [
     subtitle: "Preparação do equipamento antes de formatar",
     icon: "disk",
     features: [
-      { id: "baixar-isos", code: "A1", title: "Baixar ISOs", description: "Download de imagens oficiais.", icon: "download", risk: "leitura", status: "disponivel", tags: ["internet"] },
+      { id: "backup-usuario", code: "A5", title: "Backup Usuário", description: "Copiar Desktop, Documentos, Downloads, Imagens e Vídeos.", icon: "user", risk: "escrita", status: "disponivel", tags: ["offline"] },
+      { id: "backup-drivers", code: "A4", title: "Backup de Drivers", description: "Todos os de terceiros (DISM) ou só o de rede.", icon: "chip", risk: "escrita", status: "disponivel", tags: ["admin", "offline"] },
+      { id: "programas-atalho", code: "B3", title: "Programas Instalados", description: "Lista para reinstalar depois. Também em Sistema.", icon: "apps", risk: "leitura", status: "disponivel", tags: ["offline"], opens: "programas" },
+      { id: "bitlocker-atalho", code: "C2", title: "BitLocker", description: "Ver status e conferir onde está a chave de recuperação.", icon: "lock", risk: "leitura", status: "disponivel", tags: ["admin"], opens: "bitlocker" },
+      { id: "baixar-isos", code: "A1", title: "Baixar ISOs", description: "Imagens oficiais do Windows.", icon: "download", risk: "leitura", status: "disponivel", tags: ["internet"] },
+      { id: "pendrive-instalacao", code: "D2", title: "Pendrive de Instalação", description: "Gravar a ISO em um pendrive (via Rufus).", icon: "usb", risk: "critico", status: "disponivel", tags: ["admin", "disco"], opens: "rufus" },
       { id: "pendrive-virtual", code: "A2", title: "Pendrive Virtual", description: "Identificar ISO e disco de destino (gravação ainda não disponível).", icon: "usb", risk: "critico", status: "disponivel", tags: ["admin", "disco"] },
-      { id: "backup-drivers", code: "A4", title: "Backup de Drivers", description: "Exportar drivers de terceiros (DISM) ou só o de rede para uso offline.", icon: "chip", risk: "escrita", status: "disponivel", tags: ["admin", "offline"] },
-      { id: "backup-usuario", code: "A5", title: "Backup Usuário", description: "Mover ou salvar pastas do usuário.", icon: "user", risk: "escrita", status: "disponivel", tags: ["offline"] },
     ],
   },
   {

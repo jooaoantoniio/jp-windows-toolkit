@@ -25,6 +25,8 @@ export interface Feature {
   group?: string;
   /** Etiquetas exibidas no cartão (o que a ferramenta precisa ou faz). "disco" também deixa o ícone vermelho. */
   tags: FeatureTag[];
+  /** Atalho: abre a tela da ferramenta com este id (de qualquer módulo) em vez de ter tela própria. */
+  opens?: string;
 }
 
 export type FeatureTag = "admin" | "internet" | "offline" | "disco";

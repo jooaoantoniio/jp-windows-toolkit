@@ -178,7 +178,8 @@ pub fn run() {
             userbackup::check_user_backup,
             userbackup::export_user_backup,
             userbackup::cancel_user_backup,
-            userbackup::open_user_backup_folder
+            userbackup::open_user_backup_folder,
+            userbackup::save_equipment_report
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o JP Windows Toolkit");

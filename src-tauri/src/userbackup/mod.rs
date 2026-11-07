@@ -244,6 +244,56 @@ pub fn open_user_backup_folder(app: AppHandle, state: tauri::State<'_, UserBacku
     Ok(shown)
 }
 
+/// Limite do relatório do equipamento (a lista de programas de um PC real tem poucas dezenas de KB).
+const MAX_EQUIPMENT_REPORT_BYTES: usize = 512 * 1024;
+
+/// Cria um arquivo NOVO em `dir` (nunca substitui um existente: acrescenta _2, _3…) e grava o texto em
+/// UTF-8 com BOM e quebras de linha do Windows.
+fn write_new_text_file(dir: &Path, file_name: &str, content: &str) -> Result<PathBuf, String> {
+    use std::io::Write;
+    let (stem, ext) = file_name.rsplit_once('.').unwrap_or((file_name, "txt"));
+    let mut bytes = vec![0xEF, 0xBB, 0xBF];
+    bytes.extend_from_slice(content.replace("\r\n", "\n").replace('\n', "\r\n").as_bytes());
+    for n in 1..=99u32 {
+        let name = if n == 1 { format!("{stem}.{ext}") } else { format!("{stem}_{n}.{ext}") };
+        let path = dir.join(name);
+        match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+            Ok(mut f) => {
+                f.write_all(&bytes).map_err(|e| format!("Não foi possível gravar o relatório: {e}"))?;
+                return Ok(path);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(format!("Não foi possível criar o relatório: {e}")),
+        }
+    }
+    Err("Já existem muitos relatórios com este nome na pasta do backup.".into())
+}
+
+/// Grava o relatório do equipamento (texto montado pela interface) DENTRO da pasta do último backup do
+/// usuário concluído nesta sessão. A interface não envia caminhos: só o texto e um nome sugerido
+/// (sanitizado). Nunca substitui um arquivo existente.
+#[tauri::command]
+pub fn save_equipment_report(state: tauri::State<'_, UserBackupState>, content: String, suggested_name: String) -> Result<String, String> {
+    if content.trim().is_empty() {
+        return Err("O relatório está vazio.".into());
+    }
+    if content.len() > MAX_EQUIPMENT_REPORT_BYTES {
+        return Err("O relatório é grande demais para ser salvo.".into());
+    }
+    let folder = state
+        .last_backup
+        .lock()
+        .map_err(|_| "Estado interno indisponível.".to_string())?
+        .clone()
+        .ok_or("Nenhum backup do usuário foi concluído nesta sessão.")?;
+    if !folder.is_dir() {
+        return Err(format!("A pasta do backup não foi encontrada: {}", folder.display()));
+    }
+    let name = crate::system::report::suggested_file_name(&suggested_name);
+    let path = write_new_text_file(&folder, &name, &content)?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
 /// Pede o cancelamento do backup em andamento (atendido no próximo arquivo).
 #[tauri::command]
 pub fn cancel_user_backup(state: tauri::State<'_, UserBackupState>) {
@@ -599,6 +649,20 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn relatorio_nunca_substitui_arquivo_existente() {
+        let d = temp_dir("relatorio");
+        let a = write_new_text_file(&d, "Equipamento.txt", "um").unwrap();
+        let b = write_new_text_file(&d, "Equipamento.txt", "dois").unwrap();
+        assert_ne!(a, b);
+        assert!(b.to_string_lossy().ends_with("Equipamento_2.txt"));
+        let bytes = std::fs::read(&a).unwrap();
+        assert_eq!(&bytes[..3], &[0xEF, 0xBB, 0xBF]);
+        assert_eq!(&bytes[3..], b"um");
+        assert_eq!(std::fs::read(&b).unwrap()[3..], *b"dois");
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[derive(Default)]

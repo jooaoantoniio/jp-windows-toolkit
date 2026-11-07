@@ -96,3 +96,16 @@ export async function openUserBackupFolder(): Promise<OpenResult> {
     return { ok: false, message: String(err) };
   }
 }
+
+/**
+ * Grava o relatório do equipamento DENTRO da pasta do último backup do usuário desta sessão (o backend
+ * decide o caminho; a interface só envia o texto e um nome sugerido). Falha se ainda não houve backup.
+ */
+export async function saveEquipmentReport(content: string, suggestedName: string): Promise<{ ok: true; path: string } | { ok: false; message: string }> {
+  if (detectRuntime() !== "tauri") return { ok: false, message: BROWSER };
+  try {
+    return { ok: true, path: await invoke<string>("save_equipment_report", { content, suggestedName }) };
+  } catch (err) {
+    return { ok: false, message: String(err) };
+  }
+}

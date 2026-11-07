@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { markChecklistDone } from "../../checklist/store";
 import { ConfirmDialog } from "../../components/common/ConfirmDialog";
 import { Icon } from "../../components/common/Icon";
 import { Badge } from "../../components/feature/Badge";
@@ -72,6 +73,7 @@ export function DriverRedeOffPanel() {
       if (r.status === "ok") {
         const ok = r.result.drivers.filter((d) => d.ok).length;
         logger.success(`${prefix} ${ok} de ${r.result.drivers.length} pacote(s) copiado(s) para ${r.result.folder}`, { operation: feature.id });
+        if (ok === r.result.drivers.length) markChecklistDone("drivers");
       } else if (r.status === "error") logger.error(`${prefix} ${r.message}`, { operation: feature.id });
       else logger.warning(`${prefix} ${r.message}`, { tag: "indisponivel" });
     } finally {

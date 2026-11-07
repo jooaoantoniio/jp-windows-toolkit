@@ -7,6 +7,7 @@ import { Notice } from "../../components/feature/Notice";
 import { Panel } from "../../components/feature/Panel";
 import { PendingAction } from "../../components/feature/PendingAction";
 import { formatBytes } from "../../lib/format";
+import { markChecklistDone } from "../../checklist/store";
 import { useSessionState } from "../../lib/sessionState";
 import { useLog } from "../../logging/LogProvider";
 import { listPrograms } from "../../programs/api";
@@ -76,7 +77,10 @@ export function ProgramasInstaladosPage() {
     setSaving(true);
     const r = await saveReport(textOf(), programsFileName(report.computer, report.readAtMs));
     setSaving(false);
-    if (r.status === "saved") logger.success(`${prefix} Lista salva em: ${r.path}`, { operation: feature.id });
+    if (r.status === "saved") {
+      logger.success(`${prefix} Lista salva em: ${r.path}`, { operation: feature.id });
+      markChecklistDone("programas");
+    }
     else if (r.status === "cancelled") logger.info(`${prefix} Salvamento cancelado.`, { operation: feature.id });
     else if (r.status === "error") logger.error(`${prefix} Não foi possível salvar a lista: ${r.message}`, { operation: feature.id });
     else logger.warning(`${prefix} ${r.message}`, { tag: "indisponivel" });

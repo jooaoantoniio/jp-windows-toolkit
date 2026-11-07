@@ -6,6 +6,8 @@ import { AppShell } from "./components/layout/AppShell";
 import { Sidebar } from "./components/layout/Sidebar";
 import { TopBar } from "./components/layout/TopBar";
 import { SECTIONS } from "./data/sections";
+import { useOnline } from "./lib/online";
+import { privilegeState } from "./summary/privilege";
 import { MachineSummaryBar } from "./summary/MachineSummaryBar";
 import { useMachineSummary } from "./summary/useMachineSummary";
 import { FEATURE_PAGES } from "./features";
@@ -14,7 +16,7 @@ import { detectRuntime, pingBackend } from "./lib/runtime";
 import { cancelRestart, restartPc } from "./power/api";
 import { getSystemDrive } from "./lib/systemDrive";
 import { useLog, useLogEntries } from "./logging/LogProvider";
-import type { Feature, SectionId } from "./types";
+import type { Feature, Section, SectionId } from "./types";
 import { FeatureView } from "./views/FeatureView";
 import { SectionView } from "./views/SectionView";
 
@@ -36,6 +38,7 @@ export default function App() {
   const entries = useLogEntries();
   const runtime = useMemo(detectRuntime, []);
   const summary = useMachineSummary();
+  const online = useOnline();
   const booted = useRef(false);
   const toastId = useRef(0);
 
@@ -136,6 +139,16 @@ export default function App() {
     [logger, showToast],
   );
 
+  // Busca (Ctrl+K): vai para o módulo da ferramenta escolhida e abre a tela dela.
+  const pickTool = useCallback(
+    (section: Section, feature: Feature) => {
+      logger.info(`Busca: [${feature.code}] ${feature.title.toUpperCase()} (painel ${section.label.toUpperCase()}).`);
+      setActiveId(section.id);
+      handleFeature(feature);
+    },
+    [logger, handleFeature],
+  );
+
   // Reiniciar PC: confirma, agenda o reinício com prazo (30 s, sem forçar os programas) e permite cancelar.
   const handleRestart = useCallback(async () => {
     if (restartAt !== null) {
@@ -215,14 +228,15 @@ export default function App() {
         <Sidebar
           sections={SECTIONS}
           activeId={activeId}
-          runtime={runtime}
+          privilege={privilegeState(summary.sources.snapshot)}
+          online={online}
           version={APP_VERSION}
           onSelect={(id) => selectSection(id, "menu")}
           onRestartClick={() => void handleRestart()}
           restartSeconds={restartLeft}
         />
       }
-      topbar={<TopBar section={activeSection} feature={openFeature} />}
+      topbar={<TopBar section={activeSection} feature={openFeature} sections={SECTIONS} onPickTool={pickTool} />}
       summary={<MachineSummaryBar sources={summary.sources} onReload={summary.reload} />}
       console={
         <LogConsole

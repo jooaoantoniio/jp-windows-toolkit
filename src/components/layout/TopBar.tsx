@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Feature, Section } from "../../types";
+import { ToolSearch } from "./ToolSearch";
 import { useTheme } from "../../lib/theme";
 import { Icon } from "../common/Icon";
 import "./TopBar.css";
@@ -7,6 +8,9 @@ import "./TopBar.css";
 interface TopBarProps {
   section: Section;
   feature?: Feature | null;
+  /** Todos os módulos, para a busca de ferramentas. */
+  sections: Section[];
+  onPickTool: (section: Section, feature: Feature) => void;
 }
 
 function useClock() {
@@ -18,7 +22,7 @@ function useClock() {
   return now;
 }
 
-export function TopBar({ section, feature }: TopBarProps) {
+export function TopBar({ section, feature, sections, onPickTool }: TopBarProps) {
   const now = useClock();
   const [theme, toggleTheme] = useTheme();
 
@@ -40,13 +44,9 @@ export function TopBar({ section, feature }: TopBarProps) {
         )}
       </nav>
 
+      <ToolSearch sections={sections} onPick={onPickTool} />
+
       <div className="topbar__meta">
-        <span className="topbar__hint">
-          Atalhos <kbd>A</kbd>
-          <kbd>B</kbd>
-          <kbd>C</kbd>
-          <kbd>D</kbd>
-        </span>
         <button
           type="button"
           className="topbar__theme"

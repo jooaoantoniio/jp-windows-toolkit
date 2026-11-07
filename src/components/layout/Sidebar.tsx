@@ -1,11 +1,15 @@
-import type { RuntimeKind, Section, SectionId } from "../../types";
+import type { PrivilegeState } from "../../summary/privilege";
+import type { Section, SectionId } from "../../types";
 import { Icon } from "../common/Icon";
 import "./Sidebar.css";
 
 interface SidebarProps {
   sections: Section[];
   activeId: SectionId;
-  runtime: RuntimeKind;
+  /** Privilégios do app (lidos pelo diagnóstico do sistema). */
+  privilege: PrivilegeState;
+  /** Há conexão de rede informada pelo Windows. */
+  online: boolean;
   version: string;
   onSelect: (id: SectionId) => void;
   onRestartClick: () => void;
@@ -13,7 +17,14 @@ interface SidebarProps {
   restartSeconds?: number | null;
 }
 
-export function Sidebar({ sections, activeId, runtime, version, onSelect, onRestartClick, restartSeconds = null }: SidebarProps) {
+const PRIVILEGE: Record<PrivilegeState, { tone: string; text: string }> = {
+  admin: { tone: "is-ok", text: "Executando como Administrador" },
+  user: { tone: "is-warn", text: "Sem privilégios de admin" },
+  checking: { tone: "is-idle", text: "Verificando privilégios…" },
+  unknown: { tone: "is-idle", text: "Privilégios não verificados" },
+};
+
+export function Sidebar({ sections, activeId, privilege, online, version, onSelect, onRestartClick, restartSeconds = null }: SidebarProps) {
   const pending = restartSeconds !== null;
   return (
     <aside className="sidebar">
@@ -32,6 +43,9 @@ export function Sidebar({ sections, activeId, runtime, version, onSelect, onRest
             >
               <Icon name={section.icon} size={16} className="sidebar__icon" />
               <span className="sidebar__label">{section.label}</span>
+              <span className="sidebar__count" title={`${section.features.length} ferramentas`} aria-label={`${section.features.length} ferramentas`}>
+                {section.features.length}
+              </span>
               <kbd className="sidebar__key" aria-hidden="true">
                 {section.key}
               </kbd>
@@ -41,18 +55,11 @@ export function Sidebar({ sections, activeId, runtime, version, onSelect, onRest
       </nav>
 
       <div className="sidebar__footer">
-        <dl className="sidebar__status">
-          <div>
-            <dt>Ambiente</dt>
-            <dd className={runtime === "tauri" ? "is-ok" : "is-warn"}>
-              {runtime === "tauri" ? "Desktop" : "Navegador"}
-            </dd>
-          </div>
-          <div>
-            <dt>Versão</dt>
-            <dd>{version}</dd>
-          </div>
-        </dl>
+        <ul className="sidebar__status" aria-label="Estado do computador">
+          <li className={PRIVILEGE[privilege].tone}>{PRIVILEGE[privilege].text}</li>
+          <li className={online ? "is-ok" : "is-warn"}>{online ? "Internet conectada" : "Sem internet"}</li>
+          <li className="is-version">Versão {version}</li>
+        </ul>
 
         <button type="button" className={`sidebar__restart${pending ? " is-pending" : ""}`} onClick={onRestartClick} aria-live="polite">
           <Icon name={pending ? "close" : "power"} size={16} />

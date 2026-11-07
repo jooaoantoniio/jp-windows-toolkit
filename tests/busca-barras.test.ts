@@ -59,7 +59,7 @@ check("rodapé não corta: textos quebram e o rodapé não encolhe", /overflow-w
 
 console.log("--- Marca no topo da barra lateral ---");
 check("nome do app e versão logo abaixo, acima de Módulos", h.indexOf("JP Windows Toolkit") > -1 && h.indexOf("Versão 9.9") > h.indexOf("JP Windows Toolkit") && h.indexOf("Versão 9.9") < h.indexOf("Módulos") && h.split("Versão 9.9").length === 2);
-check("ícone 32x32 com fundo #0f3a55", /.sidebar__logo {[^}]*width: 32px;[^}]*height: 32px;[^}]*background: #0f3a55/.test(css));
+check("logotipo JP 32x32 na marca da barra lateral", /\.sidebar__logo \{[^}]*width: 32px;[^}]*height: 32px/.test(css) && /<img class="sidebar__logo" src="\/logo\.png"/.test(h));
 
 console.log("--- Privilégios ---");
 const real = (isElevated: boolean) => ({ status: "ok", data: { privileges: { status: "available", value: { isElevated } } } }) as any;

@@ -29,9 +29,7 @@ export function Sidebar({ sections, activeId, privilege, online, version, onSele
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">
-        <span className="sidebar__logo" aria-hidden="true">
-          <Icon name="wrench" size={18} />
-        </span>
+        <img className="sidebar__logo" src="/logo.png" alt="" width={32} height={32} />
         <span className="sidebar__brand-text">
           <span className="sidebar__title">JP Windows Toolkit</span>
           <span className="sidebar__subtitle">Versão {version}</span>

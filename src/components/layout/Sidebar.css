@@ -18,13 +18,9 @@
 
 .sidebar__logo {
   flex: none;
-  display: grid;
-  place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  background: #0f3a55;
-  color: #4cc2ff;
+  border-radius: 50%;
 }
 
 .sidebar__brand-text {

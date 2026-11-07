@@ -1,15 +1,15 @@
-/* Cartão de ferramenta no estilo "SettingsCard" do Windows 11: branco, borda fina, sem brilho. */
+/* Cartão de ferramenta: compacto, inteiro clicável (botão), com etiquetas do que a ferramenta precisa ou faz. */
 .feature-card {
-  /* Ícone azul por padrão; vermelho para ações críticas. */
-  --card-accent: var(--accent-text);
-  --card-soft: var(--accent-soft);
+  /* Ícone azul por padrão; vermelho só para ferramentas que alteram o disco (.is-destructive). */
+  --card-accent: var(--icon-blue-fg);
+  --card-soft: var(--icon-blue-bg);
 
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: var(--space-4);
-  min-height: 120px;
-  padding: var(--space-4);
+  gap: 12px;
+  min-height: 132px;
+  padding: 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--panel);
@@ -20,25 +20,9 @@
     border-color 0.1s;
 }
 
-.feature-card.risk-critico {
-  --card-accent: var(--error);
-  --card-soft: var(--error-soft);
-}
-
-/*
- * Cores de destaque por cartão (dados em sections.ts): no Fluent há um único azul de destaque.
- * Ciano, verde e amarelo usam o azul; roxo (ações críticas) usa o vermelho de erro.
- */
-.feature-card.accent-cyan,
-.feature-card.accent-green,
-.feature-card.accent-yellow {
-  --card-accent: var(--accent-text);
-  --card-soft: var(--accent-soft);
-}
-
-.feature-card.accent-purple {
-  --card-accent: var(--error);
-  --card-soft: var(--error-soft);
+.feature-card.is-destructive {
+  --card-accent: var(--icon-red-fg);
+  --card-soft: var(--icon-red-bg);
 }
 
 .feature-card:hover {
@@ -50,13 +34,20 @@
   background: var(--panel-raised);
 }
 
+/* Foco por teclado visível (Tab + Enter). */
+.feature-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+
 .feature-card__icon {
   flex: none;
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: var(--radius);
+  border-radius: 8px;
   background: var(--card-soft);
   color: var(--card-accent);
 }
@@ -69,62 +60,65 @@
   align-self: stretch;
 }
 
-.feature-card__top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: 2px;
-}
-
 .feature-card__title {
-  font-size: var(--fs-body);
+  font-size: 15px;
   font-weight: 600;
   color: var(--text);
 }
 
-.feature-card__code {
-  flex: none;
-  font-size: var(--fs-caption);
-  color: var(--text-faint);
-}
-
 .feature-card__desc {
+  margin-top: 2px;
   font-size: 13px;
   color: var(--text-dim);
 }
 
-.feature-card__foot {
+.feature-card__tags {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px 10px;
+  gap: 6px;
   margin-top: auto;
-  padding-top: var(--space-3);
-  font-size: var(--fs-caption);
+  padding-top: 10px;
 }
 
-.feature-card__risk {
-  color: var(--text-faint);
+.feature-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
 }
 
-.feature-card.risk-critico .feature-card__risk {
-  color: var(--error);
-  font-weight: 600;
+.feature-tag.tag-admin {
+  background: var(--tag-admin-bg);
+  color: var(--tag-admin-fg);
 }
-
-.feature-card__status {
-  padding: 0 8px;
-  border-radius: var(--radius-sm);
+.feature-tag.tag-internet {
+  background: var(--tag-internet-bg);
+  color: var(--tag-internet-fg);
+}
+.feature-tag.tag-offline {
+  background: var(--tag-offline-bg);
+  color: var(--tag-offline-fg);
+}
+.feature-tag.tag-disco {
+  background: var(--tag-disco-bg);
+  color: var(--tag-disco-fg);
+}
+.feature-tag.tag-status {
   background: var(--panel-raised);
   border: 1px solid var(--border);
-  line-height: 20px;
   color: var(--text-dim);
 }
 
-.feature-card__status.is-interface {
-  border-color: transparent;
-  background: var(--accent-soft);
-  color: var(--accent-text);
+.feature-card__chevron {
+  flex: none;
+  align-self: center;
+  color: var(--text-dim);
+  transition: transform 0.1s, color 0.1s;
+}
+
+.feature-card:hover .feature-card__chevron,
+.feature-card:focus-visible .feature-card__chevron {
+  color: var(--text);
+  transform: translateX(2px);
 }

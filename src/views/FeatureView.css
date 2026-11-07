@@ -9,18 +9,10 @@
   animation: feature-in 0.22s var(--ease);
 }
 
-/* Um único azul de destaque; ações críticas em vermelho (ver FeatureCard.css). */
-.feature-view.risk-critico,
-.feature-view.accent-purple {
-  --fv-accent: var(--error);
-  --fv-soft: var(--error-soft);
-}
-
-.feature-view.accent-cyan,
-.feature-view.accent-green,
-.feature-view.accent-yellow {
-  --fv-accent: var(--accent-text);
-  --fv-soft: var(--accent-soft);
+/* Azul por padrão; vermelho só para ferramentas que alteram o disco (ver FeatureCard.css). */
+.feature-view.is-destructive {
+  --fv-accent: var(--icon-red-fg);
+  --fv-soft: var(--icon-red-bg);
 }
 
 /* Voltar: botão sutil (sem fundo até o hover) */

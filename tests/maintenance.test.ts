@@ -18,9 +18,7 @@ const expected = ["Limpeza / Otimização", "BitLocker Check", "Acesso Remoto (A
 check("títulos e ordem conforme o pedido", JSON.stringify(c.features.map((f) => f.title)) === JSON.stringify(expected));
 for (const f of c.features.filter((x) => x.id !== "remover-boot")) { // Remover Boot (C6) tem tela própria, sem especificação de manutenção
   check(`${f.code} "${f.id}" tem especificação`, Boolean(MAINTENANCE_TOOL_SPECS[f.id]));
-  check(`${f.code} tem cor de destaque válida (${f.accent})`, ["cyan", "purple", "yellow", "green"].includes(f.accent ?? ""));
 }
-check("usa ciano, roxo, amarelo e verde", ["cyan", "purple", "yellow", "green"].every((a) => c.features.some((f) => f.accent === a)));
 const ids = SECTIONS.flatMap((s) => s.features.map((f) => f.id));
 check("ids de cartão únicos no app", new Set(ids).size === ids.length);
 

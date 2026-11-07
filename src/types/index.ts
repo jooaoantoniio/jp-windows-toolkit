@@ -23,11 +23,11 @@ export interface Feature {
   status: FeatureStatus;
   /** Grupo dentro do painel (ver `Section.groups`). */
   group?: string;
-  /** Cor de destaque do cartão. Sem valor, a cor segue o nível de risco. */
-  accent?: CardAccent;
+  /** Etiquetas exibidas no cartão (o que a ferramenta precisa ou faz). "disco" também deixa o ícone vermelho. */
+  tags: FeatureTag[];
 }
 
-export type CardAccent = "cyan" | "purple" | "yellow" | "green";
+export type FeatureTag = "admin" | "internet" | "offline" | "disco";
 
 export interface FeatureGroup {
   id: string;

@@ -86,6 +86,20 @@
   --console-error: #ff99a4;
   --console-accent: #60cdff;
 
+  /* ---------- Ícones e etiquetas dos cartões (contraste >= 4.5:1 conferido) ---------- */
+  --icon-blue-bg: #dceeff;
+  --icon-blue-fg: #005fb8;
+  --icon-red-bg: #fde7e9;
+  --icon-red-fg: #c42b1c;
+  --tag-admin-bg: #fff4ce;
+  --tag-admin-fg: #6b4200;
+  --tag-internet-bg: #ddf0ff;
+  --tag-internet-fg: #004c87;
+  --tag-offline-bg: #dff6dd;
+  --tag-offline-fg: #0b5a0b;
+  --tag-disco-bg: #fde7e9;
+  --tag-disco-fg: #9f1d12;
+
   /* ---------- Tipografia ---------- */
   --font-ui: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
@@ -125,32 +139,32 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #202020;
+  --bg: #1a1a1a;
   --bg-sidebar: #202020;
-  --bg-content: #272727;
-  --panel: #2d2d2d;
-  --panel-hover: #343434;
-  --panel-raised: #323232;
+  --bg-content: #1a1a1a;
+  --panel: #2b2b2b;
+  --panel-hover: #333333;
+  --panel-raised: #303030;
   --subtle-hover: rgba(255, 255, 255, 0.0605);
   --subtle-active: rgba(255, 255, 255, 0.0419);
-  --border: #3a3a3a;
+  --border: #383838;
   --border-strong: #4a4a4a;
   --border-control-bottom: #9a9a9a;
   --scrollbar: #5c5c5c;
   --scrollbar-hover: #8a8a8a;
   --disabled-fill: #4a4a4a;
 
-  --text: #ffffff;
-  --text-dim: #c5c5c5;
+  --text: #f3f3f3;
+  --text-dim: #a8a8a8;
   --text-faint: #b0b0b0;
   --text-disabled: #6e6e6e;
   --text-on-accent: #000000;
 
-  --accent: #60cdff;
-  --accent-hover: #78d4ff;
-  --accent-pressed: #4cc2f5;
-  --accent-text: #60cdff;
-  --accent-soft: #0f3a57;
+  --accent: #4cc2ff;
+  --accent-hover: #6ccdff;
+  --accent-pressed: #3bb3f0;
+  --accent-text: #4cc2ff;
+  --accent-soft: #0f3a55;
   --accent-glow: rgba(96, 205, 255, 0.35);
 
   --success: #6ccb5f;
@@ -160,6 +174,19 @@
   --error: #ff99a4;
   --error-soft: #442726;
   --info: #60cdff;
+
+  --icon-blue-bg: #0f3a55;
+  --icon-blue-fg: #4cc2ff;
+  --icon-red-bg: #45201f;
+  --icon-red-fg: #ff9a92;
+  --tag-admin-bg: #3d3416;
+  --tag-admin-fg: #fce57a;
+  --tag-internet-bg: #13324a;
+  --tag-internet-fg: #9fdcff;
+  --tag-offline-bg: #1e3a1d;
+  --tag-offline-fg: #a8e09e;
+  --tag-disco-bg: #45201f;
+  --tag-disco-fg: #ffb3ae;
 
   --accent-2-glow: rgba(255, 153, 164, 0.3);
   --accent-yellow-glow: rgba(242, 198, 97, 0.3);

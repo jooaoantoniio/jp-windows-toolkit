@@ -1,3 +1,4 @@
+import { isDestructive } from "../data/featureTags";
 import { useEffect, useMemo } from "react";
 import { Icon } from "../components/common/Icon";
 import { FeatureContext } from "../components/feature/FeatureContext";
@@ -37,7 +38,7 @@ export function FeatureView({ section, feature, runtime, onBack }: FeatureViewPr
 
   return (
     <FeatureContext.Provider value={ctx}>
-      <div className={`feature-view risk-${feature.risk}${feature.accent ? ` accent-${feature.accent}` : ""}`}>
+      <div className={`feature-view${isDestructive(feature) ? " is-destructive" : ""}`}>
         <button type="button" className="feature-view__back" onClick={onBack}>
           <Icon name="arrowLeft" size={14} />
           {section.label}

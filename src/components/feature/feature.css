@@ -152,6 +152,12 @@
   --notice-bg: var(--warning-soft);
 }
 
+/* Risco de segurança (ex.: correção que reabre o PrintNightmare). */
+.notice-danger {
+  --notice: var(--error);
+  --notice-bg: var(--error-soft);
+}
+
 .notice__icon {
   flex: none;
   margin-top: 1px;

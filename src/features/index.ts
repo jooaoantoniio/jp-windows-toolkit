@@ -16,6 +16,9 @@ import { EventosCriticosPage } from "./sistema/EventosCriticosPage";
 import { LicencaWindowsPage } from "./sistema/LicencaWindowsPage";
 import { ProgramasInstaladosPage } from "./sistema/ProgramasInstaladosPage";
 import { RedePage } from "./sistema/RedePage";
+import { CorrecaoAutomaticaPage } from "./impressoras/CorrecaoAutomaticaPage";
+import { CorrecoesAvancadasPage } from "./impressoras/CorrecoesAvancadasPage";
+import { ImpressorasDiagnosticoPage } from "./impressoras/ImpressorasDiagnosticoPage";
 import { BateriaInfoPage } from "./uteis/BateriaInfoPage";
 import { PackAppsPage } from "./uteis/PackAppsPage";
 import { ProgramPage } from "./uteis/ProgramPage";
@@ -50,4 +53,8 @@ export const FEATURE_PAGES: Partial<Record<string, ComponentType>> = {
   cpuz: ProgramPage,
   hwmonitor: ProgramPage,
   "bateria-info": BateriaInfoPage,
+  // Impressoras: três telas que compartilham a varredura e a impressora selecionada (ver impressoras/shared.tsx).
+  "impressoras-diagnostico": ImpressorasDiagnosticoPage,
+  "impressoras-automatica": CorrecaoAutomaticaPage,
+  "impressoras-avancadas": CorrecoesAvancadasPage,
 };

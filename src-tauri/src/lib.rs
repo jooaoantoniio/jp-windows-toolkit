@@ -66,6 +66,7 @@ mod netdiag;
 mod netdriver;
 mod official_links;
 mod power;
+mod printers;
 mod packapps;
 mod programs;
 mod rufus;
@@ -144,6 +145,15 @@ pub fn run() {
             programs::list_programs,
             license::read_license,
             memslots::read_memory_slots,
+            printers::printers_scan,
+            printers::printers_net_test,
+            printers::printers_action,
+            printers::printers_list_drivers,
+            printers::printers_advanced,
+            printers::printers_registry_fix,
+            printers::printers_registry_revert,
+            printers::printers_registry_last,
+            printers::printers_open,
             netdiag::list_network_adapters,
             netdiag::run_connectivity_test,
             eventlog::read_critical_events,

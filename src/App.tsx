@@ -184,6 +184,16 @@ export default function App() {
     setConfirmRestart(true);
   }, [restartAt, runtime, logger, showToast]);
 
+  // Telas (ex.: correções de impressora) pedem o reinício pelo mesmo fluxo do botão da barra lateral,
+  // com confirmação e contagem regressiva. Se já houver reinício agendado, não cancela por engano.
+  useEffect(() => {
+    const onRequest = () => {
+      if (restartAt === null) void handleRestart();
+    };
+    window.addEventListener("jp:restart-request", onRequest);
+    return () => window.removeEventListener("jp:restart-request", onRequest);
+  }, [handleRestart, restartAt]);
+
   const confirmAndRestart = useCallback(async () => {
     setConfirmRestart(false);
     const r = await restartPc();

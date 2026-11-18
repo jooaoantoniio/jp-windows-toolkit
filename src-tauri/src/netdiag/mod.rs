@@ -8,7 +8,7 @@
 //! não pode ser usado para varrer a rede. Nenhuma configuração de rede é alterada.
 
 mod parse;
-mod win;
+pub(crate) mod win;
 
 use parse::{average_ms, pick_targets, DNS_NAMES, PUBLIC_PING, PUBLIC_TCP};
 use serde::Serialize;

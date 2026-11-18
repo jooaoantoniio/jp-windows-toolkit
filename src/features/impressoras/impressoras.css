@@ -1,0 +1,324 @@
+/* ---------- Impressoras (aba E) ---------- */
+
+/* Serviços: pílulas com bolinha verde/amarela/vermelha. */
+.printer-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.printer-service {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.printer-service__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.printer-service.is-ok .printer-service__dot {
+  background: var(--success);
+}
+.printer-service.is-warn .printer-service__dot {
+  background: var(--warning);
+}
+.printer-service.is-error .printer-service__dot {
+  background: var(--error);
+}
+
+.printer-service__name {
+  color: var(--text-dim);
+}
+
+.printer-service__status {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Tabela: faixa colorida à esquerda conforme a situação; linha selecionada em destaque. */
+.printer-row {
+  cursor: pointer;
+}
+
+.printer-row td:first-child {
+  border-left: 3px solid transparent;
+}
+
+.printer-row.is-ok td:first-child {
+  border-left-color: var(--success);
+}
+.printer-row.is-warn td:first-child {
+  border-left-color: var(--warning);
+}
+.printer-row.is-error td:first-child {
+  border-left-color: var(--error);
+}
+
+.printer-row.is-selected td {
+  background: var(--accent-soft);
+}
+
+.printer-row__name {
+  margin-right: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.printer-ports {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.printer-port {
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.printer-port.is-ok {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.printer-port.is-error {
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+.printer-issues {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* Ações rápidas: botões grandes com explicação. */
+.printer-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.printer-action {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  align-items: start;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  transition: background 0.1s, border-color 0.1s;
+}
+
+.printer-action > svg {
+  grid-row: span 2;
+  margin-top: 2px;
+  color: var(--accent-text);
+}
+
+.printer-action:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--panel-hover);
+}
+
+.printer-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.printer-action.is-main {
+  border-color: var(--accent);
+}
+
+.printer-action__label {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.printer-action__hint {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.printer-shortcuts {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Registro de atividades da aba. */
+.printer-log {
+  display: grid;
+  gap: 4px;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.printer-log__item {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12px;
+}
+
+.printer-log__time {
+  color: var(--text-faint);
+}
+
+.printer-log__msg {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* Correção automática. */
+.auto-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auto-step {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.auto-step__num {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--panel-raised);
+  font-size: 12px;
+}
+
+.auto-step.is-running {
+  border-color: var(--accent);
+}
+.auto-step.is-done .auto-step__num {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.auto-step.is-failed {
+  border-color: var(--error);
+}
+
+.auto-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.auto-summary h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.auto-summary ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
+.auto-summary p {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* Correções avançadas. */
+.adv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.adv-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.adv-card.is-danger {
+  border-color: var(--error);
+}
+
+.adv-card h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.adv-card p {
+  margin: 0;
+}
+
+.adv-card .btn {
+  justify-self: start;
+}
+
+.adv-inline {
+  display: flex;
+  gap: 8px;
+}
+
+.adv-inline .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.adv-form {
+  display: grid;
+  gap: 8px;
+}
+
+.adv-error {
+  color: var(--error);
+  font-size: 12px;
+}
+
+.adv-checklist {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.adv-checklist label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}

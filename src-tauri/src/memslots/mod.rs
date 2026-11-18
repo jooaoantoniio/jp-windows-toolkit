@@ -14,6 +14,7 @@ use std::time::Duration;
 /// (um item por pente: DeviceLocator, Capacity, Speed, ConfiguredClockSpeed).
 const SCRIPT: &str = r#"
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 try {
   $arrays = @(Get-CimInstance -ClassName Win32_PhysicalMemoryArray)
   $mods = @(Get-CimInstance -ClassName Win32_PhysicalMemory)

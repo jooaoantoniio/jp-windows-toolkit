@@ -1,6 +1,6 @@
 import type { IconName } from "../components/common/Icon";
 
-export type SectionId = "formatacao" | "sistema" | "manutencao" | "uteis";
+export type SectionId = "formatacao" | "sistema" | "manutencao" | "uteis" | "impressoras";
 
 /** Nível de impacto da ação no computador do cliente. */
 export type RiskLevel = "leitura" | "escrita" | "critico";

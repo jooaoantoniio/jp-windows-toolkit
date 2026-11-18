@@ -333,3 +333,43 @@
 .sys-more[open] > summary {
   color: var(--text);
 }
+
+/* ---------- Slots de memória (cartão Memória RAM) ---------- */
+.mem-slots {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.mem-slots__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mem-slots__item {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+}
+
+.mem-slots__slot {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.mem-slots__specs {
+  font-size: 13px;
+}
+
+.mem-slots__reload {
+  justify-self: start;
+}

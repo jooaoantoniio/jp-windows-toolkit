@@ -9,6 +9,7 @@ import { buildReport, formatDate, formatDateTime, formatUptime, reportFileName }
 import { copyReport, saveReport } from "../../system/reportApi";
 import type { SystemSnapshot } from "../../system/types";
 import { CategoryCard, UsageBar } from "./CategoryCard";
+import { MemorySlotsInfo } from "./MemorySlotsInfo";
 import { NetworkCategory } from "./NetworkCategory";
 import { SnapshotToolbar, SourceNotice } from "./SnapshotStatus";
 import { useSnapshotPage } from "./useSnapshotPage";
@@ -137,6 +138,7 @@ function SystemGrid({ snapshot }: { snapshot: SystemSnapshot | null }) {
                 </span>
               </>
             )}
+            <MemorySlotsInfo demo={demo} />
           </>
         )}
       </CategoryCard>

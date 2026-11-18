@@ -61,6 +61,7 @@ mod installer_download;
 mod license;
 mod logging;
 mod media;
+mod memslots;
 mod netdiag;
 mod netdriver;
 mod official_links;
@@ -142,6 +143,7 @@ pub fn run() {
             system::report::save_text_report,
             programs::list_programs,
             license::read_license,
+            memslots::read_memory_slots,
             netdiag::list_network_adapters,
             netdiag::run_connectivity_test,
             eventlog::read_critical_events,

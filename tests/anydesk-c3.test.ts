@@ -44,8 +44,9 @@ check("a interface só chama o download e abrir pasta", /invoke<unknown>\("downl
 // Interface e especificação
 const page = read("src/features/manutencao/AnydeskPage.tsx");
 check("não há campo para digitar senha", !/<input/i.test(page));
-check("painel de orientação de instalação existe", page.includes("INSTALL_STEPS") && INSTALL_STEPS.length >= 5);
-check("a orientação diz que o app nunca vê a senha", INSTALL_STEPS.some((s) => /nunca a vê/.test(s.detail)));
+check("painel \"Como instalar e usar\" com o passo a passo do instalador", page.includes("INSTALL_STEPS") && INSTALL_STEPS.length === 8 && INSTALL_STEPS[0].title === "Abra o instalador do AnyDesk." && INSTALL_STEPS[7].title === "Clique em Aceitar & Instalar.");
+check("atualizações automáticas desabilitadas e impressora/beta desmarcadas", INSTALL_STEPS[4].lines?.includes("✅ Desabilitar as atualizações automáticas") === true && INSTALL_STEPS.some((s) => /impressora AnyDesk, deixe desmarcado/.test(s.title)) && INSTALL_STEPS.some((s) => /Versão beta, deixe desmarcado/.test(s.title)));
+check("sem os painéis de segurança e de regras", !page.includes("Segurança no acesso remoto") && !page.includes("RulesPanels"));
 const spec = MAINTENANCE_TOOL_SPECS.anydesk;
 check("especificação: abrir o incluído, baixar e abrir pasta (sem senha/ID/unattended)", spec.actions.map((a) => a.id).join() === "abrir-incluido,baixar,abrir-pasta");
 check("especificação proíbe executar/instalar e mexer em senhas", spec.neverDoes.some((n) => /executar/.test(n)) && spec.neverDoes.some((n) => /senhas/.test(n)));

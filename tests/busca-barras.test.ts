@@ -27,7 +27,7 @@ check("várias palavras: todas precisam aparecer", titles("backup drivers").incl
 check("título que começa com a busca vem primeiro", titles("rede")[0] === "Rede");
 check("sem resultado devolve lista vazia", titles("zzzzzz").length === 0);
 check("limite de resultados", searchFeatures(SECTIONS, "a", 5).length <= 5);
-check("cada resultado traz o módulo certo", searchFeatures(SECTIONS, "remover boot")[0]?.section.id === "manutencao");
+check("cada resultado traz o módulo certo", searchFeatures(SECTIONS, "anydesk")[0]?.section.id === "manutencao" && searchFeatures(SECTIONS, "remover boot").length === 0);
 check("todo cartão encontrável tem tela registrada", SECTIONS.flatMap((s) => s.features).filter((f) => !f.opens).every((f) => Boolean(FEATURE_PAGES[f.id])));
 check("atalhos não aparecem na busca (a ferramenta de origem aparece uma vez)", titles("programas instalados").length === 1);
 

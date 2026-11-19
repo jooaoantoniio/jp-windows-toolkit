@@ -60,7 +60,7 @@ check("Rust abre sempre no navegador padrão (with = None)", /open_url\(url, Non
 console.log("--- Escopo: aba D e A1 ---");
 const isos = read("src/features/formatacao/BaixarIsosPage.tsx");
 check("A1 usa desktopLinkId = id da fonte (habilitado nesta etapa)", /desktopLinkId=\{source\.id\}/.test(isos));
-for (const f of ["PendriveVirtualPage", "RemoverBootPage", "BackupDriversPage", "BackupUsuarioPage", "SaudeHdPage"]) {
+for (const f of ["PendriveVirtualPage", "BackupDriversPage", "BackupUsuarioPage", "SaudeHdPage"]) {
   check(`${f} não abre links externos`, !read(`src/features/formatacao/${f}.tsx`).includes("ExternalLinkActions"));
 }
 check("telas da aba D (Pack Apps, Rufus e programas) usam desktopLinkId", ["PackAppsPage", "RufusPage", "ProgramPage"].every((f) => read(`src/features/uteis/${f}.tsx`).includes("desktopLinkId={app.id}")));

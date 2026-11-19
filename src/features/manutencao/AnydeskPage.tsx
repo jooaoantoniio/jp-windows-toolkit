@@ -9,9 +9,7 @@ import { useCurrentFeature } from "../../components/feature/FeatureContext";
 import { Notice } from "../../components/feature/Notice";
 import { Panel } from "../../components/feature/Panel";
 import { PendingAction } from "../../components/feature/PendingAction";
-import { RulesPanels } from "../../components/feature/RulesPanels";
-import { ANYDESK_PAGE, ANYDESK_SIGNER, INSTALL_STEPS, SAFETY_TIPS, validateAnydeskLink } from "../../data/anydesk";
-import { MAINTENANCE_TOOL_SPECS } from "../../data/maintenanceActions";
+import { ANYDESK_PAGE, ANYDESK_SIGNER, INSTALL_DONE, INSTALL_STEPS, validateAnydeskLink } from "../../data/anydesk";
 import { formatBytes } from "../../lib/format";
 import { useSessionState } from "../../lib/sessionState";
 import { useLog } from "../../logging/LogProvider";
@@ -21,7 +19,6 @@ import "./manutencao.css";
 export function AnydeskPage() {
   const logger = useLog();
   const { feature, runtime } = useCurrentFeature();
-  const spec = MAINTENANCE_TOOL_SPECS[feature.id];
   const prefix = `[${feature.code}]`;
   const desktop = runtime === "tauri";
   // O resultado fica na sessão; o download só acontece quando o técnico pede.
@@ -128,38 +125,28 @@ export function AnydeskPage() {
         </div>
       </Panel>
 
-      <div className="grid-2">
-        <Panel title="Como instalar e usar" icon="list">
-          <ol className="source-list">
-            {INSTALL_STEPS.map((s, i) => (
-              <li key={s.title}>
-                <span className="source-list__num">{i + 1}</span>
-                <div>
-                  <div className="source-list__title">
-                    <strong>{s.title}</strong>
-                  </div>
-                  <div className="source-list__detail">{s.detail}</div>
+      <Panel title="Como instalar e usar" icon="list">
+        <ol className="source-list">
+          {INSTALL_STEPS.map((s, i) => (
+            <li key={s.title}>
+              <span className="source-list__num">{i + 1}</span>
+              <div>
+                <div className="source-list__title">
+                  <strong>{s.title}</strong>
                 </div>
-              </li>
-            ))}
-          </ol>
-        </Panel>
-
-        <Panel title="Segurança no acesso remoto" icon="shield">
-          <div className="stack">
-            <ul className="doc-list">
-              {SAFETY_TIPS.map((t) => (
-                <li key={t}>
-                  <Icon name="shield" size={14} />
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Panel>
-      </div>
-
-      <RulesPanels rules={spec.safetyRules} never={spec.neverDoes} />
+                {s.lines && (
+                  <ul className="anydesk-options">
+                    {s.lines.map((l) => (
+                      <li key={l}>{l}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p className="anydesk-done">{INSTALL_DONE}</p>
+      </Panel>
 
       <ConfirmDialog
         open={confirm}

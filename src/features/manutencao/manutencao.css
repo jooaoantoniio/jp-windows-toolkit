@@ -351,3 +351,18 @@
 .op-view__percent {
   font-variant-numeric: tabular-nums;
 }
+
+/* AnyDesk: opções que o técnico confere na tela do instalador. */
+.anydesk-options {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.anydesk-done {
+  margin: 12px 0 0;
+  font-weight: 600;
+}

@@ -3,7 +3,6 @@ import { BackupDriversPage } from "./formatacao/BackupDriversPage";
 import { BackupUsuarioPage } from "./formatacao/BackupUsuarioPage";
 import { BaixarIsosPage } from "./formatacao/BaixarIsosPage";
 import { PendriveVirtualPage } from "./formatacao/PendriveVirtualPage";
-import { RemoverBootPage } from "./formatacao/RemoverBootPage";
 import { SaudeHdPage } from "./formatacao/SaudeHdPage";
 import { BitlockerPage } from "./manutencao/BitlockerPage";
 import { AnydeskPage } from "./manutencao/AnydeskPage";
@@ -31,7 +30,6 @@ import { RufusPage } from "./uteis/RufusPage";
 export const FEATURE_PAGES: Partial<Record<string, ComponentType>> = {
   "baixar-isos": BaixarIsosPage,
   "pendrive-virtual": PendriveVirtualPage,
-  "remover-boot": RemoverBootPage,
   "backup-drivers": BackupDriversPage,
   "backup-usuario": BackupUsuarioPage,
   "saude-hd": SaudeHdPage,

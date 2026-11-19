@@ -408,7 +408,7 @@ export function LimpezaTurboPage() {
       </Notice>
 
       <div className="grid-2">
-        <Panel title="Pré-requisitos" icon="checkCircle">
+        <Panel title="Pré-requisitos" icon="checkCircle" collapsible>
           <ul className="doc-list">
             {spec.prerequisites.map((p) => (
               <li key={p}>
@@ -418,7 +418,7 @@ export function LimpezaTurboPage() {
             ))}
           </ul>
         </Panel>
-        <Panel title="Nunca incluídos" icon="lock">
+        <Panel title="Nunca incluídos" icon="lock" collapsible>
           <ul className="doc-list">
             {PROTECTED_LOCATIONS.map((p) => (
               <li key={p}>

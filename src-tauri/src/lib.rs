@@ -21,8 +21,6 @@
 //! - `install_pack` / `cancel_pack_install`: D1, instala programas fixos pelo winget (administrador,
 //!   confirmação e um por vez); `download_pack_installer` / `run_pack_installer`: instalador oficial do
 //!   fabricante (só CCleaner) com assinatura conferida, quando o winget recusa por hash;
-//! - `remove_boot_entry`: A3, remove UMA entrada do BCD (administrador, proteções reaplicadas, cópia de
-//!   segurança obrigatória antes de apagar, bcdedit /delete {id});
 //! - `restart_pc` / `cancel_restart`: botão Reiniciar PC, agenda o reinício em 30 s (shutdown /r, sem /f) e
 //!   permite cancelar (shutdown /a);
 //! - `check_destination_folder`: confere uma pasta de destino (somente leitura; usado por D6 e D8);
@@ -49,7 +47,6 @@ mod activation;
 mod appkit;
 mod battery;
 mod anydesk;
-mod bcd;
 mod bitlocker;
 mod cleanup;
 mod devices;
@@ -122,7 +119,6 @@ pub fn run() {
         .manage(cleanup::clean::CleanupState::default())
         .manage(installer_download::DownloadState::default())
         .manage(battery::BatteryState::default())
-        .manage(bcd::remove::BcdState::default())
         .manage(netdriver::NetDriverState::default())
         .manage(packapps::PackState::default())
         .invoke_handler(tauri::generate_handler![
@@ -134,8 +130,6 @@ pub fn run() {
             media::clear_iso,
             media::list_media_candidates,
             health::read_disk_health,
-            bcd::read_boot_entries,
-            bcd::remove::remove_boot_entry,
             drivers::check_driver_backup,
             drivers::pick_backup_folder,
             drivers::export_drivers,

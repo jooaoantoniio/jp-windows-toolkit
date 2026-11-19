@@ -8,9 +8,9 @@ Aplicativo desktop para Windows voltado a técnicos de informática: preparaçã
 
 | Módulo | Funções | O que fazem |
 |---|---|---|
-| **A** Formatação | A1–A5 (sem A3 e A6, que passaram para C6 e B7). A aba tem o painel "Checklist pré-formatação" e o relatório do equipamento (TXT, salvo na pasta do último backup do usuário) | A1 abre as páginas oficiais da Microsoft (não baixa ISO). O Pendrive Virtual (D7, aba Úteis) identifica ISO e discos (**não grava**). C6 (Remover Boot, aba Manutenção) lê o BCD e remove UMA entrada por vez, só se passar em todas as proteções, com cópia de segurança do BCD antes (exige administrador). A4 exporta drivers (DISM) ou só o de rede para uso offline, e A5 copia as pastas do usuário: só cópia. B7 (Saúde do HD, aba Sistema) lê o S.M.A.R.T. |
+| **A** Formatação | A1, A2, A4 e A5 (a A6 passou para B7; o Remover Boot foi retirado do app). A aba tem o painel "Checklist pré-formatação" e o relatório do equipamento (TXT, salvo na pasta do último backup do usuário) | A1 abre as páginas oficiais da Microsoft (não baixa ISO). O Pendrive Virtual (D7, aba Úteis) identifica ISO e discos (**não grava**). A4 exporta drivers (DISM) ou só o de rede para uso offline, e A5 copia as pastas do usuário: só cópia. B7 (Saúde do HD, aba Sistema) lê o S.M.A.R.T. |
 | **B** Sistema | B1–B7 | Somente leitura: diagnóstico, dispositivos/drivers, programas instalados, licença, rede e eventos críticos. |
-| **C** Manutenção | C1–C6 | C1 mede, limpa e otimiza (confirmação e administrador). C2 consulta o BitLocker. C3 baixa o instalador oficial do AnyDesk (assinatura conferida). C4 consulta a licença, abre Ativação, pede ativação online oficial e troca Home → Pro. C5 identifica drivers de rede/vídeo/áudio e abre páginas oficiais. |
+| **C** Manutenção | C1–C5 | C1 mede, limpa e otimiza (confirmação e administrador). C2 consulta o BitLocker. C3 baixa o instalador oficial do AnyDesk (assinatura conferida). C4 consulta a licença, abre Ativação, pede ativação online oficial e troca Home → Pro. C5 identifica drivers de rede/vídeo/áudio e abre páginas oficiais. |
 | **D** Úteis | D1–D6 (sem D3; D8 virou modo do A4) | D1 instala 4 programas pelo winget (CCleaner também por instalador oficial). D2 Rufus, D4 CPU-Z e D5 HWMonitor: localizam, conferem a assinatura e abrem. D6 gera o relatório de bateria. |
 
 Programas de terceiros só são abertos com assinatura digital válida do fabricante, e nenhum instalador é ignorado quando o hash ou a assinatura não conferem.
@@ -148,7 +148,7 @@ Modelos para copiar:
 │   │   ├── index.ts          # Registro: id do cartão -> tela
 │   │   ├── formatacao/       # A1 Baixar ISOs (integrada: abre as páginas oficiais da Microsoft;
 │   │   │                     #   não baixa arquivos). A2 Pendrive Virtual: fase de identificação
-│   │   │                     #   (somente leitura; "Gravar" desabilitado). A3 (leitura e remoção de entradas do BCD), A4 (backup de
+│   │   │                     #   (somente leitura; "Gravar" desabilitado). A4 (backup de
 │   │   │                     #   drivers), A5 (backup do usuário), A6 (S.M.A.R.T.)
 │   │   ├── sistema/          # B1 Diagnóstico, B2 Dispositivos e Drivers, B3 Programas Instalados, B4 Licença do Windows, B5 Rede, B6 Eventos Críticos
 │   │   ├── manutencao/       # C1–C5: uma tela por função (limpeza, BitLocker, AnyDesk, ativação, drivers)
@@ -200,7 +200,7 @@ Modelos para copiar:
 ## Roadmap
 
 1. ✅ Estrutura, layout e console de logs
-2. ✅ Módulo A, Formatação (ISOs, pendrive, BCD, backups, S.M.A.R.T.)
+2. ✅ Módulo A, Formatação (ISOs, pendrive, backups, S.M.A.R.T.)
 3. ✅ Módulo B, Sistema (diagnóstico, dispositivos, programas, licença, rede, eventos)
 4. ✅ Módulo C, Manutenção (limpeza, BitLocker, AnyDesk, ativação, drivers)
 5. ✅ Módulo D, Úteis (programas de terceiros, bateria, driver de rede)

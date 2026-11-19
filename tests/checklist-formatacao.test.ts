@@ -29,7 +29,7 @@ console.log("--- Cartões da aba Formatação ---");
 const a = SECTIONS.find((s) => s.id === "formatacao")!;
 const ids = a.features.map((f) => f.id);
 check("SOMENTE os 6 cartões pedidos, na ordem", JSON.stringify(ids) === JSON.stringify(["backup-usuario", "backup-drivers", "programas-atalho", "bitlocker", "baixar-isos", "pendrive-instalacao"]));
-check("Remover Boot está em Manutenção, Saúde do HD em Sistema e o Pendrive Virtual em Úteis", [["manutencao", "remover-boot"], ["sistema", "saude-hd"], ["uteis", "pendrive-virtual"]].every(([s, id]) => SECTIONS.find((x) => x.id === s)!.features.some((f) => f.id === id)) && !ids.some((i) => ["remover-boot", "saude-hd", "pendrive-virtual"].includes(i)));
+check("Saúde do HD em Sistema, Pendrive Virtual em Úteis e Remover Boot removido do app", [["sistema", "saude-hd"], ["uteis", "pendrive-virtual"]].every(([s, id]) => SECTIONS.find((x) => x.id === s)!.features.some((f) => f.id === id)) && !SECTIONS.some((s) => s.features.some((f) => f.id === "remover-boot")) && !ids.some((i) => ["saude-hd", "pendrive-virtual"].includes(i)));
 const get = (id: string) => a.features.find((f) => f.id === id)!;
 check(
   "tags pedidas",

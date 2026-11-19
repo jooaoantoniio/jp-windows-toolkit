@@ -165,5 +165,9 @@ check("comando registrado: só read_disk_health", /health::read_disk_health/.tes
 check("permissões inalteradas (core:default)", JSON.stringify(JSON.parse(read("src-tauri/capabilities/default.json")).permissions) === '["core:default"]');
 check("nenhuma dependência npm nova", JSON.stringify(Object.keys(JSON.parse(read("package.json")).dependencies).sort()) === JSON.stringify(["@tauri-apps/api", "react", "react-dom"]));
 
+const hdPage = read("src/features/formatacao/SaudeHdPage.tsx");
+check("sem o exemplo de interface fictício", !/Exemplo de interface|EXAMPLE_DISK|showExample/.test(hdPage));
+check("legenda de estados recolhível (começa recolhida)", /<Panel title="Legenda de estados" icon="list" collapsible>/.test(hdPage));
+
 console.log(fail === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${fail} FALHA(S)`);
 process.exit(fail ? 1 : 0);

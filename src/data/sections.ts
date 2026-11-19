@@ -54,7 +54,6 @@ export const SECTIONS: Section[] = [
       { id: "anydesk", code: "C3", title: "Acesso Remoto (AnyDesk)", description: "AnyDesk incluído no app, download oficial e orientação de uso.", icon: "monitor", risk: "escrita", status: "disponivel", tags: ["offline", "internet"] },
       { id: "ativacao", code: "C4", title: "Ativar Windows", description: "Ativação digital oficial (HWID).", icon: "shield", risk: "escrita", status: "disponivel", tags: ["admin", "internet"] },
       { id: "buscar-drivers", code: "C5", title: "Buscar Drivers", description: "3DP Chip (Rede/Vídeo/Áudio).", icon: "chip", risk: "leitura", status: "disponivel", tags: ["internet", "offline"] },
-      { id: "remover-boot", code: "C6", title: "Remover Boot", description: "Gerenciar entradas de inicialização.", icon: "boot", risk: "critico", status: "disponivel", tags: ["admin", "disco"] },
     ],
   },
   {

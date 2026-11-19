@@ -63,4 +63,7 @@ check("motivo inválido é recusado", parseCleanupResult(withFail(1, [{ path: "x
 check("mais detalhes do que falhas é recusado", parseCleanupResult(withFail(0, [{ path: "x", reason: "other" }]), ids) === null);
 check("resposta sem a lista de detalhes é recusada", parseCleanupResult(withFail(0, undefined), ids) === null);
 
+const limpezaPage = readFileSync("src/features/manutencao/LimpezaTurboPage.tsx", "utf8");
+check("Pré-requisitos e Nunca incluídos recolhíveis (começam recolhidos)", /<Panel title="Pré-requisitos" icon="checkCircle" collapsible>/.test(limpezaPage) && /<Panel title="Nunca incluídos" icon="lock" collapsible>/.test(limpezaPage));
+
 process.exit(fail ? 1 : 0);

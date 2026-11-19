@@ -9,7 +9,6 @@ import { PendingAction } from "../../components/feature/PendingAction";
 import { readDiskHealth } from "../../health/api";
 import { HEALTH_STATUS, type DiskHealthStatus } from "../../health/assess";
 import { readDisks, type ReadState } from "../../health/reader";
-import type { DiskHealth } from "../../health/types";
 import { useSessionState } from "../../lib/sessionState";
 import { useLog } from "../../logging/LogProvider";
 import { DiskCard } from "./DiskCard";
@@ -19,39 +18,6 @@ import "./formatacao.css";
  * Disco FICTÍCIO usado só para visualizar o layout. É exibido com o selo "Exemplo · dados fictícios"
  * e nunca recebe avaliação de saúde.
  */
-const EXAMPLE_DISK: DiskHealth = {
-  number: 9,
-  model: "Disco de exemplo",
-  vendor: "Fabricante fictício",
-  sizeBytes: 512_110_190_592,
-  bus: "SATA",
-  mediaType: "SSD",
-  removable: false,
-  smart: {
-    status: "available",
-    source: "ata-smart",
-    predictFailure: false,
-    metrics: {
-      temperatureC: 38,
-      powerOnHours: 1250,
-      powerCycles: 310,
-      reallocatedSectors: 0,
-      pendingSectors: null,
-      uncorrectableSectors: null,
-      reportedUncorrectable: 0,
-      crcErrors: 0,
-      mediaErrors: null,
-      unsafeShutdowns: null,
-      percentageUsed: null,
-      availableSpare: null,
-      criticalWarning: null,
-    },
-    attributes: [],
-    detail: null,
-    errorCode: null,
-  },
-};
-
 const STATUS_ORDER: DiskHealthStatus[] = ["nao-verificado", "sem-alerta", "atencao", "critico", "nao-suportado", "sem-permissao", "erro"];
 
 export function SaudeHdPage() {
@@ -63,7 +29,6 @@ export function SaudeHdPage() {
   // "Lendo" fica só no componente: sair da tela durante a leitura não deixa a sessão presa em "carregando".
   const [read, setRead] = useSessionState<ReadState>("a6.read", { status: "never" });
   const [loading, setLoading] = useState(false);
-  const [showExample, setShowExample] = useState(false);
 
   const readNow = async () => {
     setLoading(true);
@@ -134,37 +99,16 @@ export function SaudeHdPage() {
         )}
       </Panel>
 
-      <div className="grid-2">
-        <Panel title="Legenda de estados" icon="list">
-          <ul className="legend-list">
-            {STATUS_ORDER.map((s) => (
-              <li key={s}>
-                <Badge kind={HEALTH_STATUS[s].kind}>{HEALTH_STATUS[s].label}</Badge>
-                <span>{HEALTH_STATUS[s].detail}</span>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-
-        <Panel title="Exemplo de interface" icon="monitor" badge={<Badge kind="example">Fictício</Badge>}>
-          <div className="stack">
-            <p className="text-dim text-small" style={{ margin: 0 }}>
-              Mostra como um disco é exibido. Os valores são inventados, marcados como exemplo e não recebem avaliação.
-            </p>
-            <label className="check-label">
-              <input
-                type="checkbox"
-                className="checkbox"
-                checked={showExample}
-                onChange={(e) => setShowExample(e.target.checked)}
-              />
-              Mostrar exemplo de interface
-            </label>
-          </div>
-        </Panel>
-      </div>
-
-      {showExample && <DiskCard disk={EXAMPLE_DISK} example />}
+      <Panel title="Legenda de estados" icon="list" collapsible>
+        <ul className="legend-list">
+          {STATUS_ORDER.map((s) => (
+            <li key={s}>
+              <Badge kind={HEALTH_STATUS[s].kind}>{HEALTH_STATUS[s].label}</Badge>
+              <span>{HEALTH_STATUS[s].detail}</span>
+            </li>
+          ))}
+        </ul>
+      </Panel>
     </div>
   );
 }

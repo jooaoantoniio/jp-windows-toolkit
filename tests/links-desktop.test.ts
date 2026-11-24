@@ -1,13 +1,13 @@
 // Abertura de links no desktop (plugin opener via comando Rust com lista fixa).
 import { readFileSync } from "node:fs";
-import { APP_CATALOG, validateAppLink } from "../src/data/appCatalog";
-import { ANYDESK_PAGE, validateAnydeskLink } from "../src/data/anydesk";
-import { DRIVER_VENDORS, validateDriverLink } from "../src/data/driverSources";
-import { SECTIONS } from "../src/data/sections";
-import { UTILITY_TOOLS } from "../src/data/utilityTools";
-import { WINDOWS_ISO_SOURCES } from "../src/data/windowsIsos";
-import { canOpenExternal, openExternalLink } from "../src/launchers/externalLinks";
-import { validateOfficialSource } from "../src/lib/validation/officialSource";
+import { APP_CATALOG, validateAppLink } from "../src/modules/uteis/data/appCatalog";
+import { ANYDESK_PAGE, validateAnydeskLink } from "../src/modules/manutencao/data/anydesk";
+import { DRIVER_VENDORS, validateDriverLink } from "../src/modules/manutencao/data/driverSources";
+import { SECTIONS } from "../src/core/registry";
+import { UTILITY_TOOLS } from "../src/core/catalog/utilityTools";
+import { WINDOWS_ISO_SOURCES } from "../src/modules/formatacao/data/windowsIsos";
+import { canOpenExternal, openExternalLink } from "../src/core/launchers/externalLinks";
+import { validateOfficialSource } from "../src/core/lib/validation/officialSource";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -17,7 +17,7 @@ const check = (n: string, c: boolean) => {
 const read = (p: string) => readFileSync(p, "utf8");
 
 console.log("--- Tabela do Rust = catálogo da interface ---");
-const rust = read("src-tauri/src/official_links.rs");
+const rust = read("src-tauri/src/shared/official_links.rs");
 const tableSrc = rust.slice(rust.indexOf("OFFICIAL_LINKS"), rust.indexOf("];", rust.indexOf("OFFICIAL_LINKS")));
 const rustLinks = new Map([...tableSrc.matchAll(/\("([a-z0-9-]+)",\s*"([^"]+)"\)/g)].map((m) => [m[1], m[2]]));
 const hostsSrc = rust.slice(rust.indexOf("ALLOWED_HOSTS"), rust.indexOf("];", rust.indexOf("ALLOWED_HOSTS")));
@@ -58,13 +58,13 @@ check("plugin fixado em =2.7.0", /tauri-plugin-opener = "=2\.7\.0"/.test(cargo))
 check("Rust abre sempre no navegador padrão (with = None)", /open_url\(url, None::<&str>\)/.test(rust));
 
 console.log("--- Escopo: aba D e A1 ---");
-const isos = read("src/features/formatacao/BaixarIsosPage.tsx");
+const isos = read("src/modules/formatacao/pages/BaixarIsosPage.tsx");
 check("A1 usa desktopLinkId = id da fonte (habilitado nesta etapa)", /desktopLinkId=\{source\.id\}/.test(isos));
-for (const f of ["PendriveVirtualPage", "BackupDriversPage", "BackupUsuarioPage", "SaudeHdPage"]) {
-  check(`${f} não abre links externos`, !read(`src/features/formatacao/${f}.tsx`).includes("ExternalLinkActions"));
+for (const f of ["uteis/pages/PendriveVirtualPage", "formatacao/pages/BackupDriversPage", "formatacao/pages/BackupUsuarioPage", "sistema/pages/SaudeHdPage"]) {
+  check(`${f} não abre links externos`, !read(`src/modules/${f}.tsx`).includes("ExternalLinkActions"));
 }
-check("telas da aba D (Pack Apps, Rufus e programas) usam desktopLinkId", ["PackAppsPage", "RufusPage", "ProgramPage"].every((f) => read(`src/features/uteis/${f}.tsx`).includes("desktopLinkId={app.id}")));
-check("interface envia só o identificador ao comando", /invoke<string>\("open_official_link", \{ id: desktopLinkId \}\)/.test(read("src/launchers/externalLinks.ts")));
+check("telas da aba D (Pack Apps, Rufus e programas) usam desktopLinkId", ["PackAppsPage", "RufusPage", "ProgramPage"].every((f) => read(`src/modules/uteis/pages/${f}.tsx`).includes("desktopLinkId={app.id}")));
+check("interface envia só o identificador ao comando", /invoke<string>\("open_official_link", \{ id: desktopLinkId \}\)/.test(read("src/core/launchers/externalLinks.ts")));
 
 console.log("--- Disponibilidade do botão ---");
 check("navegador: disponível sem identificador", canOpenExternal("browser"));

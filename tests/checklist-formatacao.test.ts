@@ -2,12 +2,12 @@
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { buildEquipmentReport, equipmentFileName } from "../src/checklist/report";
-import { CHECKLIST_ITEMS, computeItems, markChecklistDone, progress, resetChecklist, toggleChecklist, useChecklistState } from "../src/checklist/store";
-import { SECTIONS } from "../src/data/sections";
-import { findFeature, resolveFeature } from "../src/data/shortcuts";
-import { FEATURE_PAGES } from "../src/features";
-import { buildChips } from "../src/summary/chips";
+import { buildEquipmentReport, equipmentFileName } from "../src/modules/formatacao/checklist/report";
+import { CHECKLIST_ITEMS, computeItems, markChecklistDone, progress, resetChecklist, toggleChecklist, useChecklistState } from "../src/core/checklist/store";
+import { MODULES, SECTIONS } from "../src/core/registry";
+import { findFeature, resolveFeature } from "../src/core/registry/shortcuts";
+import { FEATURE_PAGES } from "../src/core/registry";
+import { buildChips } from "../src/core/summary/chips";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -86,12 +86,17 @@ resetChecklist();
 
 console.log("--- Ligação com as ferramentas ---");
 const has = (f: string, re: RegExp) => re.test(read(f));
-check("Backup Usuário conclui só sem falhas", has("src/features/formatacao/BackupUsuarioPage.tsx", /if \(r\.failed === 0\) markChecklistDone\("backup-usuario"\)/));
-check("Backup de Drivers (DISM) e driver de rede concluem 'Exportar drivers'", has("src/features/formatacao/BackupDriversPage.tsx", /markChecklistDone\("drivers"\)/) && has("src/features/formatacao/DriverRedeOffPanel.tsx", /markChecklistDone\("drivers"\)/));
-check("Programas: conclui ao SALVAR a lista; Licença: ao ler com sucesso", has("src/features/sistema/ProgramasInstaladosPage.tsx", /markChecklistDone\("programas"\)/) && has("src/features/sistema/LicencaWindowsPage.tsx", /markChecklistDone\("licenca"\)/));
-const panel = read("src/checklist/ChecklistPanel.tsx");
+check("Backup Usuário conclui só sem falhas", has("src/modules/formatacao/pages/BackupUsuarioPage.tsx", /if \(r\.failed === 0\) markChecklistDone\("backup-usuario"\)/));
+check("Backup de Drivers (DISM) e driver de rede concluem 'Exportar drivers'", has("src/modules/formatacao/pages/BackupDriversPage.tsx", /markChecklistDone\("drivers"\)/) && has("src/modules/formatacao/pages/DriverRedeOffPanel.tsx", /markChecklistDone\("drivers"\)/));
+check("Programas: conclui ao SALVAR a lista; Licença: ao ler com sucesso", has("src/modules/sistema/pages/ProgramasInstaladosPage.tsx", /markChecklistDone\("programas"\)/) && has("src/modules/sistema/pages/LicencaWindowsPage.tsx", /markChecklistDone\("licenca"\)/));
+const panel = read("src/modules/formatacao/checklist/ChecklistPanel.tsx");
 check("painel mostra 'X de 6' e barra de progresso acessível", /\{done\} de \{total\}/.test(panel) && /role="progressbar"/.test(panel));
-check("painel só na aba Formatação", /activeSection\.id === "formatacao" \? <ChecklistPanel/.test(read("src/App.tsx")));
+check(
+  "painel só na aba Formatação",
+  MODULES.filter((m) => m.aside).map((m) => m.id).join() === "formatacao" &&
+    /aside: ChecklistPanel/.test(read("src/modules/formatacao/module.ts")) &&
+    /aside=\{Aside \? <Aside onOpenTool=\{openToolById\} \/> : undefined\}/.test(read("src/core/App.tsx")),
+);
 
 console.log("--- Relatório do equipamento ---");
 const none = { snapshot: { status: "loading" }, health: { status: "loading" }, license: { status: "unavailable", reason: "x" }, bitlocker: { status: "loading" } } as any;
@@ -116,12 +121,12 @@ check(
   !/\b\d{6}-\d{6}-\d{6}\b/.test(text) &&
     !/[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}/.test(text) &&
     /não contém chave de produto, chave de recuperação/.test(text) &&
-    !/productKey|recoveryKey|RecoveryPassword/i.test(read("src/checklist/report.ts").replace(/\/\*[\s\S]*?\*\//g, "")),
+    !/productKey|recoveryKey|RecoveryPassword/i.test(read("src/modules/formatacao/checklist/report.ts").replace(/\/\*[\s\S]*?\*\//g, "")),
 );
 check("nome do arquivo seguro", equipmentFileName("PC/../x", new Date(2026, 0, 5)) === "Equipamento_PCx_2026-01-05.txt");
 
 console.log("--- Backend do relatório ---");
-const rust = read("src-tauri/src/userbackup/mod.rs");
+const rust = read("src-tauri/src/modules/formatacao/userbackup/mod.rs");
 const cmd = rust.slice(rust.indexOf("pub fn save_equipment_report"));
 check("grava na pasta do último backup (a interface não envia caminho)", /save_equipment_report\(state: tauri::State<'_, UserBackupState>, content: String, suggested_name: String\)/.test(rust) && /\.last_backup/.test(cmd));
 check("nunca substitui arquivo (create_new) e limita o tamanho", /create_new\(true\)/.test(rust) && /MAX_EQUIPMENT_REPORT_BYTES/.test(rust));

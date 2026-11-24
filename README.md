@@ -1,8 +1,8 @@
-# JP Windows Toolkit
+# Toolkit Técnico (JP Windows Toolkit)
 
-Aplicativo desktop para Windows voltado a técnicos de informática: preparação para formatação, diagnóstico, manutenção e backup de computadores.
+Aplicativo desktop para Windows voltado a técnicos de informática: preparação para formatação, diagnóstico, manutenção, programas úteis e impressoras. O nome exibido é **Toolkit Técnico**; o nome interno do projeto (pastas, identificador) continua `jp-windows-toolkit`.
 
-> **Status:** os 24 cartões dos módulos A a D têm função real no aplicativo desktop (no navegador, só a interface). O que altera o sistema pede confirmação e, quando precisa, administrador (a versão final sempre abre como administrador). O botão "Reiniciar PC" da barra lateral agenda o reinício em 30 segundos (cancelável).
+> **Status:** os 27 cartões dos módulos A a E têm função real no aplicativo desktop (no navegador, só a interface). O que altera o sistema pede confirmação e, quando precisa, administrador (a versão final sempre abre como administrador). O botão "Reiniciar PC" da barra lateral agenda o reinício em 30 segundos (cancelável).
 
 ### Estado das funções
 
@@ -12,6 +12,7 @@ Aplicativo desktop para Windows voltado a técnicos de informática: preparaçã
 | **B** Sistema | B1–B7 | Somente leitura: diagnóstico, dispositivos/drivers, programas instalados, licença, rede e eventos críticos. |
 | **C** Manutenção | C1–C5 | C1 mede, limpa e otimiza (confirmação e administrador). C2 consulta o BitLocker. C3 baixa o instalador oficial do AnyDesk (assinatura conferida). C4 consulta a licença, abre Ativação, pede ativação online oficial e troca Home → Pro. C5 identifica drivers de rede/vídeo/áudio e abre páginas oficiais. |
 | **D** Úteis | D1–D6 (sem D3; D8 virou modo do A4) | D1 instala 4 programas pelo winget (CCleaner também por instalador oficial). D2 Rufus, D4 CPU-Z e D5 HWMonitor: localizam, conferem a assinatura e abrem. D6 gera o relatório de bateria. |
+| **E** Impressoras | E1–E3 | E1 diagnostica (status, fila, ping e portas) e faz correções rápidas. E2 corrige em sequência (spooler, fila, modo offline, rede) com resumo. E3: reinstalar, porta/IP, drivers órfãos e erros 0x11b, 0x709 e 0xbcb. |
 
 Programas de terceiros só são abertos com assinatura digital válida do fabricante, e nenhum instalador é ignorado quando o hash ou a assinatura não conferem.
 
@@ -20,7 +21,7 @@ Programas de terceiros só são abertos com assinatura digital válida do fabric
 - [Tauri 2](https://tauri.app) (janela desktop + backend em Rust)
 - React 18 + TypeScript
 - Vite 5
-- CSS puro com variáveis (tema em `src/styles/theme.css`)
+- CSS puro com variáveis (tema em `src/core/styles/theme.css`)
 
 ## Pré-requisitos
 
@@ -81,113 +82,131 @@ A primeira compilação do Rust demora alguns minutos.
 | Script | Descrição |
 |---|---|
 | `npm run dev` | Servidor Vite na porta 1420 |
-| `npm run build` | Checa tipos e gera o frontend em `dist/` |
-| `npm run preview` | Serve o conteúdo de `dist/` |
+| `npm run build` | Checa tipos e gera a interface em `build/web/` |
+| `npm run preview` | Serve o conteúdo de `build/web/` |
 | `npm run typecheck` | Apenas checagem de tipos TypeScript |
 | `npm test` | Executa os testes de `tests/` (use `npm test -- nome` para filtrar) |
 | `npm run tauri:icon` | Gera os ícones em `src-tauri/icons/` |
 | `npm run tauri:dev` | Abre o app desktop em modo desenvolvimento (sem administrador) |
 | `npm run dev:admin` | Abre o app desktop em desenvolvimento **como administrador** (pede o UAC) |
 | `npm run tauri:build` | Gera o instalador (NSIS) em `src-tauri/target/release/bundle/` |
+| `npm run release` | O mesmo que `build.bat` (versão final em `dist/`) |
+| `npm run version:sync -- 1.2.0` | Muda a versão em todos os arquivos (sem gerar o build) |
 
-## Gerar o .exe (versão final)
+## Gerar uma nova versão (.exe)
+
+Um comando só, na raiz do projeto (ou dois cliques no arquivo):
 
 ```powershell
-npm install            # só na primeira vez
-npm run tauri build
+.\build.bat                    # versão atual do package.json
+.\build.bat -Version 1.2.0     # muda a versão e gera
+.\build.bat -SkipModules       # só o completo e o instalador (bem mais rápido)
 ```
 
-A primeira compilação leva alguns minutos. Os arquivos ficam em `src-tauri/target/release/`:
+O `build.bat` sincroniza a versão, roda os testes e a checagem de tipos, compila e salva em **`dist/`**:
 
 | Arquivo | O que é |
 |---|---|
-| `jp-windows-toolkit.exe` | O programa. Abre sempre como administrador (o Windows pede o UAC). |
-| `bundle/nsis/JP Windows Toolkit_0.1.0_x64-setup.exe` | Instalador do programa. |
+| `Toolkit Técnico <versão> (64 bits).exe` | Executável **único**, sem instalar. Pede administrador ao abrir e já leva o WebView2 (funciona sem internet). |
+| `Toolkit Técnico <versão> - Instalador.exe` | Instalador (NSIS, em português) para Arquivos de Programas, com atalho na Área de Trabalho e no Menu Iniciar. |
+| `Formatacao.exe`, `Sistema.exe`, `Manutencao.exe`, `Uteis.exe`, `Impressoras.exe` | Executável único de **um módulo** (só ele no menu), um para cada pasta de `src/modules`. Mesmo core e mesma versão; pede administrador. Versão **leve** (~10 MB; Manutenção ~23 MB): leva só o instalador pequeno do WebView2, que **precisa de internet** se o PC não tiver o WebView2 (Windows 11 e Windows 10 atualizados já têm). |
+| `SHA256 <versão>.txt` | Hash de todos os arquivos, para conferir depois de copiar. |
 
-Uma cópia dos dois é guardada em `release/` na raiz do projeto (pasta ignorada pelo Git). Como o executável não tem certificado de código, o Windows mostra "editor desconhecido" no UAC e pode avisar no SmartScreen.
+- **Versão:** a fonte única é o campo `version` do `package.json`. O `scripts/sync-version.mjs` copia para `tauri.conf.json`, `src-tauri/Cargo.toml` e `launcher/Cargo.toml`, e a interface lê direto do `package.json`. Um teste (`tests/release-build.test.ts`) falha se algum arquivo ficar diferente.
+- **Nome, ícone e versão no arquivo:** vêm de `tauri.conf.json` (`productName`, `icon/icon.ico`) e de `launcher/build.rs` (executável único). O `build.bat` confere o nome e a versão gravados nos dois `.exe`.
+- **Administrador:** o manifesto `requireAdministrator` é embutido no app (`src-tauri/build.rs`) e no executável único (`launcher/build.rs`).
+- A primeira compilação leva alguns minutos. Como o executável não tem certificado de código, o Windows mostra "editor desconhecido" no UAC e pode avisar no SmartScreen.
+- **Um .exe por módulo:** é o mesmo app compilado com `VITE_TOOLKIT_MODULES=<pasta>`, que define quais módulos aparecem no menu (`src/core/registry/index.ts`). As telas dos outros módulos continuam no pacote, fora do menu, para que os atalhos e o checklist funcionem (ex.: na Formatação, Programas Instalados, Rufus, BitLocker e Licença). O backend é o mesmo em todos. Um módulo novo em `src/modules` ganha o próprio .exe automaticamente. Para gerar só um: `powershell -File scripts\build-portable.ps1 -Edition sistema -EditionName Sistema -OutName Sistema` (sai em `release/`).
+- **Tamanho dos módulos:** o .exe completo leva o instalador offline do WebView2 (~205 MB) para abrir em PC sem internet; os módulos usam o instalador pequeno oficial (`-OnlineWebView2`, ~2 MB). AnyDesk e 3DP Chip (~14 MB, feature `embedded-programs` do Rust) só entram no completo e nos módulos que usam o `EmbeddedProgramPanel` (hoje só a Manutenção); nos outros o app é compilado com `--no-default-features`. O perfil `release` do Rust é otimizado para tamanho (`opt-level = "s"`, LTO, `strip`).
+- Cada edição recompila o app (a interface fica embutida no binário e o LTO deixa a compilação mais lenta), por isso o build completo leva cerca de 30 minutos. Depois de mudar o `Cargo.toml`, a primeira compilação refaz todas as dependências.
+- Outras variantes continuam disponíveis: `npm run build:portable` gera em `release/` o executável único de 32 **e** 64 bits.
 
 ## Como alterar ou adicionar uma função
 
 O código é todo aberto: a interface (React + TypeScript) fica em `src/` e o backend (Rust) em `src-tauri/src/`. Para testar enquanto mexe, use `npm run dev:admin` (abre o app como administrador; o que você muda na interface aparece na hora).
 
-Para **acrescentar uma função**:
+Cada aba do menu lateral é um **módulo** isolado em `src/modules/<módulo>/`, com um `module.ts` que diz nome, ícone, tecla de atalho (A–E), cartões e telas. O app encontra os módulos sozinho (`src/core/registry/index.ts`, via `import.meta.glob`): **adicionar uma aba é criar a pasta com o `module.ts`; remover é apagar a pasta**. O contador de ferramentas do menu e a tecla de atalho saem do próprio `module.ts`.
 
-1. **Cartão:** inclua o item em `src/data/sections.ts` (id, código, título, ícone, impacto e status).
-2. **Tela:** crie o componente em `src/features/<módulo>/` e registre-o em `src/features/index.ts` (id do cartão → tela).
-3. **Backend, se precisar do Windows:** crie `src-tauri/src/<nome>/mod.rs`, declare `mod <nome>;` em `lib.rs` e registre o comando em `generate_handler!`. Regras do projeto: o comando recebe só ids ou valores simples; caminhos, endereços e comandos ficam fixos no Rust; nada é executado por shell.
-4. **Ponte com a interface:** `src/<nome>/api.ts` chama o comando (`invoke`) e valida a resposta antes de exibir.
-5. **Testes:** `tests/*.test.ts` (TypeScript) e `#[cfg(test)]` no Rust.
+Para **acrescentar uma função** a um módulo:
+
+1. **Cartão:** inclua o item em `features` no `src/modules/<módulo>/module.ts` (id, código, título, ícone, impacto e status). Um cartão com `opens: "<id>"` é atalho para a ferramenta de outro módulo.
+2. **Tela:** crie o componente em `src/modules/<módulo>/pages/` e registre-o em `pages` no mesmo `module.ts` (id do cartão → tela).
+3. **Backend, se precisar do Windows:** crie `src-tauri/src/modules/<módulo>/<nome>/mod.rs`, declare `pub mod <nome>;` em `src-tauri/src/modules/<módulo>/mod.rs`, inclua-o no `use modules::<módulo>::{…}` do `lib.rs` e registre o comando em `generate_handler!`. Regras do projeto: o comando recebe só ids ou valores simples; caminhos, endereços e comandos ficam fixos no Rust; nada é executado por shell.
+4. **Ponte com a interface:** `src/modules/<módulo>/<nome>/api.ts` chama o comando (`invoke`) e valida a resposta antes de exibir.
+5. **Testes:** `tests/*.test.ts` (TypeScript) e `#[cfg(test)]` no Rust. O `tests/registry.test.ts` confere que um módulo não importa outro.
 6. **Conferir:** `npm run typecheck`, `npm test` e, em `src-tauri`, `cargo test --lib`.
+
+Se algo passa a ser usado por **mais de um módulo**, ele vai para `src/core/` (interface) ou `src-tauri/src/shared/` (backend).
 
 Modelos para copiar:
 
 | Se a função é... | Copie de |
 |---|---|
-| abrir um programa de terceiros, conferindo a assinatura | `src-tauri/src/appkit/` + `src/features/uteis/ProgramPage.tsx` |
-| baixar um instalador oficial | `src-tauri/src/installer_download.rs` |
-| gerar um arquivo numa pasta escolhida | `src-tauri/src/battery/` + `src/features/uteis/BateriaInfoPage.tsx` |
-| uma ação perigosa (confirmação, cópia de segurança, proteções) | `src-tauri/src/bcd/remove.rs` + `src/features/formatacao/RemoverBootPage.tsx` |
-| só ler dados do Windows | `src-tauri/src/license/` + `src/features/sistema/LicencaWindowsPage.tsx` |
+| abrir um programa de terceiros, conferindo a assinatura | `src-tauri/src/modules/uteis/appkit/` + `src/modules/uteis/pages/ProgramPage.tsx` |
+| baixar um instalador oficial | `src-tauri/src/shared/installer_download.rs` |
+| gerar um arquivo numa pasta escolhida | `src-tauri/src/modules/uteis/battery/` + `src/modules/uteis/pages/BateriaInfoPage.tsx` |
+| uma ação com confirmação e correções em sequência | `src-tauri/src/modules/impressoras/printers/` + `src/modules/impressoras/pages/` |
+| só ler dados do Windows | `src-tauri/src/modules/sistema/license/` + `src/modules/sistema/pages/LicencaWindowsPage.tsx` |
 
 ## Estrutura
 
 ```
+├── build.bat                 # Gera uma nova versão em dist/ (ver "Gerar uma nova versão")
 ├── index.html
 ├── tests/                    # Testes automatizados (*.test.ts), executados por "npm test"
-├── scripts/run-tests.mjs     # Executor dos testes (usa o esbuild do Vite; sem dependências extras)
+├── scripts/
+│   ├── build-release.ps1     # Chamado pelo build.bat: versão, testes, .exe único (64 bits) e instalador
+│   ├── build-portable.ps1    # Executável único (app + lançador + WebView2) em release/
+│   ├── sync-version.mjs      # Copia a versão do package.json para Tauri e Cargo
+│   └── run-tests.mjs         # Executor dos testes (esbuild do Vite; entende o import.meta.glob)
 ├── app-icon.png              # Ícone-fonte (logotipo JP, 1024x1024) (gerar com npm run tauri:icon)
-├── src/
+├── src/                      # Interface (React + TypeScript)
 │   ├── main.tsx              # Ponto de entrada React
-│   ├── App.tsx               # Estado global e composição da tela
-│   ├── components/
-│   │   ├── layout/           # AppShell, Sidebar, TopBar
-│   │   ├── cards/            # FeatureCard, FeatureGrid
-│   │   ├── common/           # Icon, Toast, ConfirmDialog (reservado p/ ações críticas)
-│   │   └── feature/          # Blocos das telas: Panel, Notice, Badge, PendingAction, DestinationField...
-│   ├── features/
-│   │   ├── index.ts          # Registro: id do cartão -> tela
-│   │   ├── formatacao/       # A1 Baixar ISOs (integrada: abre as páginas oficiais da Microsoft;
-│   │   │                     #   não baixa arquivos). A2 Pendrive Virtual: fase de identificação
-│   │   │                     #   (somente leitura; "Gravar" desabilitado). A4 (backup de
-│   │   │                     #   drivers), A5 (backup do usuário), A6 (S.M.A.R.T.)
-│   │   ├── sistema/          # B1 Diagnóstico, B2 Dispositivos e Drivers, B3 Programas Instalados, B4 Licença do Windows, B5 Rede, B6 Eventos Críticos
-│   │   ├── manutencao/       # C1–C5: uma tela por função (limpeza, BitLocker, AnyDesk, ativação, drivers)
-│   │   └── uteis/            # D1 Pack Apps, D2 Rufus, D4 CPU-Z, D5 HWMonitor (programas de terceiros), D6 Bateria Info
-│   ├── apps/                 # Detecção de programas instalados (instalado / disponível / não verificado)
-│   ├── media/                # A2: tipos, validação, chamadas e regras de revisão (sem gravação)
-│   ├── launchers/            # Abertura de links externos validados por domínio
-│   ├── system/               # Camada de acesso ao sistema: tipos, provedores, hook de coleta
-│   ├── operations/           # Operações assíncronas: estados, progresso, cancelamento, erros
-│   │                         #   e contrato previsto com o backend (backendContract.ts)
-│   ├── views/                # SectionView (grade de cartões), FeatureView (moldura das telas)
-│   ├── data/                 # sections.ts, windowsIsos.ts, maintenanceActions.ts, cleanupPlan.ts,
-│   │                         #   appCatalog.ts (páginas oficiais), utilityTools.ts
-│   ├── lib/validation/       # Validações locais: fonte oficial (URL) e pasta de destino
-│   ├── logging/
-│   │   ├── LogProvider.tsx   # Estado dos logs + hooks useLog() / useLogEntries()
-│   │   ├── levels.ts         # Níveis, etiquetas e formatação (fonte única)
-│   │   └── backendBridge.ts  # Escuta eventos "toolkit:log" vindos do Rust
-│   ├── lib/runtime.ts        # Detecção Tauri x navegador e chamadas ao backend
-│   ├── styles/               # theme.css (tokens) e global.css
-│   └── types/                # Tipos compartilhados
-└── src-tauri/
-    ├── Cargo.toml
-    ├── tauri.conf.json
-    ├── capabilities/default.json  # Permissões mínimas (core:default)
-    └── src/                  # main.rs, lib.rs (comandos "ping", "get_system_drive", "get_system_snapshot",
-                              #   "open_official_link"), logging.rs (contrato de logs),
-                              #   media/ (A2: seleção/inspeção de ISO e identificação de discos,
-                              #   somente leitura; NENHUMA operação de gravação),
-                              #   official_links.rs (lista fixa de páginas oficiais da aba D; plugin opener
-                              #   usado só pelo Rust, sem permissões "opener:*" para a interface),
-                              #   system_drive.rs (unidade do Windows),
-                              #   system/ (leitura da aba B: registro, memória, discos, unidades, rede;
-                              #   somente leitura, sem administrador, sem número de série nem MAC)
+│   ├── core/                 # Tudo o que é compartilhado entre os módulos
+│   │   ├── App.tsx           # Estado global, atalhos A–E, reinício do PC e composição da tela
+│   │   ├── registry/         # Registro automático dos módulos (index.ts), defineModule (module.ts),
+│   │   │                     #   busca, atalhos entre módulos e etiquetas dos cartões
+│   │   ├── components/       # layout/ (AppShell, Sidebar, TopBar, busca), cards/, common/, feature/
+│   │   ├── views/            # SectionView (grade de cartões), FeatureView (moldura das telas)
+│   │   ├── styles/           # theme.css (tokens), global.css e pages/ (estilos usados pelas telas)
+│   │   ├── logging/          # Logs da interface e ponte com os eventos "toolkit:log" do Rust
+│   │   ├── lib/              # runtime (Tauri x navegador), validações, formatação, estado da sessão
+│   │   ├── operations/       # Operações assíncronas: estados, progresso, cancelamento, erros
+│   │   ├── summary/          # Barra de resumo da máquina e privilégio de administrador
+│   │   ├── services/         # Leituras usadas por vários módulos: system, health, license, bitlocker,
+│   │   │                     #   programs, devices, drivers (pastas de destino), apps
+│   │   ├── catalog/          # Especificações das funções de Manutenção e Úteis
+│   │   ├── checklist/        # Estado do checklist pré-formatação (marcado por telas de A e B)
+│   │   ├── embedded/         # Programas incluídos no app (AnyDesk, 3DP Chip)
+│   │   ├── launchers/        # Abertura de links externos validados por domínio
+│   │   ├── power/            # Reiniciar PC (botão da barra lateral)
+│   │   ├── licensing/        # Reservado para a licença por chave do app (ainda não implementada)
+│   │   └── types/            # Tipos compartilhados
+│   └── modules/              # Um módulo por aba do menu lateral; cada um com module.ts + pages/
+│       ├── formatacao/       # A — Backup Usuário, Backup de Drivers, Baixar ISOs (+ atalhos);
+│       │                     #   checklist/ (painel e relatório do equipamento), userbackup/, netdriver/
+│       ├── sistema/          # B — B1 a B7 (diagnóstico, dispositivos, programas, licença, rede, eventos, S.M.A.R.T.)
+│       ├── manutencao/       # C — limpeza, BitLocker, AnyDesk, ativação, buscar drivers
+│       ├── uteis/            # D — Pack Apps, Rufus, Pendrive Virtual, CPU-Z, HWMonitor, Bateria
+│       └── impressoras/      # E — diagnóstico, correção automática e correções avançadas
+├── src-tauri/                # Backend (Rust)
+│   ├── tauri.conf.json       # Nome, versão, janela, ícone e instalador (NSIS)
+│   ├── build.rs              # Manifesto requireAdministrator (versão final)
+│   ├── windows/hooks.nsh     # Instalador: atalho na Área de Trabalho
+│   ├── capabilities/default.json  # Permissões mínimas (core:default)
+│   └── src/
+│       ├── lib.rs            # Registro dos comandos (generate_handler!)
+│       ├── shared/           # Usado por vários módulos: ps, logging, system, system_drive, drivers,
+│       │                     #   media, devices, bitlocker, netdiag, downloads, programas incluídos, power…
+│       └── modules/          # formatacao/, sistema/, manutencao/, uteis/, impressoras/ (espelha src/modules)
+├── launcher/                 # Lançador do executável único (escolhe 32/64 bits e instala o WebView2)
+├── build/web/                # Interface compilada (gerada; fora do Git)
+└── dist/                     # Versões finais geradas pelo build.bat (fora do Git)
 ```
 
 ## Navegação
 
-- Menu lateral **[A] Formatação**, **[B] Sistema**, **[C] Manutenção**, **[D] Úteis**. As teclas `A`–`D` também trocam de módulo.
+- Menu lateral **[A] Formatação**, **[B] Sistema**, **[C] Manutenção**, **[D] Úteis**, **[E] Impressoras** (gerado a partir de `src/modules/*/module.ts`). As teclas `A`–`E` também trocam de módulo.
 - Cartões em **ciano** são funções comuns; cartões em **roxo** são funções críticas (boot, partições, serviços). O rodapé de cada cartão indica o impacto (somente leitura, altera arquivos, crítico).
 - O app não tem mais o console inferior de eventos; os resultados aparecem nas próprias telas. Os eventos continuam sendo registrados internamente (módulo `logging`).
 

@@ -10,6 +10,20 @@ edition = "2021"
 name = "jp_windows_toolkit_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
+[features]
+default = ["embedded-programs"]
+# AnyDesk e 3DP Chip dentro do binário (~14 MB). Só o app completo e o módulo Manutenção usam; os .exe dos
+# outros módulos são compilados com --no-default-features (ver scripts/build-portable.ps1).
+embedded-programs = []
+
+[profile.release]
+# Binário menor sem mudar o funcionamento: otimização para tamanho, LTO, uma unidade de código e sem símbolos.
+# (panic continua "unwind", como antes.)
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

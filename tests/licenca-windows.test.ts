@@ -3,14 +3,14 @@
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { FeatureContext } from "../src/components/feature/FeatureContext";
-import { SECTIONS } from "../src/data/sections";
-import { FEATURE_PAGES } from "../src/features";
-import { LicencaWindowsPage } from "../src/features/sistema/LicencaWindowsPage";
-import { readLicense, type LicenseResult } from "../src/license/api";
-import { buildLicenseReport, formatTips, hex, licenseFileName, loadLicense, remainingText, statusDetail, type LicenseLogger } from "../src/license/view";
-import { parseLicense } from "../src/license/validate";
-import { LogProvider } from "../src/logging/LogProvider";
+import { FeatureContext } from "../src/core/components/feature/FeatureContext";
+import { SECTIONS } from "../src/core/registry";
+import { FEATURE_PAGES } from "../src/core/registry";
+import { LicencaWindowsPage } from "../src/modules/sistema/pages/LicencaWindowsPage";
+import { readLicense, type LicenseResult } from "../src/core/services/license/api";
+import { buildLicenseReport, formatTips, hex, licenseFileName, loadLicense, remainingText, statusDetail, type LicenseLogger } from "../src/core/services/license/view";
+import { parseLicense } from "../src/core/services/license/validate";
+import { LogProvider } from "../src/core/logging/LogProvider";
 
 let fail = 0;
 const check = (n: string, c: boolean, detail = "") => {
@@ -108,7 +108,7 @@ check("navegador: explica que só funciona no desktop", plain.includes("apenas n
 check("sem leitura: copiar/salvar e orientações não aparecem", !plain.includes("Copiar resumo") && !plain.includes("Antes de formatar"));
 
 console.log("--- Código: segurança ---");
-const rustFiles = ["mod", "parse", "win"].map((f) => read(`src-tauri/src/license/${f}.rs`).replace(/\r\n/g, "\n"));
+const rustFiles = ["mod", "parse", "win"].map((f) => read(`src-tauri/src/modules/sistema/license/${f}.rs`).replace(/\r\n/g, "\n"));
 // Código de produção, sem comentários (eles podem citar o que o código NÃO faz).
 const rustCode = rustFiles
   .map((x) => x.split("#[cfg(test)]\nmod tests")[0])

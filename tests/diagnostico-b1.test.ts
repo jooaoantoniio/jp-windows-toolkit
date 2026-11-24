@@ -2,15 +2,15 @@
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { FeatureContext } from "../src/components/feature/FeatureContext";
-import { SECTIONS } from "../src/data/sections";
-import { DiagnosticoSistemaPage } from "../src/features/sistema/DiagnosticoSistemaPage";
-import { LogProvider } from "../src/logging/LogProvider";
-import { demoProvider } from "../src/system/providers";
-import { buildReport, formatUptime, groupNetwork, isApipa, reportFileName } from "../src/system/report";
-import { copyReport, saveReport } from "../src/system/reportApi";
-import type { NetworkInterface, SystemSnapshot } from "../src/system/types";
-import { parseSystemSnapshot } from "../src/system/validate";
+import { FeatureContext } from "../src/core/components/feature/FeatureContext";
+import { SECTIONS } from "../src/core/registry";
+import { DiagnosticoSistemaPage } from "../src/modules/sistema/pages/DiagnosticoSistemaPage";
+import { LogProvider } from "../src/core/logging/LogProvider";
+import { demoProvider } from "../src/core/services/system/providers";
+import { buildReport, formatUptime, groupNetwork, isApipa, reportFileName } from "../src/core/services/system/report";
+import { copyReport, saveReport } from "../src/core/services/system/reportApi";
+import type { NetworkInterface, SystemSnapshot } from "../src/core/services/system/types";
+import { parseSystemSnapshot } from "../src/core/services/system/validate";
 
 let fail = 0;
 const check = (n: string, c: boolean, detail = "") => {
@@ -98,8 +98,8 @@ for (const t of ["Placa de vídeo", "Tempo ligado", "Bateria", "Resumo para a or
 check("copiar e salvar desabilitados sem dados reais", /<button[^>]*disabled=""[^>]*>.*?Copiar resumo/.test(html) && /<button[^>]*disabled=""[^>]*>.*?Salvar como \.txt/.test(html));
 
 console.log("--- Código: segurança ---");
-const hw = read("src-tauri/src/system/hardware.rs").replace(/\r\n/g, "\n").split("#[cfg(test)]\nmod tests")[0];
-const rep = read("src-tauri/src/system/report.rs").replace(/\r\n/g, "\n").split("#[cfg(test)]\nmod tests")[0];
+const hw = read("src-tauri/src/shared/system/hardware.rs").replace(/\r\n/g, "\n").split("#[cfg(test)]\nmod tests")[0];
+const rep = read("src-tauri/src/shared/system/report.rs").replace(/\r\n/g, "\n").split("#[cfg(test)]\nmod tests")[0];
 for (const bad of ["Command::new", "RegSetValue", "RegDeleteKey", "remove_file", "remove_dir", "ShellExecute", "SerialNumber"]) {
   check(`hardware.rs não usa ${bad}`, !hw.includes(bad));
 }

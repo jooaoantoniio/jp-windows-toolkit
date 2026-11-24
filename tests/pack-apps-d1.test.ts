@@ -1,10 +1,10 @@
 // D1 — Pack Apps: tabela de pacotes igual no Rust e na interface, detecção pelo inventário, validação da resposta e segurança.
 import { readFileSync } from "node:fs";
-import { APP_CATALOG } from "../src/data/appCatalog";
-import { findInstalled, PACK_APPS, PACK_INSTALLER_SIGNERS, WINGET_PACKAGES } from "../src/data/packApps";
-import { UTILITY_TOOLS } from "../src/data/utilityTools";
-import { parsePackDownload, parsePackResult } from "../src/packapps/api";
-import type { ProgramInfo } from "../src/programs/types";
+import { APP_CATALOG } from "../src/modules/uteis/data/appCatalog";
+import { findInstalled, PACK_APPS, PACK_INSTALLER_SIGNERS, WINGET_PACKAGES } from "../src/modules/uteis/data/packApps";
+import { UTILITY_TOOLS } from "../src/core/catalog/utilityTools";
+import { parsePackDownload, parsePackResult } from "../src/modules/uteis/packapps/api";
+import type { ProgramInfo } from "../src/core/services/programs/types";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -14,7 +14,7 @@ const check = (n: string, c: boolean) => {
 const read = (p: string) => readFileSync(p, "utf8");
 
 // Tabela: Rust = interface = programas do cartão D1
-const rust = read("src-tauri/src/packapps/mod.rs").split("#[cfg(test)]")[0];
+const rust = read("src-tauri/src/modules/uteis/packapps/mod.rs").split("#[cfg(test)]")[0];
 const table = rust.slice(rust.indexOf("const PACKAGES"), rust.indexOf("];", rust.indexOf("const PACKAGES")));
 const rustPairs = [...table.matchAll(/\("([a-z]+)",\s*"([A-Za-z0-9.-]+)"\)/g)].map((m) => `${m[1]}=${m[2]}`);
 check("pacotes do Rust = pacotes da interface (D1 + Rufus do D2)", JSON.stringify(rustPairs) === JSON.stringify(WINGET_PACKAGES.map((p) => `${p.appId}=${p.wingetId}`)));
@@ -54,7 +54,7 @@ check("o instalador oficial só roda com assinatura confiável", code.includes("
 check("o download passa pelo módulo comum com conferência de assinatura", code.includes("installer_download::download(spec)"));
 check("só o CCleaner tem instalador alternativo", /"ccleaner" => Some\(&CCLEANER_INSTALLER\)/.test(code) && (code.match(/=> Some\(&/g) ?? []).length === 1);
 check("assinantes do CCleaner: Rust = interface", /CCLEANER_SIGNERS: \[&str; 2\] = \["Gen Digital Inc\.", "Piriform Software Ltd"\]/.test(code) && JSON.stringify(PACK_INSTALLER_SIGNERS.ccleaner) === JSON.stringify(["Gen Digital Inc.", "Piriform Software Ltd"]));
-check("a interface envia só o id ao baixar e executar o instalador", /invoke<unknown>\("download_pack_installer", \{ id \}\)/.test(read("src/packapps/api.ts")) && /invoke<unknown>\("run_pack_installer", \{ id \}\)/.test(read("src/packapps/api.ts")));
+check("a interface envia só o id ao baixar e executar o instalador", /invoke<unknown>\("download_pack_installer", \{ id \}\)/.test(read("src/modules/uteis/packapps/api.ts")) && /invoke<unknown>\("run_pack_installer", \{ id \}\)/.test(read("src/modules/uteis/packapps/api.ts")));
 check("não ignora a verificação de hash nem usa o winget com argumentos perigosos", !/ignore-security-hash|--force|--override|--custom/.test(code));
 
 // Instalador oficial: validação da resposta
@@ -67,10 +67,10 @@ check("tamanho inválido é recusado", parsePackDownload({ ...dlOk, bytes: 0 }, 
 check("campo extra não chega à interface", !("token" in (parsePackDownload({ ...dlOk, token: "x" }, "ccleaner") ?? {})));
 check("o winget é chamado pelo caminho completo (WindowsApps)", code.includes('join("winget.exe")') && code.includes("WindowsApps"));
 check("não ignora a verificação de hash do winget", !/ignore-security-hash|--force|--override|--custom/.test(code));
-check("a interface envia só ids ao comando", /invoke<unknown>\("install_pack", \{ ids \}\)/.test(read("src/packapps/api.ts")));
+check("a interface envia só ids ao comando", /invoke<unknown>\("install_pack", \{ ids \}\)/.test(read("src/modules/uteis/packapps/api.ts")));
 
 // Interface
-const page = read("src/features/uteis/PackAppsPage.tsx");
+const page = read("src/modules/uteis/pages/PackAppsPage.tsx");
 check("instalar pede confirmação", page.includes("<ConfirmDialog") && page.includes("setConfirm(true)"));
 check("só instala o que está marcado e não instalado", /stateOf\(p\.appId\)\?\.installed === false/.test(page));
 check("sem verificação nada é oferecido para instalar", page.includes("st === null"));

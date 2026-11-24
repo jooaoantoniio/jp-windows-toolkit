@@ -1,9 +1,9 @@
 // D8 — Driver Rede Off: validação das respostas do backend e garantias de segurança (só cópia, só pacotes oemNN.inf,
 // administrador e destino validados no backend, nada removido ou instalado).
 import { readFileSync } from "node:fs";
-import { SECTIONS } from "../src/data/sections";
-import { UTILITY_TOOLS } from "../src/data/utilityTools";
-import { parseNetDriverReport, parseNetExportResult } from "../src/netdriver/api";
+import { SECTIONS } from "../src/core/registry";
+import { UTILITY_TOOLS } from "../src/core/catalog/utilityTools";
+import { parseNetDriverReport, parseNetExportResult } from "../src/modules/formatacao/netdriver/api";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -35,18 +35,18 @@ check("pacote exportado fora do formato oemNN.inf é recusado", parseNetExportRe
 check("pasta vazia ou lista vazia é recusada", parseNetExportResult({ ...done, folder: " " }) === null && parseNetExportResult({ ...done, drivers: [] }) === null);
 
 // Backend
-const code = noComments(read("src-tauri/src/netdriver/mod.rs").split("#[cfg(test)]")[0]);
+const code = noComments(read("src-tauri/src/modules/formatacao/netdriver/mod.rs").split("#[cfg(test)]")[0]);
 const executable = code.split(NL).filter((l) => !l.includes("s.push_str")).join(NL);
 check("só o pnputil do Windows, com /export-driver", (code.match(/Command::new/g) ?? []).length === 1 && code.includes('"pnputil.exe"') && code.includes('"/export-driver"'));
 check("nada é removido, desinstalado ou instalado", !/\/delete-driver|\/uninstall|\/disable-device|powershell|cmd\.exe|remove_dir|remove_file/.test(executable) && !/arg\("\/add-driver"\)|arg\("\/install"\)/.test(executable));
 check("só pacotes oemNN.inf, revalidados antes do pnputil", code.includes("is_third_party_inf(&d.inf)") && code.includes("fn is_third_party_inf"));
 check("exige administrador e valida o destino no backend", code.includes("ELEVATION_REQUIRED") && code.includes("check_destination("));
 check("grava só em subpasta nova do destino", code.includes("create_backup_folder(") && code.includes('stamped_name("DriverRede"'));
-check("a interface não envia nome de pacote nem caminho de abertura", /invoke<unknown>\("export_network_drivers", \{ destination \}\)/.test(read("src/netdriver/api.ts")) && /invoke<unknown>\("open_netdriver_folder"\)/.test(read("src/netdriver/api.ts")));
+check("a interface não envia nome de pacote nem caminho de abertura", /invoke<unknown>\("export_network_drivers", \{ destination \}\)/.test(read("src/modules/formatacao/netdriver/api.ts")) && /invoke<unknown>\("open_netdriver_folder"\)/.test(read("src/modules/formatacao/netdriver/api.ts")));
 check("'Abrir pasta' só abre a pasta da última exportação", /fn open_netdriver_folder\(app: AppHandle, state/.test(code));
 
 // Tela e especificação
-const page = read("src/features/formatacao/DriverRedeOffPanel.tsx");
+const page = read("src/modules/formatacao/pages/DriverRedeOffPanel.tsx");
 check("exportar pede confirmação", page.includes("<ConfirmDialog") && page.includes("setConfirm(true)"));
 check("exportar só fica disponível com destino válido, pacote de terceiros e administrador", /const canExport = desktop && dest\.valid && thirdParty\.length > 0 && elevated !== false && busy === null/.test(page));
 check("avisa quando o destino está na unidade do Windows", page.includes("check.onSystemDrive") && /unidade do Windows/.test(page));

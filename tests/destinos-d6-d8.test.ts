@@ -1,6 +1,6 @@
 // Testes isolados da validação de destino usada por D6 (Bateria Info) e D8 (Driver Rede Off).
 // Função pura: só analisa o texto, não acessa o disco.
-import { validateDestinationPath } from "../src/lib/validation/destinationPath";
+import { validateDestinationPath } from "../src/core/lib/validation/destinationPath";
 import { readFileSync } from "node:fs";
 
 let fail = 0;
@@ -30,8 +30,8 @@ const c = show(eBackup);
 check(`${eBackup}: aceito sem aviso`, c.valid && c.checks.every((x) => x.status === "ok"));
 
 const root = "src";
-const prev = ["uteis/BateriaInfoPage", "formatacao/DriverRedeOffPanel"].map((f) => readFileSync(`${root}/features/${f}.tsx`, "utf8")).join(" ");
-const field = readFileSync(`${root}/components/feature/DestinationField.tsx`, "utf8");
+const prev = ["uteis/pages/BateriaInfoPage", "formatacao/pages/DriverRedeOffPanel"].map((f) => readFileSync(`${root}/modules/${f}.tsx`, "utf8")).join(" ");
+const field = readFileSync(`${root}/core/components/feature/DestinationField.tsx`, "utf8");
 check("D6 e D8 renderizam DestinationField", (prev.match(/<DestinationField/g) ?? []).length === 2);
 check("DestinationField chama validateDestinationPath com a unidade lida", /validateDestinationPath\(value, \{ systemDrive \}\)/.test(field));
 check("DestinationField não usa APIs de arquivo (fs/invoke)", !/invoke|@tauri-apps|fs\./.test(field));

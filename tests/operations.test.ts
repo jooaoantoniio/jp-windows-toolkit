@@ -1,6 +1,6 @@
-import { initialOperationState, operationReducer as r } from "../src/operations/state";
-import { toOperationError, OperationCancelledError, throwIfCancelled } from "../src/operations/types";
-import { SECTIONS } from "../src/data/sections";
+import { initialOperationState, operationReducer as r } from "../src/core/operations/state";
+import { toOperationError, OperationCancelledError, throwIfCancelled } from "../src/core/operations/types";
+import { SECTIONS } from "../src/core/registry";
 
 let fail = 0;
 function check(name: string, cond: boolean) {

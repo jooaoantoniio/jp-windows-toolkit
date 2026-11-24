@@ -1,7 +1,7 @@
 // C1 — Limpeza / Otimização (fase de análise): validação da resposta do backend e garantias de somente leitura.
 import { readFileSync } from "node:fs";
-import { parseCleanupAnalysis } from "../src/cleanup/api";
-import { CLEANUP_CATEGORIES } from "../src/data/cleanupPlan";
+import { parseCleanupAnalysis } from "../src/modules/manutencao/cleanup/api";
+import { CLEANUP_CATEGORIES } from "../src/modules/manutencao/data/cleanupPlan";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -22,7 +22,7 @@ check("campo extra não chega à interface", !("path" in (parseCleanupAnalysis({
 check("não-objeto é descartado", parseCleanupAnalysis(null, ids) === null && parseCleanupAnalysis("x", ids) === null);
 
 // O backend lista exatamente as mesmas categorias da interface e nunca altera arquivos.
-const rust = readFileSync("src-tauri/src/cleanup/mod.rs", "utf8");
+const rust = readFileSync("src-tauri/src/modules/manutencao/cleanup/mod.rs", "utf8");
 const code = rust.split("#[cfg(test)]")[0];
 check("backend e interface têm as mesmas categorias", ids.every((id) => code.includes(`"${id}"`)));
 check("backend não apaga nem altera arquivos", !/remove_file|remove_dir|fs::write|fs::rename|File::create|set_permissions|Command::new/.test(code));
@@ -31,7 +31,7 @@ check("pastas pessoais nunca aparecem na lista", !/Documents|Desktop|Downloads|P
 
 
 // Remoção: só a lista fixa, só o conteúdo, sem seguir links; interface envia apenas ids.
-const clean = readFileSync("src-tauri/src/cleanup/clean.rs", "utf8").split("#[cfg(test)]")[0];
+const clean = readFileSync("src-tauri/src/modules/manutencao/cleanup/clean.rs", "utf8").split("#[cfg(test)]")[0];
 check("remoção valida ids contra a lista fixa", clean.includes("normalize_ids") && clean.includes("CATEGORY_IDS"));
 check("remoção não segue links nem junções", clean.includes("is_reparse_point") && clean.includes("symlink_metadata"));
 check("remoção não usa remove_dir_all nem comandos externos além do sc.exe", !clean.includes("remove_dir_all") && (clean.match(/Command::new/g) ?? []).length === 1 && clean.includes("sc.exe"));
@@ -39,12 +39,12 @@ check("cache do Windows Update exige administrador", clean.includes("admin-requi
 check("a pasta da categoria é mantida (só o conteúdo é removido)", !clean.includes("remove_dir(root") && !clean.includes("remove_dir(&root"));
 
 // Otimização: letras validadas, TRIM só em SSD, defrag só em HD.
-const opt = readFileSync("src-tauri/src/cleanup/optimize.rs", "utf8").split("#[cfg(test)]")[0];
+const opt = readFileSync("src-tauri/src/modules/manutencao/cleanup/optimize.rs", "utf8").split("#[cfg(test)]")[0];
 check("otimização valida letras de unidade", opt.includes("normalize_letters") && opt.includes("is_ascii_uppercase"));
 check("otimização exige administrador", opt.includes("ELEVATION_REQUIRED") && opt.includes("is_elevated"));
 check("só duas chamadas ao Optimize-Volume (TRIM e defrag)", (opt.match(/Optimize-Volume -DriveLetter/g) ?? []).length === 2);
 
-import { parseOptimization, parseCleanupResult } from "../src/cleanup/api";
+import { parseOptimization, parseCleanupResult } from "../src/modules/manutencao/cleanup/api";
 const drive = (over: object = {}) => ({ drive: "C:", media: "ssd", fileSystem: "NTFS", action: "trim", done: null, error: null, ...over });
 check("otimização válida é aceita", parseOptimization([drive(), drive({ drive: "D:", media: "hdd", action: "defrag" })])?.length === 2);
 check("defrag em SSD é recusado", parseOptimization([drive({ action: "defrag" })]) === null);
@@ -63,7 +63,7 @@ check("motivo inválido é recusado", parseCleanupResult(withFail(1, [{ path: "x
 check("mais detalhes do que falhas é recusado", parseCleanupResult(withFail(0, [{ path: "x", reason: "other" }]), ids) === null);
 check("resposta sem a lista de detalhes é recusada", parseCleanupResult(withFail(0, undefined), ids) === null);
 
-const limpezaPage = readFileSync("src/features/manutencao/LimpezaTurboPage.tsx", "utf8");
+const limpezaPage = readFileSync("src/modules/manutencao/pages/LimpezaTurboPage.tsx", "utf8");
 check("Pré-requisitos e Nunca incluídos recolhíveis (começam recolhidos)", /<Panel title="Pré-requisitos" icon="checkCircle" collapsible>/.test(limpezaPage) && /<Panel title="Nunca incluídos" icon="lock" collapsible>/.test(limpezaPage));
 
 process.exit(fail ? 1 : 0);

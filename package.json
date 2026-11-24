@@ -2,7 +2,7 @@
   "name": "jp-windows-toolkit",
   "private": true,
   "version": "0.1.0",
-  "description": "Ferramenta para técnicos de informática: preparação para formatação, diagnóstico, manutenção e backup.",
+  "description": "Toolkit Técnico: ferramenta para técnicos de informática (preparação para formatação, diagnóstico, manutenção, úteis e impressoras).",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,6 +16,8 @@
     "tauri:build": "tauri build",
     "build:portable": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-portable.ps1",
     "build:portable:x64": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-portable.ps1 -X64Only",
+    "release": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-release.ps1",
+    "version:sync": "node scripts/sync-version.mjs",
     "tauri:build:x86": "tauri build --target i686-pc-windows-msvc",
     "tauri:icon": "tauri icon app-icon.png"
   },

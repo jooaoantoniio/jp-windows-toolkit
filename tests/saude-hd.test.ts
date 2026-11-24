@@ -2,12 +2,12 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { DiskCard } from "../src/features/formatacao/DiskCard";
-import { readDiskHealth, type HealthResult } from "../src/health/api";
-import { assessDisk, HEALTH_STATUS } from "../src/health/assess";
-import { readDisks, type ReadLogger } from "../src/health/reader";
-import type { DiskHealth } from "../src/health/types";
-import { parseDiskHealthReport } from "../src/health/validate";
+import { DiskCard } from "../src/modules/sistema/pages/DiskCard";
+import { readDiskHealth, type HealthResult } from "../src/core/services/health/api";
+import { assessDisk, HEALTH_STATUS } from "../src/core/services/health/assess";
+import { readDisks, type ReadLogger } from "../src/core/services/health/reader";
+import type { DiskHealth } from "../src/core/services/health/types";
+import { parseDiskHealthReport } from "../src/core/services/health/validate";
 
 let fail = 0;
 const check = (n: string, c: boolean, detail = "") => {
@@ -151,21 +151,21 @@ const rNa = await readDisks(readDiskHealth, lNa.logger, "[A6]");
 check("fora do desktop: indisponível, registrado como INDISPONÍVEL", rNa.status === "unavailable" && lNa.lines.some(([lv, , o]) => lv === "warning" && (o as { tag?: string })?.tag === "indisponivel"));
 
 console.log("--- Código: somente leitura e escopo ---");
-const page = read("src/features/formatacao/SaudeHdPage.tsx");
+const page = read("src/modules/sistema/pages/SaudeHdPage.tsx");
 check("botão 'Ler discos' chama a leitura real no desktop", /onClick=\{\(\) => void readNow\(\)\}/.test(page) && /readDisks\(readDiskHealth, logger, prefix\)/.test(page));
 check("no navegador o botão continua bloqueado (PendingAction)", /<PendingAction[^>]*label="Ler discos"[^>]*reason="disponível apenas no aplicativo desktop\."/.test(page));
 check("nenhuma leitura automática ao abrir a tela (sem useEffect)", !/useEffect/.test(page));
-const rust = readdirSync("src-tauri/src/health").map((f) => read(`src-tauri/src/health/${f}`)).join("\n");
+const rust = readdirSync("src-tauri/src/modules/sistema/health").map((f) => read(`src-tauri/src/modules/sistema/health/${f}`)).join("\n");
 for (const f of ["GENERIC_WRITE", "GENERIC_READ", "WriteFile", "DeleteFile", "SMART_SEND_DRIVE_COMMAND", "SMART_RCV_DRIVE_DATA", "IOCTL_ATA_PASS_THROUGH", "IOCTL_SCSI_PASS_THROUGH", "IOCTL_DISK_SET", "FSCTL_", "chkdsk", "Command::new", "OpenOptions"]) {
   check(`backend da A6 não usa ${f}`, !rust.includes(f));
 }
-const sections = read("src/data/sections.ts");
+const sections = read("src/modules/sistema/module.ts") + read("src/modules/formatacao/module.ts");
 check("A6 marcada como integrada (A5 também, ver backup-usuario.test.ts)", /code: "B7"[^}]*status: "disponivel"/.test(sections) && /code: "A5"[^}]*status: "disponivel"/.test(sections));
 check("comando registrado: só read_disk_health", /health::read_disk_health/.test(read("src-tauri/src/lib.rs")));
 check("permissões inalteradas (core:default)", JSON.stringify(JSON.parse(read("src-tauri/capabilities/default.json")).permissions) === '["core:default"]');
 check("nenhuma dependência npm nova", JSON.stringify(Object.keys(JSON.parse(read("package.json")).dependencies).sort()) === JSON.stringify(["@tauri-apps/api", "react", "react-dom"]));
 
-const hdPage = read("src/features/formatacao/SaudeHdPage.tsx");
+const hdPage = read("src/modules/sistema/pages/SaudeHdPage.tsx");
 check("sem o exemplo de interface fictício", !/Exemplo de interface|EXAMPLE_DISK|showExample/.test(hdPage));
 check("legenda de estados recolhível (começa recolhida)", /<Panel title="Legenda de estados" icon="list" collapsible>/.test(hdPage));
 

@@ -1,8 +1,8 @@
 // C5 — Buscar Drivers: classificação dos dispositivos, estado do driver, fabricante do chip e garantias de somente leitura.
 import { readFileSync } from "node:fs";
-import { DRIVER_VENDORS } from "../src/data/driverSources";
-import type { DeviceInfo } from "../src/devices/types";
-import { assessDriver, buildDriverSummary, chipVendor, groupDevices, isPhysical, suggestedVendors } from "../src/driversearch/view";
+import { DRIVER_VENDORS } from "../src/modules/manutencao/data/driverSources";
+import type { DeviceInfo } from "../src/core/services/devices/types";
+import { assessDriver, buildDriverSummary, chipVendor, groupDevices, isPhysical, suggestedVendors } from "../src/modules/manutencao/driversearch/view";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -69,7 +69,7 @@ check("todos os links dos fabricantes são HTTPS e sem arquivo executável", DRI
 check("host do link = host declarado", DRIVER_VENDORS.every((v) => new URL(v.url).hostname === v.host));
 
 // A tela não instala nada nem chama comandos que alterem o sistema.
-const page = readFileSync("src/features/manutencao/BuscarDriversPage.tsx", "utf8");
+const page = readFileSync("src/modules/manutencao/pages/BuscarDriversPage.tsx", "utf8");
 check("tela só usa a leitura de dispositivos e links oficiais", page.includes("listDevices") && !/invoke\(|run_|install|pnputil/i.test(page.replace(/Nenhum driver é baixado, instalado ou removido\./, "").replace(/o download e a instalação são feitos[\s\S]*?por você/i, "")));
 
 process.exit(fail ? 1 : 0);

@@ -1,5 +1,5 @@
-import { isLogLevel } from "../src/logging/levels";
-import { isBackendLogPayload } from "../src/logging/backendBridge";
+import { isLogLevel } from "../src/core/logging/levels";
+import { isBackendLogPayload } from "../src/core/logging/backendBridge";
 let fail = 0;
 const check = (n: string, c: boolean) => { if (!c) fail++; console.log(`${c ? "PASS" : "FAIL"}  ${n}`); };
 for (const ok of ["info", "success", "warning", "error"]) check(`nível "${ok}" aceito`, isLogLevel(ok));

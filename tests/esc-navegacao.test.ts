@@ -1,6 +1,6 @@
 // Tecla Esc na navegação: volta da tela de uma função para a lista do módulo, sem atrapalhar campos nem janelas.
 import { readFileSync } from "node:fs";
-import { escapeAction } from "../src/lib/dom";
+import { escapeAction } from "../src/core/lib/dom";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -15,12 +15,12 @@ check("alvo window/document (sem tagName): Esc volta", escapeAction({}) === "bac
 check("foco em campo de texto: o primeiro Esc só tira o foco", escapeAction({ tagName: "INPUT", type: "text" }) === "blur" && escapeAction({ tagName: "INPUT" }) === "blur");
 check("foco em textarea, lista ou editável: tira o foco", escapeAction({ tagName: "TEXTAREA" }) === "blur" && escapeAction({ tagName: "SELECT" }) === "blur" && escapeAction({ tagName: "DIV", isContentEditable: true }) === "blur");
 
-const view = read("src/views/FeatureView.tsx");
+const view = read("src/core/views/FeatureView.tsx");
 check("a tela da função trata o Esc: tira o foco do campo ou volta", /e\.key !== "Escape"/.test(view) && view.includes("escapeAction(target)") && view.includes("target?.blur?.()") && view.includes("onBack()"));
 check("a tela não sai se uma janela já tratou o Esc", view.includes("e.defaultPrevented"));
 check("o botão Voltar mostra a etiqueta Esc", view.includes('className="feature-view__esc"'));
 
-const dialog = read("src/components/common/ConfirmDialog.tsx");
+const dialog = read("src/core/components/common/ConfirmDialog.tsx");
 check("a janela de confirmação fecha com Esc sem sair da tela (captura + stopPropagation)", dialog.includes("addEventListener(\"keydown\", onKey, true)") && dialog.includes("e.stopPropagation()") && dialog.includes("e.preventDefault()"));
 check("a janela de confirmação remove o tratador na mesma fase", dialog.includes("removeEventListener(\"keydown\", onKey, true)"));
 

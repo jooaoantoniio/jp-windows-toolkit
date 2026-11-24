@@ -1,7 +1,8 @@
 # Dependências
 node_modules/
 
-# Build do frontend
+# Build da interface (Vite) e versões finais geradas pelo build.bat (.exe e instalador)
+build/
 dist/
 
 # Build do Rust / Tauri

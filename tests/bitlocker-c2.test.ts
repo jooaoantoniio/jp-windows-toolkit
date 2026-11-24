@@ -4,15 +4,15 @@
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { readBitlocker, type BitlockerResult } from "../src/bitlocker/api";
-import type { BitlockerVolume } from "../src/bitlocker/types";
-import { parseBitlockerReport } from "../src/bitlocker/validate";
-import { bitlockerFileName, buildBitlockerReport, formatTips, hasRecoveryKey, loadBitlocker, stateText, volumeState, type BitlockerLogger } from "../src/bitlocker/view";
-import { FeatureContext } from "../src/components/feature/FeatureContext";
-import { SECTIONS } from "../src/data/sections";
-import { FEATURE_PAGES } from "../src/features";
-import { BitlockerPage } from "../src/features/manutencao/BitlockerPage";
-import { LogProvider } from "../src/logging/LogProvider";
+import { readBitlocker, type BitlockerResult } from "../src/core/services/bitlocker/api";
+import type { BitlockerVolume } from "../src/core/services/bitlocker/types";
+import { parseBitlockerReport } from "../src/core/services/bitlocker/validate";
+import { bitlockerFileName, buildBitlockerReport, formatTips, hasRecoveryKey, loadBitlocker, stateText, volumeState, type BitlockerLogger } from "../src/core/services/bitlocker/view";
+import { FeatureContext } from "../src/core/components/feature/FeatureContext";
+import { SECTIONS } from "../src/core/registry";
+import { FEATURE_PAGES } from "../src/core/registry";
+import { BitlockerPage } from "../src/modules/manutencao/pages/BitlockerPage";
+import { LogProvider } from "../src/core/logging/LogProvider";
 
 let fail = 0;
 const check = (n: string, c: boolean, detail = "") => {
@@ -123,7 +123,7 @@ const plain = html.replace(/<[^>]+>/g, " ");
 check("sem consulta: tabela explica e copiar/salvar/orientações não aparecem", plain.includes("Nenhuma unidade consultada") && !plain.includes("Copiar resumo") && !plain.includes("Antes de formatar"));
 
 console.log("--- Código: segurança ---");
-const rustFiles = ["mod", "parse"].map((f) => read(`src-tauri/src/bitlocker/${f}.rs`).replace(/\r\n/g, "\n"));
+const rustFiles = ["mod", "parse"].map((f) => read(`src-tauri/src/shared/bitlocker/${f}.rs`).replace(/\r\n/g, "\n"));
 const rustCode = rustFiles.map((x) => x.split("#[cfg(test)]\nmod tests")[0]).join("\n");
 // Script do PowerShell (constante do Rust).
 const script = /const SCRIPT: &str = r#"([\s\S]*?)"#;/.exec(rustCode)?.[1] ?? "";

@@ -1,10 +1,10 @@
 // A1 — Baixar ISOs: dados das fontes oficiais, estado da operação e abertura de links.
 import { readFileSync } from "node:fs";
-import { ISO_OPTIONS_VERIFIED_ON, WINDOWS_ISO_SOURCES } from "../src/data/windowsIsos";
-import { openExternalLink } from "../src/launchers/externalLinks";
-import { readSessionState, writeSessionState } from "../src/lib/sessionState";
-import { validateOfficialSource } from "../src/lib/validation/officialSource";
-import { openStateFromResult } from "../src/features/formatacao/BaixarIsosPage";
+import { ISO_OPTIONS_VERIFIED_ON, WINDOWS_ISO_SOURCES } from "../src/modules/formatacao/data/windowsIsos";
+import { openExternalLink } from "../src/core/launchers/externalLinks";
+import { readSessionState, writeSessionState } from "../src/core/lib/sessionState";
+import { validateOfficialSource } from "../src/core/lib/validation/officialSource";
+import { openStateFromResult } from "../src/modules/formatacao/pages/BaixarIsosPage";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -31,7 +31,7 @@ const opened = openStateFromResult("win11-x64", { ok: true }, new Date("2026-10-
 check("sucesso -> 'opened' (página aberta)", opened.status === "opened" && opened.sourceId === "win11-x64");
 const failed = openStateFromResult("win10", { ok: false, code: "BLOCKED", message: "bloqueado" });
 check("falha -> 'failed' com a mensagem", failed.status === "failed" && failed.message === "bloqueado");
-const page = readFileSync("src/features/formatacao/BaixarIsosPage.tsx", "utf8");
+const page = readFileSync("src/modules/formatacao/pages/BaixarIsosPage.tsx", "utf8");
 check("tela não usa termos de download concluído", !/download (conclu|finaliz|realizad)|baixad[oa] com sucesso/i.test(page));
 check("tela informa que o download não foi iniciado pelo app", /O download não foi iniciado pelo app/.test(page));
 

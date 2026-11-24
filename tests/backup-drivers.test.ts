@@ -3,15 +3,15 @@
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { FeatureContext } from "../src/components/feature/FeatureContext";
-import { SECTIONS } from "../src/data/sections";
-import { checkDriverBackup, exportDrivers, openBackupFolder, pickBackupFolder } from "../src/drivers/api";
-import { driverBackupOperation, startBlockReason } from "../src/drivers/backup";
-import type { BackupCheck, ExportResult } from "../src/drivers/types";
-import { parseBackupCheck, parseExportResult } from "../src/drivers/validate";
-import { BackupDriversPage } from "../src/features/formatacao/BackupDriversPage";
-import { LogProvider } from "../src/logging/LogProvider";
-import { toOperationError, type OperationContext, type OperationProgress } from "../src/operations/types";
+import { FeatureContext } from "../src/core/components/feature/FeatureContext";
+import { SECTIONS } from "../src/core/registry";
+import { checkDriverBackup, exportDrivers, openBackupFolder, pickBackupFolder } from "../src/core/services/drivers/api";
+import { driverBackupOperation, startBlockReason } from "../src/core/services/drivers/backup";
+import type { BackupCheck, ExportResult } from "../src/core/services/drivers/types";
+import { parseBackupCheck, parseExportResult } from "../src/core/services/drivers/validate";
+import { BackupDriversPage } from "../src/modules/formatacao/pages/BackupDriversPage";
+import { LogProvider } from "../src/core/logging/LogProvider";
+import { toOperationError, type OperationContext, type OperationProgress } from "../src/core/operations/types";
 
 let fail = 0;
 const check = (n: string, c: boolean, detail = "") => {
@@ -135,7 +135,7 @@ check("seletor de pasta indisponível no navegador (botão pendente)", html.incl
 check("sem backup anterior: painel de resultado oculto", !plain.includes("Último backup concluído"));
 
 console.log("--- Código: segurança ---");
-const rustFiles = ["mod", "parse", "win"].map((f) => read(`src-tauri/src/drivers/${f}.rs`).replace(/\r\n/g, "\n"));
+const rustFiles = ["mod", "parse", "win"].map((f) => read(`src-tauri/src/shared/drivers/${f}.rs`).replace(/\r\n/g, "\n"));
 const rust = rustFiles.join("\n");
 // Código de produção de cada arquivo (sem os módulos de teste, que criam e apagam pastas temporárias).
 const rustCode = rustFiles.map((s) => s.split("#[cfg(test)]\nmod tests")[0]).join("\n");
@@ -154,7 +154,7 @@ check("'Abrir pasta' só abre o último backup (sem caminho vindo da interface)"
 const lib = read("src-tauri/src/lib.rs");
 check("comandos da A4 registrados", ["check_driver_backup", "pick_backup_folder", "export_drivers", "open_driver_backup_folder"].every((n) => lib.includes(`drivers::${n}`)));
 check("permissões inalteradas (core:default)", JSON.stringify(JSON.parse(read("src-tauri/capabilities/default.json")).permissions) === '["core:default"]');
-const field = read("src/components/feature/DestinationField.tsx");
+const field = read("src/core/components/feature/DestinationField.tsx");
 check("DestinationField: seletor opcional, padrão continua pendente", /onPick \?/.test(field) && field.includes("<PendingAction"));
 
 process.exit(fail ? 1 : 0);

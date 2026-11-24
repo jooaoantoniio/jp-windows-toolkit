@@ -3,14 +3,14 @@
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { FeatureContext } from "../src/components/feature/FeatureContext";
-import { SECTIONS } from "../src/data/sections";
-import { listDevices, type DeviceResult } from "../src/devices/api";
-import { emptyHint, filterDevices, loadDevices, summarize, type DeviceLogger } from "../src/devices/inventory";
-import { parseDeviceReport } from "../src/devices/validate";
-import { FEATURE_PAGES } from "../src/features";
-import { DispositivosDriversPage } from "../src/features/sistema/DispositivosDriversPage";
-import { LogProvider } from "../src/logging/LogProvider";
+import { FeatureContext } from "../src/core/components/feature/FeatureContext";
+import { SECTIONS } from "../src/core/registry";
+import { listDevices, type DeviceResult } from "../src/core/services/devices/api";
+import { emptyHint, filterDevices, loadDevices, summarize, type DeviceLogger } from "../src/core/services/devices/inventory";
+import { parseDeviceReport } from "../src/core/services/devices/validate";
+import { FEATURE_PAGES } from "../src/core/registry";
+import { DispositivosDriversPage } from "../src/modules/sistema/pages/DispositivosDriversPage";
+import { LogProvider } from "../src/core/logging/LogProvider";
 
 let fail = 0;
 const check = (n: string, c: boolean, detail = "") => {
@@ -119,7 +119,7 @@ check("navegador: botão de leitura pendente", html.includes("disponível apenas
 check("legenda com todas as situações", ["Com problema", "Desativado", "Funcionando", "Desconectado", "Não identificado"].every((l) => plain.includes(l)));
 
 console.log("--- Código: segurança ---");
-const rust = read("src-tauri/src/devices/mod.rs") + read("src-tauri/src/devices/parse.rs");
+const rust = read("src-tauri/src/shared/devices/mod.rs") + read("src-tauri/src/shared/devices/parse.rs");
 const prod = rust.split("#[cfg(test)]\nmod tests")[0];
 for (const bad of ["Command::new", "SetupDiCallClassInstaller", "SetupDiSetClassInstallParams", "SetupDiRemoveDevice", "CM_Disable_DevNode", "CM_Enable_DevNode", "CM_Query_And_Remove", "CM_Reenumerate", "UpdateDriverForPlugAndPlayDevices", "DiInstallDriver", "pnputil", "powershell"]) {
   check(`backend não usa ${bad}`, !prod.toLowerCase().includes(bad.toLowerCase()));

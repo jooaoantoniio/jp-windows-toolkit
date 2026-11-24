@@ -2,12 +2,12 @@
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { FeatureContext } from "../src/components/feature/FeatureContext";
-import { SECTIONS } from "../src/data/sections";
-import { MemorySlotsInfo } from "../src/features/sistema/MemorySlotsInfo";
-import { writeSessionState } from "../src/lib/sessionState";
-import { LogProvider } from "../src/logging/LogProvider";
-import { parseMemorySlots, readMemorySlots } from "../src/memslots/api";
+import { FeatureContext } from "../src/core/components/feature/FeatureContext";
+import { SECTIONS } from "../src/core/registry";
+import { MemorySlotsInfo } from "../src/modules/sistema/pages/MemorySlotsInfo";
+import { writeSessionState } from "../src/core/lib/sessionState";
+import { LogProvider } from "../src/core/logging/LogProvider";
+import { parseMemorySlots, readMemorySlots } from "../src/modules/sistema/memslots/api";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -46,11 +46,11 @@ writeSessionState("b1.memslots", { status: "error", message: "falhou" });
 check("erro da leitura é mostrado no cartão", render().includes("Slots de memória: falhou"));
 
 console.log("--- Código ---");
-const rust = read("src-tauri/src/memslots/mod.rs");
+const rust = read("src-tauri/src/modules/sistema/memslots/mod.rs");
 check("usa Win32_PhysicalMemoryArray (slots) e Win32_PhysicalMemory (pentes)", rust.includes("Win32_PhysicalMemoryArray") && rust.includes("Win32_PhysicalMemory)"));
 check("lê slot, capacidade e velocidade; não lê número de série", /DeviceLocator/.test(rust) && /Capacity/.test(rust) && /\.Speed/.test(rust) && !/SerialNumber|PartNumber/.test(rust));
 check("comando registrado", read("src-tauri/src/lib.rs").includes("memslots::read_memory_slots"));
-check("cartão Memória RAM do Diagnóstico exibe os slots", /<MemorySlotsInfo demo=\{demo\} \/>/.test(read("src/features/sistema/DiagnosticoSistemaPage.tsx")));
+check("cartão Memória RAM do Diagnóstico exibe os slots", /<MemorySlotsInfo demo=\{demo\} \/>/.test(read("src/modules/sistema/pages/DiagnosticoSistemaPage.tsx")));
 
 console.log(fail === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${fail} FALHA(S)`);
 process.exit(fail ? 1 : 0);

@@ -1,8 +1,8 @@
 // D2 — Rufus: validação da resposta do backend e garantias de segurança (abrir só com assinatura válida; nunca gravar dispositivos).
 import { readFileSync } from "node:fs";
-import { APP_CATALOG } from "../src/data/appCatalog";
-import { UTILITY_TOOLS } from "../src/data/utilityTools";
-import { parseRufusCheck } from "../src/rufus/api";
+import { APP_CATALOG } from "../src/modules/uteis/data/appCatalog";
+import { UTILITY_TOOLS } from "../src/core/catalog/utilityTools";
+import { parseRufusCheck } from "../src/modules/uteis/rufus/api";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -22,16 +22,16 @@ check("não encontrado com caminho é recusado", parseRufusCheck({ ...ok, found:
 check("não-objeto é recusado", parseRufusCheck(null) === null && parseRufusCheck("x") === null);
 check("campo extra não chega à interface", !("cmd" in (parseRufusCheck({ ...ok, cmd: "format c:" }) ?? {})));
 
-const rust = read("src-tauri/src/rufus/mod.rs").split("#[cfg(test)]")[0];
+const rust = read("src-tauri/src/modules/uteis/rufus/mod.rs").split("#[cfg(test)]")[0];
 const code = rust.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
 check("assinante exigido: Akeo Consulting", code.includes('const SIGNER: &str = "Akeo Consulting"'));
 check("só abre com assinatura confiável", code.includes("if !check.trusted") && code.includes('"UNTRUSTED"'));
 check("uma única chamada de processo (abrir o Rufus)", (code.match(/Command::new/g) ?? []).length === 1);
 check("o app não formata nem grava dispositivos", !/Format-Volume|diskpart|Clear-Disk|DeviceIoControl|PhysicalDrive|fs::write|remove_file/.test(code));
 check("comandos não recebem caminho da interface", /fn check_rufus\(\)/.test(code) && /fn launch_rufus\(app: AppHandle\)/.test(code));
-check("a interface não envia argumentos ao backend", /invoke<unknown>\(command\)/.test(read("src/rufus/api.ts")));
+check("a interface não envia argumentos ao backend", /invoke<unknown>\(command\)/.test(read("src/modules/uteis/rufus/api.ts")));
 
-const page = read("src/features/uteis/RufusPage.tsx");
+const page = read("src/modules/uteis/pages/RufusPage.tsx");
 check("abrir pede confirmação", page.includes('confirm === "open"') && page.includes('setConfirm("open")'));
 check("instalar pede confirmação", page.includes('confirm === "install"') && page.includes('setConfirm("install")'));
 check("a tela avisa que a gravação apaga o pendrive", /APAGA/.test(page) || /APAGADO/.test(page));

@@ -11,10 +11,38 @@
 
 import { build } from "esbuild";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+// O registro de módulos usa `import.meta.glob("<pasta>/*/<arquivo>", { eager: true })` do Vite, que o esbuild não
+// conhece. Este plugin troca a chamada por imports estáticos dos arquivos encontrados (mesmo resultado do Vite).
+const viteGlob = {
+  name: "vite-import-meta-glob",
+  setup(b) {
+    b.onLoad({ filter: /\.[jt]sx?$/ }, (args) => {
+      if (args.path.includes("node_modules")) return undefined;
+      const code = readFileSync(args.path, "utf8");
+      if (!code.includes("import.meta.glob")) return undefined;
+      const imports = [];
+      const out = code.replace(/import\.meta\.glob(?:<[^>]*>)?\(\s*"([^"*]+)\*\/([^"*]+)"\s*,\s*\{\s*eager:\s*true\s*\}\s*\)/g, (_m, dir, file) => {
+        const base = resolve(dirname(args.path), dir);
+        const entries = readdirSync(base, { withFileTypes: true })
+          .filter((d) => d.isDirectory() && existsSync(join(base, d.name, file)))
+          .map((d) => d.name)
+          .sort();
+        const props = entries.map((name) => {
+          const id = `__glob${imports.length}`;
+          imports.push(`import * as ${id} from ${JSON.stringify(`${dir}${name}/${file}`)};`);
+          return `${JSON.stringify(`${dir}${name}/${file}`)}: ${id}`;
+        });
+        return `{ ${props.join(", ")} }`;
+      });
+      return { contents: imports.join("\n") + "\n" + out, loader: args.path.endsWith("x") ? "tsx" : "ts" };
+    });
+  },
+};
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const testsDir = join(root, "tests");
@@ -46,6 +74,7 @@ try {
         format: "esm",
         target: "node18",
         logLevel: "silent",
+        plugins: [viteGlob],
         // Sem `external`: o arquivo roda numa pasta temporária, fora do node_modules do projeto,
         // então tudo o que o teste importa precisa ir no pacote.
       });

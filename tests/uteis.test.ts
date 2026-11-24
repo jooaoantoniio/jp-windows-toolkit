@@ -1,9 +1,9 @@
-import { SECTIONS } from "../src/data/sections";
-import { UTILITY_TOOLS } from "../src/data/utilityTools";
-import { APP_CATALOG, validateAppLink } from "../src/data/appCatalog";
-import { noDetectionProvider, demoDetectionProvider } from "../src/apps/providers";
-import { batteryHealth } from "../src/lib/battery";
-import { openExternalLink } from "../src/launchers/externalLinks";
+import { SECTIONS } from "../src/core/registry";
+import { UTILITY_TOOLS } from "../src/core/catalog/utilityTools";
+import { APP_CATALOG, validateAppLink } from "../src/modules/uteis/data/appCatalog";
+import { noDetectionProvider, demoDetectionProvider } from "../src/core/services/apps/providers";
+import { batteryHealth } from "../src/core/lib/battery";
+import { openExternalLink } from "../src/core/launchers/externalLinks";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {

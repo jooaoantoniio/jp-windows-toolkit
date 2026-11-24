@@ -1,4 +1,4 @@
-//! JP Windows Toolkit — executável ÚNICO (sem instalador) para Windows 10 e 11, de 32 e de 64 bits.
+//! Toolkit Técnico (JP Windows Toolkit) — executável ÚNICO (sem instalador) para Windows 10 e 11, de 32 e de 64 bits.
 //!
 //! Este programa é de 32 bits (roda em qualquer Windows). Os arquivos que ele precisa vão ANEXADOS ao final do
 //! próprio .exe (não dentro do código: assim o programa de 32 bits continua leve na memória), nesta ordem:
@@ -33,6 +33,9 @@ const ENTRIES: usize = 4;
 const TRAILER_SIZE: usize = ENTRY_SIZE * ENTRIES + MAGIC.len();
 /// Chave do WebView2 Runtime (Evergreen) no registro; o valor `pv` é a versão instalada.
 const WEBVIEW2_KEY: &str = r"SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
+/// `JP_WEBVIEW2_ONLINE=1` na compilação (vira `cfg(webview2_online)` no build.rs) (versões leves, .exe de um módulo): o bloco do WebView2 é o instalador
+/// pequeno oficial da Microsoft (Evergreen Bootstrapper), que BAIXA o runtime. Sem ela, é o instalador completo (offline).
+const WEBVIEW2_ONLINE: bool = cfg!(webview2_online);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Arch {
@@ -321,7 +324,7 @@ fn webview2_installed() -> bool {
 }
 
 fn message(text: &str, error: bool) {
-    let (title, body) = (wide("JP Windows Toolkit"), wide(text));
+    let (title, body) = (wide("Toolkit Técnico"), wide(text));
     let icon = if error { MB_ICONERROR } else { MB_ICONINFORMATION };
     unsafe { MessageBoxW(null_mut(), body.as_ptr(), title.as_ptr(), MB_OK | icon) };
 }
@@ -337,7 +340,8 @@ fn spawn_locked<R: Read + Seek>(src: &mut R, e: &Entry, path: &Path) -> io::Resu
     Ok(()) // o travamento só é solto aqui, depois de o Windows ter aberto o executável
 }
 
-/// Instala o WebView2 Runtime embutido (sem internet) e confere que ele passou a existir.
+/// Instala o WebView2 Runtime (embutido, sem internet; ou baixado pelo instalador pequeno nas versões leves)
+/// e confere que ele passou a existir.
 fn install_webview2<R: Read + Seek>(src: &mut R, arch: Arch, e: &Entry) -> Result<(), String> {
     // O instalador da Microsoft é um programa de 32 bits mesmo na versão "x64" (ele só carrega o runtime de 64 bits);
     // roda em qualquer Windows. Aqui só se confere que é um executável do Windows de 32 bits ou da arquitetura atual.
@@ -346,9 +350,16 @@ fn install_webview2<R: Read + Seek>(src: &mut R, arch: Arch, e: &Entry) -> Resul
         return Err("O instalador do WebView2 embutido não roda neste Windows.".into());
     }
     message(
-        "Este computador não tem o Microsoft Edge WebView2 Runtime, necessário para a tela do programa.\n\n\
-         Ele será instalado agora a partir do próprio programa (sem internet; leva cerca de 1 minuto).\n\
-         Clique em OK e aguarde: o JP Windows Toolkit abre sozinho no final.",
+        if WEBVIEW2_ONLINE {
+            "Este computador não tem o Microsoft Edge WebView2 Runtime, necessário para a tela do programa.\n\n\
+             Ele será baixado da Microsoft e instalado agora (PRECISA DE INTERNET; leva alguns minutos).\n\
+             Clique em OK e aguarde: o Toolkit Técnico abre sozinho no final.\n\n\
+             Sem internet? Use o Toolkit Técnico completo, que já traz o WebView2."
+        } else {
+            "Este computador não tem o Microsoft Edge WebView2 Runtime, necessário para a tela do programa.\n\n\
+             Ele será instalado agora a partir do próprio programa (sem internet; leva cerca de 1 minuto).\n\
+             Clique em OK e aguarde: o Toolkit Técnico abre sozinho no final."
+        },
         false,
     );
     let name = webview2_name(arch, e);
@@ -363,7 +374,13 @@ fn install_webview2<R: Read + Seek>(src: &mut R, arch: Arch, e: &Entry) -> Resul
     if webview2_installed() {
         Ok(())
     } else {
-        Err(format!("A instalação do WebView2 não foi concluída (código {}). Instale o WebView2 Runtime da Microsoft e abra o programa de novo.", status.code().map_or("desconhecido".to_string(), |c| c.to_string())))
+        let code = status.code().map_or("desconhecido".to_string(), |c| c.to_string());
+        let hint = if WEBVIEW2_ONLINE {
+            "Confira a conexão com a internet e abra o programa de novo, ou use o Toolkit Técnico completo (já traz o WebView2 e funciona sem internet)."
+        } else {
+            "Instale o WebView2 Runtime da Microsoft e abra o programa de novo."
+        };
+        Err(format!("A instalação do WebView2 não foi concluída (código {code}). {hint}"))
     }
 }
 
@@ -374,7 +391,7 @@ fn run() -> Result<(), String> {
 
     let arch = arch_from(|k| std::env::var(k).ok());
     let Some(app) = payloads.app(arch) else {
-        return Err("Esta versão do JP Windows Toolkit é só para Windows de 64 bits. Use a versão que inclui o Windows de 32 bits.".into());
+        return Err("Esta versão do Toolkit Técnico é só para Windows de 64 bits. Use a versão que inclui o Windows de 32 bits.".into());
     };
     match pe_machine(&mut src, &app) {
         Ok(m) if m == arch.machine() => {}
@@ -395,7 +412,7 @@ fn run() -> Result<(), String> {
         spawn_locked(&mut src, &app, &path)?;
         Ok(dir.to_path_buf())
     })
-    .map_err(|last| format!("Não foi possível abrir o JP Windows Toolkit ({}).\n\n{last}", arch.label()))?;
+    .map_err(|last| format!("Não foi possível abrir o Toolkit Técnico ({}).\n\n{last}", arch.label()))?;
     remove_old(&dir, &name);
     Ok(())
 }
@@ -627,7 +644,13 @@ mod tests {
             let m = pe_machine(&mut src, &e).unwrap_or_else(|err| panic!("{name}: {err}"));
             println!("{name}: {:.1} MB, id {}, Machine 0x{m:04x}", e.len as f64 / 1_048_576.0, e.id());
             assert_eq!(m, machine, "{name}: arquitetura errada");
-            assert!(e.len > 5_000_000, "{name}: pequeno demais");
+            // JP_PORTABLE_WV2_ONLINE=1: o bloco do WebView2 é o instalador pequeno (Evergreen Bootstrapper, ~2 MB).
+            let online = name.starts_with("webview2") && std::env::var("JP_PORTABLE_WV2_ONLINE").is_ok_and(|v| v == "1");
+            if online {
+                assert!(e.len > 500_000 && e.len < 10_000_000, "{name}: não parece o instalador pequeno do WebView2");
+            } else {
+                assert!(e.len > 5_000_000, "{name}: pequeno demais");
+            }
         }
     }
 }

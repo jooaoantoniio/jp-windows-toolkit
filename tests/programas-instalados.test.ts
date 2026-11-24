@@ -3,14 +3,14 @@
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { FeatureContext } from "../src/components/feature/FeatureContext";
-import { SECTIONS } from "../src/data/sections";
-import { FEATURE_PAGES } from "../src/features";
-import { ProgramasInstaladosPage } from "../src/features/sistema/ProgramasInstaladosPage";
-import { LogProvider } from "../src/logging/LogProvider";
-import { listPrograms, type ProgramResult } from "../src/programs/api";
-import { buildProgramsReport, emptyHint, filterPrograms, loadPrograms, programsFileName, summarize, type ProgramLogger } from "../src/programs/inventory";
-import { parseProgramReport } from "../src/programs/validate";
+import { FeatureContext } from "../src/core/components/feature/FeatureContext";
+import { SECTIONS } from "../src/core/registry";
+import { FEATURE_PAGES } from "../src/core/registry";
+import { ProgramasInstaladosPage } from "../src/modules/sistema/pages/ProgramasInstaladosPage";
+import { LogProvider } from "../src/core/logging/LogProvider";
+import { listPrograms, type ProgramResult } from "../src/core/services/programs/api";
+import { buildProgramsReport, emptyHint, filterPrograms, loadPrograms, programsFileName, summarize, type ProgramLogger } from "../src/core/services/programs/inventory";
+import { parseProgramReport } from "../src/core/services/programs/validate";
 
 let fail = 0;
 const check = (n: string, c: boolean, detail = "") => {
@@ -120,7 +120,7 @@ check("sem leitura: tabela explica que a lista não foi carregada", plain.includ
 check("sem leitura: copiar e salvar não aparecem", !plain.includes("Copiar lista") && !plain.includes("Salvar como"));
 
 console.log("--- Código: segurança ---");
-const rustFiles = ["mod", "parse", "win"].map((f) => read(`src-tauri/src/programs/${f}.rs`).replace(/\r\n/g, "\n"));
+const rustFiles = ["mod", "parse", "win"].map((f) => read(`src-tauri/src/modules/sistema/programs/${f}.rs`).replace(/\r\n/g, "\n"));
 const rustCode = rustFiles.map((x) => x.split("#[cfg(test)]\nmod tests")[0]).join("\n");
 check("conferência cobre os três arquivos", rustFiles.every((x) => x.length > 300) && rustCode.includes("RegEnumKeyExW") && rustCode.includes("fn classify"));
 for (const bad of ["Command::new", "RegSetValue", "RegDeleteKey", "RegCreateKey", "remove_file", "remove_dir", "ShellExecute", "UninstallString", "InstallLocation", "KEY_WRITE", "KEY_ALL_ACCESS"]) {

@@ -1,20 +1,20 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "JP Windows Toolkit",
+  "productName": "Toolkit Técnico",
   "version": "0.1.0",
   "identifier": "com.jp.windowstoolkit",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
     "beforeBuildCommand": "npm run build",
-    "frontendDist": "../dist"
+    "frontendDist": "../build/web"
   },
   "app": {
     "windows": [
       {
         "label": "main",
         "create": false,
-        "title": "JP Windows Toolkit",
+        "title": "Toolkit Técnico",
         "width": 1240,
         "height": 800,
         "minWidth": 1000,
@@ -29,12 +29,30 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "JP Tecnologia",
+    "copyright": "© JP Tecnologia",
+    "category": "Utility",
+    "shortDescription": "Toolkit Técnico — ferramentas para técnicos de informática",
+    "longDescription": "Preparação para formatação, diagnóstico, manutenção, programas úteis e impressoras.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.ico"
-    ]
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "perMachine",
+        "installerIcon": "icons/icon.ico",
+        "languages": [
+          "PortugueseBR"
+        ],
+        "displayLanguageSelector": false,
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    }
   }
 }

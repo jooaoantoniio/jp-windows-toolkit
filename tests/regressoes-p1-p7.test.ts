@@ -1,7 +1,7 @@
 // Regressão das correções P1–P7 do relatório de testes manuais.
-import { installStateLabel } from "../src/apps/labels";
-import { isTextEntry } from "../src/lib/dom";
-import { APP_CATALOG, validateAppLink } from "../src/data/appCatalog";
+import { installStateLabel } from "../src/core/services/apps/labels";
+import { isTextEntry } from "../src/core/lib/dom";
+import { APP_CATALOG, validateAppLink } from "../src/modules/uteis/data/appCatalog";
 import { readFileSync, existsSync } from "node:fs";
 
 let fail = 0;
@@ -59,16 +59,16 @@ for (const tag of ["DIV", "SPAN", "A", "BODY", "SECTION", "LABEL"]) {
   check(`${tag} comum NÃO é campo de digitação`, safe({ tagName: tag }) === false);
 }
 check("SPAN editável (contenteditable) é campo de digitação", safe({ tagName: "SPAN", isContentEditable: true }) === true);
-check("FeatureView usa escapeAction (que usa isTextEntry)", /escapeAction\(/.test(src("src/views/FeatureView.tsx")) && /isTextEntry\(el\)/.test(src("src/lib/dom.ts")) && !/closest\("input/.test(src("src/views/FeatureView.tsx")));
-check("App usa isTextEntry", /isTextEntry\(/.test(src("src/App.tsx")) && !/closest\("input/.test(src("src/App.tsx")));
+check("FeatureView usa escapeAction (que usa isTextEntry)", /escapeAction\(/.test(src("src/core/views/FeatureView.tsx")) && /isTextEntry\(el\)/.test(src("src/core/lib/dom.ts")) && !/closest\("input/.test(src("src/core/views/FeatureView.tsx")));
+check("App usa isTextEntry", /isTextEntry\(/.test(src("src/core/App.tsx")) && !/closest\("input/.test(src("src/core/App.tsx")));
 
 console.log("--- P3: abertura de cartão sem etiqueta DEMONSTRAÇÃO ---");
-const app = src("src/App.tsx");
+const app = src("src/core/App.tsx");
 const openBlock = app.slice(app.indexOf("if (FEATURE_PAGES[feature.id])"), app.indexOf("setOpenFeatureId(card.id)"));
 check("bloco de abertura não usa tag", !/tag:/.test(openBlock));
 
 console.log("--- P4: mensagem coerente com o botão ---");
-check('useOperation não menciona "Iniciar"', !/"Iniciar"/.test(src("src/operations/useOperation.ts")));
+check('useOperation não menciona "Iniciar"', !/"Iniciar"/.test(src("src/core/operations/useOperation.ts")));
 
 console.log("--- P5: Firefox ---");
 const ff = APP_CATALOG.firefox;
@@ -82,7 +82,7 @@ check("index.html referencia /favicon.png", /rel="icon"[^>]*href="\/favicon\.png
 check("public/favicon.png existe", existsSync(`${root}/public/favicon.png`));
 
 console.log("--- P7: mensagem por tela ---");
-const snap = src("src/system/useSystemSnapshot.ts");
+const snap = src("src/core/services/system/useSystemSnapshot.ts");
 check("mensagem genérica usa o assunto", /\$\{subject\} indisponível:/.test(snap));
 check("mensagens sem flexão de gênero (sem 'realizado'/'concluído')", !/realizad[oa]|concluíd[oa]/.test(snap));
 

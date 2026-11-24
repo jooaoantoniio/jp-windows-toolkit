@@ -1,6 +1,6 @@
-import { MAINTENANCE_TOOL_SPECS } from "../src/data/maintenanceActions";
-import { CLEANUP_CATEGORIES, PROTECTED_LOCATIONS, planOptimization } from "../src/data/cleanupPlan";
-import { SECTIONS } from "../src/data/sections";
+import { MAINTENANCE_TOOL_SPECS } from "../src/core/catalog/maintenanceActions";
+import { CLEANUP_CATEGORIES, PROTECTED_LOCATIONS, planOptimization } from "../src/modules/manutencao/data/cleanupPlan";
+import { SECTIONS } from "../src/core/registry";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {

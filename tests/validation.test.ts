@@ -1,5 +1,5 @@
-import { validateOfficialSource } from "../src/lib/validation/officialSource";
-import { validateDestinationPath } from "../src/lib/validation/destinationPath";
+import { validateOfficialSource } from "../src/core/lib/validation/officialSource";
+import { validateDestinationPath } from "../src/core/lib/validation/destinationPath";
 
 let fail = 0;
 function expect(name: string, got: boolean, want: boolean) {

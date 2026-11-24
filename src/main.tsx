@@ -1,10 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App";
-import { applyTheme, readTheme } from "./lib/theme";
-import { LogProvider } from "./logging/LogProvider";
-import "./styles/theme.css";
-import "./styles/global.css";
+import App from "./core/App";
+import { applyTheme, readTheme } from "./core/lib/theme";
+import { LogProvider } from "./core/logging/LogProvider";
+import "./core/styles/theme.css";
+import "./core/styles/global.css";
 
 applyTheme(readTheme());
 

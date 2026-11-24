@@ -31,7 +31,7 @@ check("anexa os 4 blocos e o bloco final JPTKPAY1", ["app-x64.exe", "app-x86.exe
 check("confere o executável final depois de montar", script.includes("verify_package") && script.includes("JP_PORTABLE_EXE"));
 check("a saída é release\\JP Windows Toolkit.exe", script.includes("release\\JP Windows Toolkit.exe"));
 
-check("versão só de 64 bits: o script aceita -X64Only e usa o lançador nativo de 64 bits", script.includes("param([switch]$X64Only)") && script.includes("x86_64-pc-windows-msvc") && script.includes("JP Windows Toolkit (64 bits).exe"));
+check("versão só de 64 bits: o script aceita -X64Only e usa o lançador nativo de 64 bits", script.includes("param([switch]$X64Only") && script.includes("x86_64-pc-windows-msvc") && script.includes("JP Windows Toolkit (64 bits).exe"));
 check("versão só de 64 bits: sem app nem WebView2 de 32 bits (blocos ausentes)", /if \(\$X64Only\) \{ \$null \}/.test(script) && code.includes("(e.len > 0).then_some(e)"));
 check("versão só de 64 bits: avisa em Windows de 32 bits em vez de abrir errado", code.includes("só para Windows de 64 bits"));
 

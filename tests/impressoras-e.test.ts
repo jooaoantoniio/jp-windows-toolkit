@@ -2,15 +2,15 @@
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { FeatureContext } from "../src/components/feature/FeatureContext";
-import { SECTIONS } from "../src/data/sections";
-import { FEATURE_PAGES } from "../src/features";
-import { validIp } from "../src/features/impressoras/CorrecoesAvancadasPage";
-import { blockReason } from "../src/features/impressoras/shared";
-import { writeSessionState } from "../src/lib/sessionState";
-import { LogProvider } from "../src/logging/LogProvider";
-import { parseOutcome, parseScan, scanPrinters, type PrinterInfo, type ScanReport } from "../src/printers/api";
-import { assessPrinter, assessService, detectProblems, networkAdvice, overallTone, printerIps, registryAdvice } from "../src/printers/view";
+import { FeatureContext } from "../src/core/components/feature/FeatureContext";
+import { SECTIONS } from "../src/core/registry";
+import { FEATURE_PAGES } from "../src/core/registry";
+import { validIp } from "../src/modules/impressoras/pages/CorrecoesAvancadasPage";
+import { blockReason } from "../src/modules/impressoras/pages/shared";
+import { writeSessionState } from "../src/core/lib/sessionState";
+import { LogProvider } from "../src/core/logging/LogProvider";
+import { parseOutcome, parseScan, scanPrinters, type PrinterInfo, type ScanReport } from "../src/modules/impressoras/printers/api";
+import { assessPrinter, assessService, detectProblems, networkAdvice, overallTone, printerIps, registryAdvice } from "../src/modules/impressoras/printers/view";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -74,7 +74,7 @@ check("detecta Spooler parado, arquivos no spool, modo offline e trabalhos trava
 check("sugere conferir ligada/IP/mesma rede quando não responde", /ligada.*IP mudou.*mesma rede/.test(networkAdvice(bad, [net("192.168.0.50", false)])[0] ?? ""));
 check("não sugere nada de rede quando responde", networkAdvice(bad, [net("192.168.0.50", true, [9100])]).length === 0);
 check("correções de registro só como sugestão, e só com impressora compartilhada", registryAdvice(scan([printer()])).length === 0 && /0x0000011b/.test(registryAdvice(scan([printer({ network: true, ip: null })]))[0] ?? ""));
-const auto = read("src/features/impressoras/CorrecaoAutomaticaPage.tsx");
+const auto = read("src/modules/impressoras/pages/CorrecaoAutomaticaPage.tsx");
 check("correção automática NÃO aplica correções de registro", !/applyRegistryFix|runAdvanced/.test(auto));
 check("pergunta antes da página de teste", /Imprimir página de teste\?/.test(auto) && /const yes = await ask\(\)/.test(auto));
 check("ordem dos passos: spooler → fila → offline → rede → teste", ["\"ensure-spooler\"", "\"clear-queue\"", "\"set-online\"", "await testNetwork(after)", "\"test-page\", selected"].map((k) => auto.indexOf(k)).every((v, i, a) => v > 0 && (i === 0 || v > a[i - 1])));
@@ -107,14 +107,14 @@ check("avançadas: as 3 correções de registro e o backup em ProgramData", ["0x
 check("correção automática renderiza os 5 passos", (render("impressoras-automatica", "tauri").match(/class="auto-step /g) ?? []).length === 5);
 
 console.log("--- Backend ---");
-const rust = read("src-tauri/src/printers/mod.rs") + read("src-tauri/src/printers/scripts.rs") + read("src-tauri/src/printers/registry.rs");
+const rust = read("src-tauri/src/modules/impressoras/printers/mod.rs") + read("src-tauri/src/modules/impressoras/printers/scripts.rs") + read("src-tauri/src/modules/impressoras/printers/registry.rs");
 check("comandos registrados", ["printers_scan", "printers_net_test", "printers_action", "printers_list_drivers", "printers_advanced", "printers_registry_fix", "printers_registry_revert", "printers_registry_last", "printers_open"].every((c) => read("src-tauri/src/lib.rs").includes(`printers::${c}`)));
 check("portas 9100, 515 e 631 com tempo curto", /PRINTER_PORTS: \[u16; 3\] = \[9100, 515, 631\]/.test(rust) && /TCP_TIMEOUT: Duration = Duration::from_millis\(900\)/.test(rust));
 check("Spooler: espera parar, mata spoolsv só como último recurso, confirma Running", /Wait-Svc 'Spooler' 'Stopped' 20/.test(rust) && /Get-Process -Name spoolsv/.test(rust) && /Wait-Svc 'Spooler' 'Running' 20/.test(rust));
 const clear = rust.slice(rust.indexOf("pub fn clear_queue"), rust.indexOf("pub fn cancel_jobs"));
 check("limpeza: só arquivos de spool\\PRINTERS", /Get-ChildItem -LiteralPath \$dir -File/.test(clear) && !/-Recurse/.test(clear) && clear.includes("spool\\PRINTERS"));
 check("backup .reg em ProgramData\\ToolkitTecnico\\Backups antes de alterar", /"ToolkitTecnico"\)\.join\("Backups"\)/.test(rust) && /"export"/.test(rust));
-check("App atende o pedido de reinício das telas", /jp:restart-request/.test(read("src/App.tsx")));
+check("App atende o pedido de reinício das telas", /jp:restart-request/.test(read("src/core/App.tsx")));
 
 console.log(fail === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${fail} FALHA(S)`);
 process.exit(fail ? 1 : 0);

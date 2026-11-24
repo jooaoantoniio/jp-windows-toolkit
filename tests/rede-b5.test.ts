@@ -3,14 +3,14 @@
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { FeatureContext } from "../src/components/feature/FeatureContext";
-import { SECTIONS } from "../src/data/sections";
-import { FEATURE_PAGES } from "../src/features";
-import { RedePage } from "../src/features/sistema/RedePage";
-import { LogProvider } from "../src/logging/LogProvider";
-import { listAdapters, runConnectivityTest, type AdaptersResult, type TestResultState } from "../src/netdiag/api";
-import { parseAdapterReport, parseConnectivityReport } from "../src/netdiag/validate";
-import { buildNetworkReport, diagnoseAdapters, diagnoseTest, formatSpeed, groupAdapters, loadAdapters, loadTest, networkFileName, type NetLogger } from "../src/netdiag/view";
+import { FeatureContext } from "../src/core/components/feature/FeatureContext";
+import { SECTIONS } from "../src/core/registry";
+import { FEATURE_PAGES } from "../src/core/registry";
+import { RedePage } from "../src/modules/sistema/pages/RedePage";
+import { LogProvider } from "../src/core/logging/LogProvider";
+import { listAdapters, runConnectivityTest, type AdaptersResult, type TestResultState } from "../src/modules/sistema/netdiag/api";
+import { parseAdapterReport, parseConnectivityReport } from "../src/modules/sistema/netdiag/validate";
+import { buildNetworkReport, diagnoseAdapters, diagnoseTest, formatSpeed, groupAdapters, loadAdapters, loadTest, networkFileName, type NetLogger } from "../src/modules/sistema/netdiag/view";
 
 let fail = 0;
 const check = (n: string, c: boolean, detail = "") => {
@@ -148,7 +148,7 @@ check("navegador: botão de teste pendente (desktop)", plain.includes("Executar 
 check("sem leitura: copiar e salvar não aparecem", !plain.includes("Copiar resumo") && !plain.includes("Salvar como"));
 
 console.log("--- Código: segurança ---");
-const rustFiles = ["mod", "parse", "win"].map((f) => read(`src-tauri/src/netdiag/${f}.rs`).replace(/\r\n/g, "\n"));
+const rustFiles = ["mod", "parse", "win"].map((f) => read(`src-tauri/src/shared/netdiag/${f}.rs`).replace(/\r\n/g, "\n"));
 const rustCode = rustFiles
   .map((x) => x.split("#[cfg(test)]\nmod tests")[0])
   .join("\n")

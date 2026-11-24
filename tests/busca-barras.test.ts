@@ -2,12 +2,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { Sidebar } from "../src/components/layout/Sidebar";
-import { normalize, searchFeatures } from "../src/data/search";
-import { SECTIONS } from "../src/data/sections";
-import { FEATURE_PAGES } from "../src/features";
-import { privilegeState } from "../src/summary/privilege";
-import { unavailableProvider } from "../src/system/providers";
+import { Sidebar } from "../src/core/components/layout/Sidebar";
+import { normalize, searchFeatures } from "../src/core/registry/search";
+import { SECTIONS } from "../src/core/registry";
+import { FEATURE_PAGES } from "../src/core/registry";
+import { privilegeState } from "../src/core/summary/privilege";
+import { unavailableProvider } from "../src/core/services/system/providers";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -32,15 +32,15 @@ check("todo cartão encontrável tem tela registrada", SECTIONS.flatMap((s) => s
 check("atalhos não aparecem na busca (a ferramenta de origem aparece uma vez)", titles("programas instalados").length === 1);
 
 console.log("--- Barra superior ---");
-const top = read("src/components/layout/TopBar.tsx");
-const search = read("src/components/layout/ToolSearch.tsx");
+const top = read("src/core/components/layout/TopBar.tsx");
+const search = read("src/core/components/layout/ToolSearch.tsx");
 check("placeholder pedido", search.includes("Buscar ferramenta em todos os módulos…"));
 check("Ctrl+K foca o campo", /ctrlKey \|\| e\.metaKey/.test(search) && /key\.toLowerCase\(\) === "k"/.test(search) && /\.focus\(\)/.test(search));
 check("combobox acessível (listbox, option, aria-activedescendant)", ["role=\"combobox\"", "role=\"listbox\"", "role=\"option\"", "aria-activedescendant"].every((s) => search.includes(s)));
 check("setas, Enter e Esc tratados", ["ArrowDown", "ArrowUp", "Enter", "Escape"].every((k) => search.includes(`"${k}"`)));
 check("mantém relógio e botão de tema", top.includes("topbar__clock") && top.includes("topbar__theme"));
-check("atalhos A–D saem do topo (continuam na barra lateral)", !top.includes("topbar__hint") && read("src/components/layout/Sidebar.tsx").includes("sidebar__key"));
-const app = read("src/App.tsx");
+check("atalhos A–D saem do topo (continuam na barra lateral)", !top.includes("topbar__hint") && read("src/core/components/layout/Sidebar.tsx").includes("sidebar__key"));
+const app = read("src/core/App.tsx");
 check("App ainda trata A/B/C/D e ignora Ctrl", /s\.key\.toLowerCase\(\) === e\.key\.toLowerCase\(\)/.test(app) && /e\.ctrlKey \|\| e\.altKey/.test(app));
 check("escolher resultado troca de módulo e abre a ferramenta", /setActiveId\(section\.id\);\s*handleFeature\(feature\)/.test(app));
 
@@ -54,19 +54,19 @@ check("sem admin: 'Sem privilégios de admin' (amarelo)", /is-warn">Sem privilé
 check("internet: conectada (verde) / sem internet (amarelo)", /is-ok">Internet conectada/.test(h) && /is-warn">Sem internet/.test(html("admin", false)));
 check("privilégio não lido não vira verde nem amarelo", /is-idle">Privilégios não verificados/.test(html("unknown", true)) && /is-idle">Verificando/.test(html("checking", true)));
 check("o rodapé não mostra mais 'Ambiente: Desktop'", !/Ambiente/.test(h));
-const css = read("src/components/layout/Sidebar.css");
+const css = read("src/core/components/layout/Sidebar.css");
 check("rodapé não corta: textos quebram e o rodapé não encolhe", /overflow-wrap: anywhere/.test(css) && /\.sidebar__footer \{\s*flex: none/.test(css) && !/\.sidebar__restart \{[^}]*nowrap/.test(css));
 
 console.log("--- Marca no topo da barra lateral ---");
-check("nome do app e versão logo abaixo, acima de Módulos", h.indexOf("JP Windows Toolkit") > -1 && h.indexOf("Versão 9.9") > h.indexOf("JP Windows Toolkit") && h.indexOf("Versão 9.9") < h.indexOf("Módulos") && h.split("Versão 9.9").length === 2);
+check("nome do app e versão logo abaixo, acima de Módulos", h.indexOf("Toolkit Técnico") > -1 && h.indexOf("Versão 9.9") > h.indexOf("Toolkit Técnico") && h.indexOf("Versão 9.9") < h.indexOf("Módulos") && h.split("Versão 9.9").length === 2);
 check("logotipo JP 32x32 na marca da barra lateral", /\.sidebar__logo \{[^}]*width: 32px;[^}]*height: 32px/.test(css) && /<img class="sidebar__logo" src="\/logo\.png"/.test(h));
 
 console.log("--- Console inferior removido ---");
-const shell = read("src/components/layout/AppShell.tsx") + read("src/components/layout/AppShell.css");
+const shell = read("src/core/components/layout/AppShell.tsx") + read("src/core/components/layout/AppShell.css");
 check("o layout não tem mais a linha nem a propriedade do console", !/console/i.test(shell) && /grid-template-rows: var\(--topbar-height\) auto minmax\(0, 1fr\);/.test(shell));
-check("o App não monta mais o console", !/LogConsole|useLogEntries|consoleCollapsed/.test(read("src/App.tsx")));
-check("o componente do console foi apagado", !existsSync("src/components/console"));
-check("nenhum aviso da interface manda olhar o console", !/no console/i.test(read("src/features/formatacao/BackupUsuarioPage.tsx") + read("src/features/formatacao/BackupDriversPage.tsx")));
+check("o App não monta mais o console", !/LogConsole|useLogEntries|consoleCollapsed/.test(read("src/core/App.tsx")));
+check("o componente do console foi apagado", !existsSync("src/core/components/console"));
+check("nenhum aviso da interface manda olhar o console", !/no console/i.test(read("src/modules/formatacao/pages/BackupUsuarioPage.tsx") + read("src/modules/formatacao/pages/BackupDriversPage.tsx")));
 
 console.log("--- Privilégios ---");
 const real = (isElevated: boolean) => ({ status: "ok", data: { privileges: { status: "available", value: { isElevated } } } }) as any;

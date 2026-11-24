@@ -17,5 +17,8 @@ export default defineConfig({
   build: {
     target: "chrome105",
     sourcemap: false,
+    // A interface compilada vai para build/web (o Tauri a embute no .exe). A pasta dist/ fica para os .exe finais.
+    outDir: "build/web",
+    emptyOutDir: true,
   },
 });

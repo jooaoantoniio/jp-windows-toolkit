@@ -1,7 +1,7 @@
 [package]
 name = "jp-windows-toolkit-portable"
 version = "0.1.0"
-description = "Executável único (sem instalador) do JP Windows Toolkit: escolhe a versão de 32 ou 64 bits."
+description = "Executável único (sem instalador) do Toolkit Técnico: escolhe a versão de 32 ou 64 bits."
 authors = ["João Antônio"]
 edition = "2021"
 

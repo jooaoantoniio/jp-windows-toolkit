@@ -4,16 +4,16 @@
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { FeatureContext } from "../src/components/feature/FeatureContext";
-import { SECTIONS } from "../src/data/sections";
-import { readEvents, type EventsResult } from "../src/eventlog/api";
-import { KNOWN, lookupKnown } from "../src/eventlog/known";
-import { parseEventReport } from "../src/eventlog/validate";
-import { buildEventsReport, emptyHint, eventsFileName, filterEvents, groupEvents, loadEvents, summarize, type EventLogger } from "../src/eventlog/view";
-import type { EventEntry, EventLevel } from "../src/eventlog/types";
-import { FEATURE_PAGES } from "../src/features";
-import { EventosCriticosPage } from "../src/features/sistema/EventosCriticosPage";
-import { LogProvider } from "../src/logging/LogProvider";
+import { FeatureContext } from "../src/core/components/feature/FeatureContext";
+import { SECTIONS } from "../src/core/registry";
+import { readEvents, type EventsResult } from "../src/modules/sistema/eventlog/api";
+import { KNOWN, lookupKnown } from "../src/modules/sistema/eventlog/known";
+import { parseEventReport } from "../src/modules/sistema/eventlog/validate";
+import { buildEventsReport, emptyHint, eventsFileName, filterEvents, groupEvents, loadEvents, summarize, type EventLogger } from "../src/modules/sistema/eventlog/view";
+import type { EventEntry, EventLevel } from "../src/modules/sistema/eventlog/types";
+import { FEATURE_PAGES } from "../src/core/registry";
+import { EventosCriticosPage } from "../src/modules/sistema/pages/EventosCriticosPage";
+import { LogProvider } from "../src/core/logging/LogProvider";
 
 let fail = 0;
 const check = (n: string, c: boolean, detail = "") => {
@@ -146,7 +146,7 @@ check("períodos e opção de avisos", ["Últimas 24 h", "7 dias", "30 dias", "I
 check("sem leitura: tabela explica e copiar/salvar não aparecem", plain.includes("Eventos não lidos") && !plain.includes("Copiar resumo") && !plain.includes("Salvar como"));
 
 console.log("--- Código: segurança ---");
-const rustFiles = ["mod", "parse", "win"].map((f) => read(`src-tauri/src/eventlog/${f}.rs`).replace(/\r\n/g, "\n"));
+const rustFiles = ["mod", "parse", "win"].map((f) => read(`src-tauri/src/modules/sistema/eventlog/${f}.rs`).replace(/\r\n/g, "\n"));
 const rustCode = rustFiles
   .map((x) => x.split("#[cfg(test)]\nmod tests")[0])
   .join("\n")

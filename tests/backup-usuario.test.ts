@@ -3,15 +3,15 @@
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { FeatureContext } from "../src/components/feature/FeatureContext";
-import { SECTIONS } from "../src/data/sections";
-import { BackupUsuarioPage } from "../src/features/formatacao/BackupUsuarioPage";
-import { LogProvider } from "../src/logging/LogProvider";
-import { toOperationError, type OperationContext, type OperationProgress } from "../src/operations/types";
-import { cancelUserBackup, checkUserBackup, exportUserBackup, openUserBackupFolder, scanUserFolders } from "../src/userbackup/api";
-import { requiredBytes, selectedTotals, startBlockReason, userBackupOperation } from "../src/userbackup/backup";
-import type { BackupResult, FolderScan, UserBackupCheck, UserFolderId } from "../src/userbackup/types";
-import { parseBackupResult, parseFolderScans, parseUserBackupCheck } from "../src/userbackup/validate";
+import { FeatureContext } from "../src/core/components/feature/FeatureContext";
+import { SECTIONS } from "../src/core/registry";
+import { BackupUsuarioPage } from "../src/modules/formatacao/pages/BackupUsuarioPage";
+import { LogProvider } from "../src/core/logging/LogProvider";
+import { toOperationError, type OperationContext, type OperationProgress } from "../src/core/operations/types";
+import { cancelUserBackup, checkUserBackup, exportUserBackup, openUserBackupFolder, scanUserFolders } from "../src/modules/formatacao/userbackup/api";
+import { requiredBytes, selectedTotals, startBlockReason, userBackupOperation } from "../src/modules/formatacao/userbackup/backup";
+import type { BackupResult, FolderScan, UserBackupCheck, UserFolderId } from "../src/modules/formatacao/userbackup/types";
+import { parseBackupResult, parseFolderScans, parseUserBackupCheck } from "../src/modules/formatacao/userbackup/validate";
 
 let fail = 0;
 const check = (n: string, c: boolean, detail = "") => {
@@ -169,7 +169,7 @@ check("botão 'Iniciar backup' desabilitado no navegador", /<button[^>]*disabled
 check("sem backup anterior: painel de resultado oculto", !plain.includes("Último backup"));
 
 console.log("--- Código: segurança ---");
-const rustFiles = ["mod", "parse", "win"].map((f) => read(`src-tauri/src/userbackup/${f}.rs`).replace(/\r\n/g, "\n"));
+const rustFiles = ["mod", "parse", "win"].map((f) => read(`src-tauri/src/modules/formatacao/userbackup/${f}.rs`).replace(/\r\n/g, "\n"));
 const rust = rustFiles.join("\n");
 // Código de produção de cada arquivo (sem os módulos de teste, que criam e apagam pastas temporárias).
 const rustCode = rustFiles.map((s) => s.split("#[cfg(test)]\nmod tests")[0]).join("\n");

@@ -1,6 +1,6 @@
 // P8: unidade do Windows dinâmica — nunca presumir C:.
-import { validateDestinationPath } from "../src/lib/validation/destinationPath";
-import { parseSystemDriveResponse, knownDrive } from "../src/lib/systemDrive";
+import { validateDestinationPath } from "../src/core/lib/validation/destinationPath";
+import { parseSystemDriveResponse, knownDrive } from "../src/core/lib/systemDrive";
 import { readFileSync } from "node:fs";
 
 let fail = 0;
@@ -42,7 +42,7 @@ check("knownDrive(unknown) -> null", knownDrive({ status: "unknown", reason: "x"
 check("knownDrive(null) -> null", knownDrive(null) === null);
 
 console.log("--- Nenhum padrão 'C' no código ---");
-const root = "src";
+const root = "src/core";
 const dp = readFileSync(`${root}/lib/validation/destinationPath.ts`, "utf8");
 check("destinationPath.ts sem systemDrive = \"C\"", !/systemDrive\s*=\s*"C"/.test(dp));
 const field = readFileSync(`${root}/components/feature/DestinationField.tsx`, "utf8");

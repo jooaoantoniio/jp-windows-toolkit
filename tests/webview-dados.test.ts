@@ -14,9 +14,9 @@ check("a janela principal não é criada automaticamente (é criada no setup)", 
 
 const lib = read("src-tauri/src/lib.rs");
 check("o setup cria a janela com a pasta de dados escolhida", lib.includes("WebviewWindowBuilder::from_config") && lib.includes("data_directory(dir)") && lib.includes("webview_data::writable_dirs()"));
-check("o módulo webview_data está registrado", lib.includes("mod webview_data;"));
+check("o módulo webview_data está registrado", read("src-tauri/src/shared/mod.rs").includes("pub mod webview_data;"));
 
-const code = read("src-tauri/src/webview_data.rs").split("#[cfg(test)]")[0].split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
+const code = read("src-tauri/src/shared/webview_data.rs").split("#[cfg(test)]")[0].split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
 check("testa a gravação antes de usar o local", code.includes("create_dir_all") && code.includes("fs::write") && code.includes("remove_file"));
 const order = ["ProgramData", "LOCALAPPDATA", "TEMP", "current_exe"].map((k) => code.indexOf(k));
 check("ordem: ProgramData, perfil do usuário, Temp, ao lado do exe", order.every((i) => i >= 0) && order.every((v, i) => i === 0 || v > order[i - 1]));

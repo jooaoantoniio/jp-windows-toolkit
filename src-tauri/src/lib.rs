@@ -1,4 +1,4 @@
-//! Backend do JP Windows Toolkit.
+//! Backend do Toolkit Técnico (JP Windows Toolkit).
 //!
 //! Comandos expostos à interface:
 //! - `ping`: teste de comunicação;
@@ -42,40 +42,31 @@
 //!
 //! Plugins: `opener` é usado apenas pelo Rust. A interface não recebe
 //! permissões `opener:*` (ver capabilities/default.json).
+//!
+//! Organização (espelha a interface, `src/core` e `src/modules`):
+//! - `shared/`: o que é usado por mais de um módulo (PowerShell, logs, unidade do sistema, leitura do
+//!   computador, pastas de destino, downloads, programas incluídos, reinício…). Não se chama `core` porque
+//!   esse nome é reservado no Rust;
+//! - `modules/<módulo>/`: o backend das ferramentas de cada aba (A–E).
+//!
+//! Os `use` abaixo mantêm os caminhos curtos (`crate::system`, `printers::…`) usados no código.
 
-mod activation;
-mod appkit;
-mod battery;
-mod anydesk;
-mod bitlocker;
-mod cleanup;
-mod devices;
-mod drivers;
-mod embedded;
-mod eventlog;
-mod health;
-mod installer_download;
-mod license;
-mod logging;
-mod media;
-mod memslots;
-mod netdiag;
-mod netdriver;
-mod official_links;
-mod power;
-mod printers;
-mod packapps;
-mod programs;
-mod rufus;
-mod ps;
-mod system;
-mod system_drive;
-mod userbackup;
-mod webview_data;
+mod modules;
+mod shared;
+
+use modules::formatacao::{netdriver, userbackup};
+use modules::impressoras::printers;
+use modules::manutencao::{activation, anydesk, cleanup};
+use modules::sistema::{eventlog, health, license, memslots, programs};
+use modules::uteis::{appkit, battery, packapps, rufus};
+use shared::{
+    bitlocker, devices, drivers, embedded, installer_download, logging, media, netdiag, official_links, power, ps,
+    system, system_drive, webview_data,
+};
 
 #[tauri::command]
 fn ping() -> String {
-    format!("JP Windows Toolkit backend v{}", env!("CARGO_PKG_VERSION"))
+    format!("Toolkit Técnico backend v{}", env!("CARGO_PKG_VERSION"))
 }
 
 #[tauri::command]
@@ -188,5 +179,5 @@ pub fn run() {
             userbackup::save_equipment_report
         ])
         .run(tauri::generate_context!())
-        .expect("erro ao iniciar o JP Windows Toolkit");
+        .expect("erro ao iniciar o Toolkit Técnico");
 }

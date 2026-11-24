@@ -1,7 +1,7 @@
 // Aba B: validação da resposta de get_system_snapshot (dados sintéticos).
-import { parseSystemSnapshot } from "../src/system/validate";
-import { defaultProviderId, PROVIDERS } from "../src/system/providers";
-import type { SystemCategory } from "../src/system/types";
+import { parseSystemSnapshot } from "../src/core/services/system/validate";
+import { defaultProviderId, PROVIDERS } from "../src/core/services/system/providers";
+import type { SystemCategory } from "../src/core/services/system/types";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {

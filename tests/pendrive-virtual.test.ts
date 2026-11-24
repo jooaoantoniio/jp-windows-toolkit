@@ -2,13 +2,13 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
-import { CapacityValue, isoLogDetails, ReviewSummary } from "../src/features/formatacao/PendriveDisplay";
-import { formatExactBytes, formatGiB, formatGiBExact, GIB } from "../src/lib/format";
-import { listMediaCandidates, selectIso } from "../src/media/api";
-import { compareIdentity, trackDevice, trackingMessage } from "../src/media/identity";
-import { canWrite, confirmationPhrase, isConfirmationValid, selectableDevice, writeEffects } from "../src/media/review";
-import type { MediaDevice, MediaListing } from "../src/media/types";
-import { parseIsoInfo, parseMediaListing } from "../src/media/validate";
+import { CapacityValue, isoLogDetails, ReviewSummary } from "../src/modules/uteis/pages/PendriveDisplay";
+import { formatExactBytes, formatGiB, formatGiBExact, GIB } from "../src/core/lib/format";
+import { listMediaCandidates, selectIso } from "../src/modules/uteis/media/api";
+import { compareIdentity, trackDevice, trackingMessage } from "../src/modules/uteis/media/identity";
+import { canWrite, confirmationPhrase, isConfirmationValid, selectableDevice, writeEffects } from "../src/modules/uteis/media/review";
+import type { MediaDevice, MediaListing } from "../src/modules/uteis/media/types";
+import { parseIsoInfo, parseMediaListing } from "../src/modules/uteis/media/validate";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -74,15 +74,15 @@ check("zero", formatGiB(0) === "0,00 GiB");
 check("valor inválido -> —", formatGiB(-1) === "—" && formatGiB(1.5) === "—" && formatGiB(Number.NaN) === "—");
 check("bytes exatos com separador", formatExactBytes(8_004_304_896) === "8.004.304.896 bytes" && formatExactBytes(999) === "999 bytes");
 check("formato completo igual ao do backend", formatGiBExact(8_004_304_896) === "7,45 GiB (8.004.304.896 bytes)");
-const rustParse = read("src-tauri/src/media/parse.rs");
+const rustParse = read("src-tauri/src/shared/media/parse.rs");
 check("Rust usa o mesmo GIB", /pub const GIB: u64 = 1_073_741_824;/.test(rustParse));
 const minRust = Number((/pub const MIN_CAPACITY: u64 = ([\d_]+);/.exec(rustParse)?.[1] ?? "").replace(/_/g, ""));
-const pageSrc = read("src/features/formatacao/PendriveVirtualPage.tsx");
+const pageSrc = read("src/modules/uteis/pages/PendriveVirtualPage.tsx");
 const minTs = Number((/const MIN_CAPACITY_BYTES = ([\d_]+);/.exec(pageSrc)?.[1] ?? "").replace(/_/g, ""));
 check(`mínimo exibido na tela = mínimo aplicado no backend (${minRust} bytes)`, minRust === 7_500_000_000 && minTs === minRust);
 check("mensagens do backend não usam mais o GB decimal antigo", !/fn gb\(|1_000_000_000\.0/.test(rustParse) && /size_text\(f\.size_bytes\)/.test(rustParse));
 check("tela da A2 não usa formatBytes (unidade 'GB' binária)", !/formatBytes/.test(pageSrc) && /formatGiBExact\(d\.sizeBytes\)/.test(pageSrc));
-const displaySrc = read("src/features/formatacao/PendriveDisplay.tsx");
+const displaySrc = read("src/modules/uteis/pages/PendriveDisplay.tsx");
 check("tela exibe 'Não disponível' para identificador ausente", /Não disponível/.test(displaySrc) && /<IdValue value=\{d\.serialNumber\}/.test(pageSrc) && /<IdValue value=\{d\.pnpId\}/.test(pageSrc));
 // Coerência das mensagens: valores de exemplo como o backend os escreve batem com formatGiBExact.
 const reasonExample = `Menor que a ISO selecionada: dispositivo com ${formatGiBExact(8_004_304_896)} < ISO com ${formatGiBExact(8_731_574_272)}.`;
@@ -109,7 +109,7 @@ for (const [label, bytes, gib, exact] of [
   check(`capacidade ${label}: GiB numa linha e bytes na segunda`,
     h === `<span class="media-cap"><span class="media-cap__gib">${gib}</span><span class="media-cap__bytes">${exact}</span></span>`, h);
 }
-const css = read("src/features/formatacao/formatacao.css");
+const css = read("src/core/styles/pages/formatacao.css");
 check("CSS: GiB sem quebra de linha", /\.media-cap__gib\s*\{[^}]*white-space:\s*nowrap/.test(css));
 check("CSS: bytes em segunda linha com fonte menor", /\.media-cap\s*\{[^}]*flex-direction:\s*column/.test(css) && /\.media-cap__bytes\s*\{[^}]*font-size:\s*10\.5px/.test(css));
 check("CSS: regra responsiva da lista mantida", /@media \(max-width: 1100px\)\s*\{\s*\.media-row__facts\s*\{\s*grid-template-columns: auto 1fr;/.test(css));
@@ -202,11 +202,11 @@ check("selecionar ISO no navegador -> indisponível", (await selectIso()).status
 check("listar dispositivos no navegador -> indisponível", (await listMediaCandidates()).status === "unavailable");
 
 console.log("--- Código: sem gravação, sem seleção automática ---");
-const page = read("src/features/formatacao/PendriveVirtualPage.tsx");
+const page = read("src/modules/uteis/pages/PendriveVirtualPage.tsx");
 const gravar = page.match(/<PendingAction label="Gravar"/g) ?? [];
 check(`"Gravar" é sempre PendingAction (${gravar.length} ocorrências)`, gravar.length === 2 && !/<button[^>]*>\s*(<Icon[^>]*\/>\s*)?Gravar/.test(page));
 check("seleção só ocorre por escolha (choose) ou é limpa (null)", [...page.matchAll(/setSelected\(([^)]*)\)/g)].every((m) => m[1] === "null" || m[1] === "d.number"));
-const rust = readdirSync("src-tauri/src/media").map((f) => read(`src-tauri/src/media/${f}`)).join("\n") + read("src-tauri/src/system/disks.rs");
+const rust = readdirSync("src-tauri/src/shared/media").map((f) => read(`src-tauri/src/shared/media/${f}`)).join("\n") + read("src-tauri/src/shared/system/disks.rs");
 const forbidden = ["GENERIC_WRITE", "FILE_WRITE", "WriteFile", "DeleteFile", "IOCTL_DISK_SET", "IOCTL_DISK_DELETE", "FSCTL_LOCK", "diskpart", "format.com", "Command::new", "OpenOptions"];
 for (const f of forbidden) check(`backend da A2 não usa ${f}`, !rust.includes(f));
 const lib = read("src-tauri/src/lib.rs");

@@ -6,13 +6,13 @@
 //! - `get_system_snapshot`: leitura do computador para a aba B (leitura);
 //! - `open_official_link`: abre no navegador padrão a página oficial de um
 //!   programa da aba D, a partir de um identificador da lista fixa;
-//! - `select_iso` / `clear_iso` / `list_media_candidates`: A2, fase de
-//!   identificação (somente leitura; nenhuma operação de gravação existe);
+//! - `select_iso` / `clear_iso` / `list_media_candidates`: D2 (Pendrive Bootável),
+//!   identifica a ISO e os discos (somente leitura; a gravação é feita no Rufus);
 //! - `check_driver_backup` / `pick_backup_folder` / `export_drivers` /
 //!   `open_driver_backup_folder`: A4, exportação dos drivers de terceiros com
 //!   o DISM (apenas cópia; nenhum driver é removido ou alterado);
 //! - `list_devices`: B2, inventário PnP de dispositivos e drivers (leitura);
-//! - `open_activation_settings` / `try_online_activation`: C4, ativação SOMENTE oficial
+//! - `open_activation_settings` / `try_online_activation`: B4 (Licença e Ativação), ativação SOMENTE oficial
 //!   (Configurações > Ativação e `slmgr /ato`; nunca instala chave nem usa KMS);
 //! - `download_anydesk` / `open_anydesk_folder`: C3, baixa o instalador OFICIAL do AnyDesk e confere a
 //!   assinatura (não executa nem instala nada);
@@ -23,13 +23,13 @@
 //!   fabricante (só CCleaner) com assinatura conferida, quando o winget recusa por hash;
 //! - `restart_pc` / `cancel_restart`: botão Reiniciar PC, agenda o reinício em 30 s (shutdown /r, sem /f) e
 //!   permite cancelar (shutdown /a);
-//! - `check_destination_folder`: confere uma pasta de destino (somente leitura; usado por D6 e D8);
-//! - `generate_battery_report`: D6, relatório oficial de bateria do Windows (powercfg) na pasta escolhida;
-//! - `list_network_drivers` / `export_network_drivers`: D8, copia o driver de rede (pnputil /export-driver,
+//! - `check_destination_folder`: confere uma pasta de destino (somente leitura; usado por D4 e pelo driver de rede do A4);
+//! - `generate_battery_report`: D4, relatório oficial de bateria do Windows (powercfg) na pasta escolhida;
+//! - `list_network_drivers` / `export_network_drivers`: A4 (modo só rede), copia o driver de rede (pnputil /export-driver,
 //!   administrador) para uma subpasta nova do destino; nada é removido ou instalado;
-//! - `check_app` / `launch_app`: D4 (CPU-Z) e D5 (HWMonitor), localizam o programa, conferem a
-//!   assinatura do fabricante e o abrem (sem argumentos);
-//! - `check_rufus` / `launch_rufus`: D2, localiza o Rufus, confere a assinatura de "Akeo Consulting" e o
+//! - `check_app` / `launch_app`: D3 (HWMonitor), localiza o programa, confere a
+//!   assinatura do fabricante e o abre (sem argumentos);
+//! - `check_rufus` / `launch_rufus`: D2 (Pendrive Bootável), localiza o Rufus, confere a assinatura de "Akeo Consulting" e o
 //!   abre (o app nunca grava nem formata pendrives);
 //! - `analyze_cleanup`: C1, tamanho das categorias de limpeza (somente leitura;
 //!   nenhum arquivo é apagado);

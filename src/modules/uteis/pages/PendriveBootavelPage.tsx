@@ -6,14 +6,17 @@ import { useCurrentFeature } from "../../../core/components/feature/FeatureConte
 import { Notice } from "../../../core/components/feature/Notice";
 import { Panel } from "../../../core/components/feature/Panel";
 import { PendingAction } from "../../../core/components/feature/PendingAction";
+import { RulesPanels } from "../../../core/components/feature/RulesPanels";
+import { UTILITY_TOOLS } from "../../../core/catalog/utilityTools";
 import { formatGiB, formatGiBExact } from "../../../core/lib/format";
 import { useSessionState } from "../../../core/lib/sessionState";
 import { useLog } from "../../../core/logging/LogProvider";
 import { clearIso, listMediaCandidates, selectIso } from "../media/api";
 import { trackDevice, trackingMessage } from "../media/identity";
-import { confirmationPhrase, isConfirmationValid, selectableDevice, writeEffects } from "../media/review";
+import { selectableDevice, writeEffects } from "../media/review";
 import type { IsoInfo, MediaDevice, MediaListing } from "../media/types";
 import { CapacityValue, IdValue, isoLogDetails, ReviewSummary } from "./PendriveDisplay";
+import { RufusPanel } from "./RufusPanel";
 import "../../../core/styles/pages/formatacao.css";
 
 /** Igual a `MIN_CAPACITY` em `src-tauri/src/media/parse.rs` (conferido pelos testes). Só para exibição. */
@@ -29,14 +32,14 @@ const REQUIREMENTS:{ icon: IconName; title: string; detail: string }[] = [
   { icon: "user", title: "Backup do conteúdo do pendrive", detail: "Copie os arquivos importantes antes de continuar." },
   { icon: "settings", title: "Modo de boot do computador de destino", detail: "UEFI usa partição GPT; BIOS/Legado usa MBR." },
   { icon: "shield", title: "Windows 11: TPM 2.0 e Secure Boot", detail: "Verifique a compatibilidade do computador de destino." },
-  { icon: "key", title: "Permissão de administrador", detail: "Será solicitada pelo Windows quando a gravação for implementada." },
+  { icon: "key", title: "Permissão de administrador", detail: "O Rufus pede administrador (UAC) ao abrir; instalar o Rufus pelo winget exige o app aberto como administrador." },
 ];
 
 const RISKS = [
   "A gravação apaga TODAS as partições e arquivos do dispositivo escolhido, sem possibilidade de recuperação pelo app.",
   "Escolher o disco errado (ex.: um HD externo com backups) causa perda de dados.",
   "Reconectar o pendrive pode mudar o número do disco e a letra da unidade: atualize a lista e confira o número de série / ID PnP antes de revisar.",
-  "Imagens do Windows 11 costumam conter arquivos maiores que 4 GB, o que exige cuidados na formatação (fase de gravação).",
+  "Imagens do Windows 11 costumam conter arquivos maiores que 4 GB: deixe o Rufus escolher o sistema de arquivos (ele usa NTFS com suporte a UEFI quando precisa).",
 ];
 
 type IsoState = { status: "none" } | { status: "selected"; iso: IsoInfo } | { status: "error"; message: string };
@@ -48,9 +51,14 @@ type ListState =
 
 type TrackingNotice = { level: "info" | "warn"; text: string } | null;
 
-export function PendriveVirtualPage() {
+/**
+ * D2 — Pendrive Bootável: o app identifica a ISO e o pendrive (somente leitura) e abre o Rufus para a gravação.
+ * O app nunca formata nem grava dispositivos: quem grava é o técnico, dentro do Rufus.
+ */
+export function PendriveBootavelPage() {
   const logger = useLog();
   const { feature, runtime } = useCurrentFeature();
+  const spec = UTILITY_TOOLS[feature.id];
   const prefix = `[${feature.code}]`;
   const desktop = runtime === "tauri";
 
@@ -59,8 +67,6 @@ export function PendriveVirtualPage() {
   const [selected, setSelected] = useSessionState<number | null>("a2.selected", null);
   // Resultado da comparação de identidade do último destino escolhido (só informativo).
   const [tracking, setTracking] = useSessionState<TrackingNotice>("a2.tracking", null);
-  // A confirmação NÃO é mantida ao sair da tela: precisa ser digitada novamente.
-  const [typed, setTyped] = useState("");
   const [pickingIso, setPickingIso] = useState(false);
 
   // Sincroniza o backend se a interface não tem ISO (ex.: app recarregado). Só na montagem.
@@ -71,14 +77,12 @@ export function PendriveVirtualPage() {
 
   const listing = list.status === "ok" ? list.listing : null;
   const device = selectableDevice(listing, selected);
-  const confirmed = isConfirmationValid(typed, device);
 
   /** Qualquer mudança de ISO invalida a lista (a elegibilidade depende dela) e a seleção. */
   const invalidateSelection = () => {
     if (list.status === "ok") setList({ ...list, stale: true });
     setSelected(null);
     setTracking(null);
-    setTyped("");
   };
 
   const pickIso = async () => {
@@ -120,7 +124,6 @@ export function PendriveVirtualPage() {
     setList({ status: "loading" });
     setSelected(null); // a lista nova pode ter outra numeração: nada fica selecionado
     setTracking(null);
-    setTyped("");
     const r = await listMediaCandidates();
     if (r.status === "ok") {
       setList({ status: "ok", listing: r.listing, stale: false });
@@ -145,27 +148,24 @@ export function PendriveVirtualPage() {
     if (!d.eligible || (list.status === "ok" && list.stale)) return;
     setSelected(d.number);
     setTracking(null);
-    setTyped("");
     logger.info(
       `${prefix} Destino escolhido pelo técnico: Disco ${d.number} (${d.model ?? "modelo desconhecido"}, ${formatGiBExact(d.sizeBytes)}, ` +
         `nº de série ${d.serialNumber ?? "não disponível"}, ID PnP ${d.pnpId ?? "não disponível"}).`,
     );
   };
 
-  const onType = (v: string) => {
-    const was = confirmed;
-    setTyped(v);
-    if (!was && isConfirmationValid(v, device)) {
-      logger.info(`${prefix} Confirmação digitada para o Disco ${device!.number}. Gravação continua desabilitada nesta fase.`);
-    }
-  };
-
   return (
     <div className="stack">
-      <Notice variant="warn" title="A preparação de mídia apaga todo o conteúdo do dispositivo.">
-        Nesta fase o app apenas identifica a ISO e os dispositivos (somente leitura). Nenhum pendrive é formatado,
-        particionado ou gravado, e o botão "Gravar" permanece desabilitado.
+      <Notice variant="warn" title="Gravar um pendrive bootável APAGA todos os dados do pendrive.">
+        Os passos 1 a 3 só identificam a ISO e o pendrive (somente leitura). A gravação é feita por você, dentro do Rufus (passo 4):
+        o app nunca formata, particiona ou grava dispositivos. Confira duas vezes o dispositivo antes de iniciar.
       </Notice>
+
+      {spec.warnings.map((w) => (
+        <Notice key={w.title} variant={w.variant} title={w.title}>
+          {w.body}
+        </Notice>
+      ))}
 
       {/* 1. ISO */}
       <Panel
@@ -278,51 +278,30 @@ export function PendriveVirtualPage() {
       </Panel>
 
       {/* 3. Revisão */}
-      <Panel title="3. Revisão" icon="checkCircle" badge={<Badge kind="pending">Gravação desabilitada</Badge>}>
+      <Panel title="3. Revisão" icon="checkCircle" badge={iso.status === "selected" && device ? <Badge kind="ok">Pronto para o Rufus</Badge> : <Badge kind="pending">Incompleta</Badge>}>
         {iso.status === "selected" && device ? (
           <div className="stack">
             <ReviewSummary iso={iso.iso} device={device} />
-            <Notice variant="warn" title="Efeitos da gravação (quando implementada):">
+            <Notice variant="warn" title="Ao gravar no Rufus:">
               <ul>
                 {writeEffects(device).map((e) => (
                   <li key={e}>{e}</li>
                 ))}
               </ul>
             </Notice>
-            <div className="field">
-              <label className="field__label" htmlFor="a2-confirm">
-                Para confirmar, digite: <strong className="mono">{confirmationPhrase(device)}</strong>
-              </label>
-              <input
-                id="a2-confirm"
-                className="input"
-                value={typed}
-                onChange={(e) => onType(e.target.value)}
-                autoComplete="off"
-                spellCheck={false}
-              />
-              {confirmed && <Badge kind="ok">Confirmação registrada</Badge>}
-            </div>
-            <div className="toolbar">
-              <span className="text-dim text-small">
-                Mesmo confirmada, a gravação não está disponível: esta fase é apenas de identificação.
-              </span>
-              <span className="toolbar__spacer" />
-              <PendingAction label="Gravar" icon="usb" reason="gravação de mídia não implementada nesta fase (somente identificação)." />
-            </div>
+            <p className="text-dim text-small" style={{ margin: 0 }}>
+              No Rufus, escolha exatamente este dispositivo: <strong>{device.model ?? `Disco ${device.number}`}</strong>, {formatGiBExact(device.sizeBytes)}
+              {device.volumes.length > 0 && <> (unidade {device.volumes.map((v) => v.letter).join(", ")})</>}.
+            </p>
           </div>
         ) : (
-          <div className="stack">
-            <EmptyState icon="checkCircle" title="Revisão indisponível">
-              Selecione uma ISO válida e escolha um dispositivo candidato para revisar.
-            </EmptyState>
-            <div className="toolbar">
-              <span className="toolbar__spacer" />
-              <PendingAction label="Gravar" icon="usb" reason="gravação de mídia não implementada nesta fase (somente identificação)." />
-            </div>
-          </div>
+          <EmptyState icon="checkCircle" title="Revisão indisponível">
+            Selecione uma ISO válida e escolha um dispositivo candidato para revisar. A revisão é opcional, mas ajuda a escolher o pendrive certo no Rufus.
+          </EmptyState>
         )}
       </Panel>
+
+      <RufusPanel />
 
       <div className="grid-2">
         <Panel title="Requisitos" icon="checkCircle">
@@ -350,6 +329,8 @@ export function PendriveVirtualPage() {
           </ul>
         </Panel>
       </div>
+
+      <RulesPanels rules={spec.safetyRules} never={spec.neverDoes} />
     </div>
   );
 }

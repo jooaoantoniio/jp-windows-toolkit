@@ -1,6 +1,6 @@
 /**
- * A2 — regras da seleção e da revisão (funções puras).
- * Nesta fase NÃO existe gravação: `canWrite` é sempre falso.
+ * D2 — regras da seleção e da revisão do Pendrive Bootável (funções puras).
+ * O app NÃO grava: a gravação é feita pelo técnico, dentro do Rufus.
  */
 import type { MediaDevice, MediaListing } from "./types";
 
@@ -11,28 +11,14 @@ export function selectableDevice(listing: MediaListing | null, number: number | 
   return d && d.eligible && !d.isSystemDisk && !d.holdsIso ? d : null;
 }
 
-/** Frase que o técnico precisa digitar para registrar a confirmação. */
-export function confirmationPhrase(device: MediaDevice): string {
-  return `APAGAR DISCO ${device.number}`;
-}
-
-export function isConfirmationValid(typed: string, device: MediaDevice | null): boolean {
-  return device !== null && typed.trim().toUpperCase() === confirmationPhrase(device);
-}
-
-/** Gravação desabilitada em todos os estados nesta fase (somente identificação). */
-export function canWrite(): false {
-  return false;
-}
-
-/** Efeitos que a gravação teria sobre o dispositivo (exibidos na revisão). */
+/** O que a gravação no Rufus faz com o dispositivo revisado (exibido na revisão). */
 export function writeEffects(device: MediaDevice): string[] {
   const letters = device.volumes.map((v) => v.letter).join(", ");
   return [
-    `Todas as partições do Disco ${device.number} seriam removidas.`,
+    `Todas as partições do Disco ${device.number} serão removidas.`,
     letters
-      ? `Todos os arquivos em ${letters} seriam apagados permanentemente.`
-      : "Todo o conteúdo do dispositivo seria apagado permanentemente.",
-    "O dispositivo seria reformatado e receberia os arquivos de instalação da ISO.",
+      ? `Todos os arquivos em ${letters} serão apagados permanentemente.`
+      : "Todo o conteúdo do dispositivo será apagado permanentemente.",
+    "O dispositivo será reformatado e receberá os arquivos de instalação da ISO.",
   ];
 }

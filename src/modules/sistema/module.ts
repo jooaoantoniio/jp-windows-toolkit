@@ -18,7 +18,7 @@ export default defineModule({
     { id: "diagnostico", code: "B1", title: "Diagnóstico do Sistema", description: "Windows, processador, memória, discos, rede e privilégios.", icon: "info", risk: "leitura", status: "disponivel", tags: ["offline"] },
     { id: "drivers", code: "B2", title: "Dispositivos e Drivers", description: "Listar drivers e dispositivos com problema.", icon: "device", risk: "leitura", status: "disponivel", tags: ["offline"] },
     { id: "programas", code: "B3", title: "Programas Instalados", description: "Inventário de softwares para reinstalar depois.", icon: "apps", risk: "leitura", status: "disponivel", tags: ["offline"] },
-    { id: "licenca", code: "B4", title: "Licença do Windows", description: "Edição e status de ativação (a chave de produto não é exibida).", icon: "key", risk: "leitura", status: "disponivel", tags: ["offline"] },
+    { id: "licenca", code: "B4", title: "Licença e Ativação", description: "Edição, status e ativação oficial do Windows (a chave de produto não é exibida).", icon: "key", risk: "escrita", status: "disponivel", tags: ["admin", "internet"] },
     { id: "rede", code: "B5", title: "Rede", description: "Adaptadores, IP, DNS e teste de conectividade.", icon: "network", risk: "leitura", status: "disponivel", tags: ["internet"] },
     { id: "eventos", code: "B6", title: "Eventos Críticos", description: "Erros recentes do Visualizador de Eventos.", icon: "alert", risk: "leitura", status: "disponivel", tags: ["offline"] },
     { id: "saude-hd", code: "B7", title: "Saúde do HD", description: "Verificar informações S.M.A.R.T. do HD/SSD.", icon: "gauge", risk: "leitura", status: "disponivel", tags: ["admin", "offline"] },

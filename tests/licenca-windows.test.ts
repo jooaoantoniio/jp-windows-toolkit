@@ -1,4 +1,4 @@
-// B4 — Licença do Windows: validação, orientações, texto salvo, fluxo de leitura, tela e conferências do
+// B4 — Licença e Ativação: validação, orientações, texto salvo, fluxo de leitura, tela e conferências do
 // código. Dados sintéticos no MESMO formato da leitura real (a leitura real é testada no Rust).
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
@@ -98,7 +98,10 @@ check("navegador: nada é lido", (await readLicense()).status === "unavailable")
 
 console.log("--- Tela ---");
 const feature = SECTIONS.find((s) => s.id === "sistema")!.features.find((f) => f.id === "licenca")!;
-check("cartão: 'Licença do Windows', disponível, somente leitura", feature.title === "Licença do Windows" && feature.status === "disponivel" && feature.risk === "leitura");
+check("cartão: 'Licença e Ativação', disponível, altera o sistema (ativação)", feature.title === "Licença e Ativação" && feature.status === "disponivel" && feature.risk === "escrita");
+check("a tela de licença inclui a ativação oficial", read("src/modules/sistema/pages/LicencaWindowsPage.tsx").includes("<AtivacaoPanels"));
+const atalho = SECTIONS.find((s) => s.id === "manutencao")!.features.find((f) => f.id === "ativacao")!;
+check("Manutenção tem atalho para a Licença e Ativação (sem tela própria)", atalho.opens === "licenca" && !FEATURE_PAGES["ativacao"]);
 check("tela registrada", FEATURE_PAGES["licenca"] === LicencaWindowsPage);
 const html = renderToStaticMarkup(
   createElement(LogProvider, null, createElement(FeatureContext.Provider, { value: { feature, runtime: "browser" } }, createElement(LicencaWindowsPage))),

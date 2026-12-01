@@ -59,51 +59,27 @@ export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
     ],
   },
 
-  rufus: {
-    id: "rufus",
+  "pendrive-bootavel": {
+    id: "pendrive-bootavel",
     kind: "programa",
-    description: "Criar pendrive bootável a partir de uma imagem ISO oficial. O app localiza e abre o Rufus; a gravação é feita por você, dentro dele.",
+    description: "Criar pendrive bootável a partir de uma imagem ISO oficial. O app identifica a ISO e o pendrive e abre o Rufus; a gravação é feita por você, dentro dele.",
     requirements: ["Pendrive de 8 GB ou mais.", "Imagem ISO oficial (ver A1 Baixar ISOs).", "Backup do conteúdo do pendrive.", "App aberto como administrador para instalar o Rufus pelo winget (abrir já é permitido)."],
-    warnings: [
-      {
-        variant: "warn",
-        title: "Gravar um pendrive bootável APAGA todos os dados do pendrive.",
-        body: "Confira duas vezes o dispositivo selecionado no Rufus antes de iniciar.",
-      },
-    ],
+    warnings: [],
     apps: ["rufus"],
     safetyRules: [
       OFFICIAL_ONLY,
+      "A ISO e os discos são apenas lidos; nenhum dispositivo é escolhido automaticamente.",
       "O Rufus é procurado só em locais fixos e só é aberto com assinatura digital válida de \"Akeo Consulting\" (o autor).",
       "A instalação, quando o Rufus não existe, usa o winget (hash conferido) e pede confirmação.",
       "A seleção do dispositivo e a gravação são feitas pelo técnico, dentro do próprio Rufus.",
     ],
     neverDoes: ["Abrir um arquivo do Rufus sem assinatura válida do autor.", "Formatar ou gravar dispositivos.", "Escolher o dispositivo de destino pelo técnico.", "Baixar ou instalar o Rufus sem o técnico pedir."],
     actions: [
+      { id: "iso", label: "Selecionar a ISO", description: "Lê o cabeçalho do arquivo .iso escolhido (nada é copiado ou alterado).", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
+      { id: "dispositivos", label: "Listar dispositivos", description: "Lê as propriedades dos discos conectados e marca os candidatos.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
       { id: "verificar", label: "Procurar o Rufus e conferir a assinatura", description: "Procura o Rufus (winget, Downloads) e confere a assinatura digital do arquivo.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
       { id: "instalar", label: "Instalar o Rufus (winget)", description: "Instala o Rufus pelo winget quando não existe neste computador.", kind: "instalacao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "safe" },
       { id: "abrir", label: "Abrir o Rufus", description: "Abre o Rufus (assinatura válida exigida); a gravação é feita pelo técnico dentro dele.", kind: "alteracao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "safe" },
-    ],
-  },
-
-  cpuz: {
-    id: "cpuz",
-    kind: "programa",
-    description: "Informações de hardware: processador, placa-mãe, memória e vídeo.",
-    requirements: ["CPU-Z instalado ou versão portátil.", "App aberto como administrador para instalar o CPU-Z pelo winget (abrir já é permitido)."],
-    warnings: [],
-    apps: ["cpuz"],
-    safetyRules: [
-      OFFICIAL_ONLY,
-      "O CPU-Z é procurado só em locais fixos e só é aberto com assinatura digital válida de CPUID (o fabricante).",
-      "As informações são exibidas pelo próprio CPU-Z; o JP Windows Toolkit não as reproduz.",
-      "A instalação, quando o CPU-Z não existe, usa o winget (hash conferido) e pede confirmação.",
-    ],
-    neverDoes: ["Abrir um arquivo do CPU-Z sem assinatura válida do fabricante.", "Baixar ou instalar o CPU-Z sem o técnico pedir.", "Inventar ou estimar dados de hardware."],
-    actions: [
-      { id: "verificar", label: "Procurar o CPU-Z e conferir a assinatura", description: "Procura o CPU-Z e confere a assinatura digital do executável.", kind: "consulta", requiresAdmin: "nao", requiresConfirmation: false, cancelPolicy: "safe" },
-      { id: "instalar", label: "Instalar o CPU-Z (winget)", description: "Instala o CPU-Z pelo winget quando não existe neste computador.", kind: "instalacao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "safe" },
-      { id: "abrir", label: "Abrir o CPU-Z", description: "Abre o CPU-Z (assinatura válida exigida); o Windows pode pedir administrador (UAC).", kind: "consulta", requiresAdmin: "parcial", requiresConfirmation: false, cancelPolicy: "safe" },
     ],
   },
 

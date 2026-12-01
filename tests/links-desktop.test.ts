@@ -60,10 +60,10 @@ check("Rust abre sempre no navegador padrão (with = None)", /open_url\(url, Non
 console.log("--- Escopo: aba D e A1 ---");
 const isos = read("src/modules/formatacao/pages/BaixarIsosPage.tsx");
 check("A1 usa desktopLinkId = id da fonte (habilitado nesta etapa)", /desktopLinkId=\{source\.id\}/.test(isos));
-for (const f of ["uteis/pages/PendriveVirtualPage", "formatacao/pages/BackupDriversPage", "formatacao/pages/BackupUsuarioPage", "sistema/pages/SaudeHdPage"]) {
+for (const f of ["uteis/pages/PendriveBootavelPage", "formatacao/pages/BackupDriversPage", "formatacao/pages/BackupUsuarioPage", "sistema/pages/SaudeHdPage"]) {
   check(`${f} não abre links externos`, !read(`src/modules/${f}.tsx`).includes("ExternalLinkActions"));
 }
-check("telas da aba D (Pack Apps, Rufus e programas) usam desktopLinkId", ["PackAppsPage", "RufusPage", "ProgramPage"].every((f) => read(`src/modules/uteis/pages/${f}.tsx`).includes("desktopLinkId={app.id}")));
+check("telas da aba D (Pack Apps, Rufus do Pendrive Bootável e programas) usam desktopLinkId", ["PackAppsPage", "RufusPanel", "ProgramPage"].every((f) => read(`src/modules/uteis/pages/${f}.tsx`).includes("desktopLinkId={app.id}")));
 check("interface envia só o identificador ao comando", /invoke<string>\("open_official_link", \{ id: desktopLinkId \}\)/.test(read("src/core/launchers/externalLinks.ts")));
 
 console.log("--- Disponibilidade do botão ---");
@@ -80,7 +80,7 @@ for (const bad of ["file:///C:/Windows/System32/cmd.exe", "javascript:alert(1)",
 }
 
 const d = SECTIONS.find((s) => s.id === "uteis")!;
-check("aba D tem 6 cartões (o CCleaner fica dentro do Pack Apps)", d.features.length === 6 && !d.features.some((f) => f.id === "ccleaner"));
+check("aba D tem 4 cartões (o CCleaner fica dentro do Pack Apps)", d.features.length === 4 && !d.features.some((f) => f.id === "ccleaner"));
 
 console.log(fail === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${fail} FALHA(S)`);
 process.exit(fail ? 1 : 0);

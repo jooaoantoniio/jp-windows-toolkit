@@ -13,7 +13,7 @@ check(`todas as pastas de src/modules estão no menu (${folders.join(",")})`, JS
 check("id do módulo = nome da pasta", folders.every((d) => MODULES.some((m) => m.id === d)));
 check("menu em ordem A, B, C, D, E", MODULES.map((m) => m.key).join("") === "ABCDE");
 check("tecla de atalho única por módulo", new Set(MODULES.map((m) => m.key.toLowerCase())).size === MODULES.length);
-const expected: Record<string, [string, number]> = { A: ["Formatação", 6], B: ["Sistema", 7], C: ["Manutenção", 5], D: ["Úteis", 6], E: ["Impressoras", 3] };
+const expected: Record<string, [string, number]> = { A: ["Formatação", 6], B: ["Sistema", 7], C: ["Manutenção", 5], D: ["Úteis", 4], E: ["Impressoras", 3] };
 for (const m of MODULES) {
   const [label, n] = expected[m.key] ?? ["?", -1];
   check(`[${m.key}] ${m.label}: ${m.features.length} ferramentas (esperado ${label}, ${n})`, m.label === label && m.features.length === n);

@@ -1,4 +1,4 @@
-/** C4 — chamadas ao backend (ativação SOMENTE oficial). No navegador, nada é executado. */
+/** B4 (ativação) — chamadas ao backend (ativação SOMENTE oficial). No navegador, nada é executado. */
 import { detectRuntime } from "../../../core/lib/runtime";
 
 export interface ActivationAttempt {

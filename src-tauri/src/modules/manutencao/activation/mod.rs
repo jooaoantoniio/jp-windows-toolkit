@@ -1,4 +1,4 @@
-//! C4 — Ativar Windows, SOMENTE pelos mecanismos oficiais da Microsoft.
+//! B4 — Licença e Ativação (parte de ativação), SOMENTE pelos mecanismos oficiais da Microsoft.
 //!
 //! Três ações, todas com comando e argumentos FIXOS (nada vindo da interface entra neles):
 //! - abrir Configurações > Sistema > Ativação (`ms-settings:activation`);
@@ -70,7 +70,7 @@ pub fn open_activation_settings(app: AppHandle) -> Result<(), OpError> {
         .arg(SETTINGS_URI)
         .spawn()
         .map_err(|e| op_error("OPEN_FAILED", format!("Não foi possível abrir as Configurações do Windows: {e}"), true))?;
-    let _ = emit_log(&app, LogLevel::Info, "[C4] Configurações > Ativação aberta.", Some("ativacao"));
+    let _ = emit_log(&app, LogLevel::Info, "[B4] Configurações > Ativação aberta.", Some("ativacao"));
     Ok(())
 }
 
@@ -149,11 +149,11 @@ pub async fn try_online_activation(app: AppHandle) -> Result<ActivationAttempt, 
     if crate::system::identity::read_privileges().map(|p| !p.is_elevated).unwrap_or(false) {
         return Err(op_error("ELEVATION_REQUIRED", "A ativação exige administrador. Abra o app como administrador e tente novamente.", false));
     }
-    let _ = emit_log(&app, LogLevel::Info, "[C4] Pedido de ativação online enviado ao Windows (licença já presente no equipamento).", Some("ativacao"));
+    let _ = emit_log(&app, LogLevel::Info, "[B4] Pedido de ativação online enviado ao Windows (licença já presente no equipamento).", Some("ativacao"));
     let result = tauri::async_runtime::spawn_blocking(run_activation)
         .await
         .map_err(|e| op_error("RUN_FAILED", format!("Falha ao executar a ativação: {e}"), true))??;
-    let _ = emit_log(&app, LogLevel::Info, format!("[C4] Resposta do Windows: {}", if result.message.is_empty() { "(sem mensagem)" } else { &result.message }), Some("ativacao"));
+    let _ = emit_log(&app, LogLevel::Info, format!("[B4] Resposta do Windows: {}", if result.message.is_empty() { "(sem mensagem)" } else { &result.message }), Some("ativacao"));
     Ok(result)
 }
 
@@ -173,7 +173,7 @@ pub async fn change_edition_to_pro(app: AppHandle) -> Result<EditionChange, OpEr
         .spawn()
         .map_err(|e| op_error("RUN_FAILED", format!("Não foi possível iniciar a troca de edição do Windows: {e}"), true))?;
     // A chave genérica não é registrada no console.
-    let _ = emit_log(&app, LogLevel::Warning, "[C4] Troca de edição Home → Pro iniciada (chave genérica da Microsoft; NÃO ativa o Windows). O computador pode reiniciar.", Some("ativacao"));
+    let _ = emit_log(&app, LogLevel::Warning, "[B4] Troca de edição Home → Pro iniciada (chave genérica da Microsoft; NÃO ativa o Windows). O computador pode reiniciar.", Some("ativacao"));
     Ok(EditionChange { started: true })
 }
 

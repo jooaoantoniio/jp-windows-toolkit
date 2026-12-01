@@ -1,5 +1,5 @@
 /**
- * D6 — regras puras da tela: faixa de saúde da bateria e texto do resumo. A saúde só é calculada com a capacidade
+ * D4 — regras puras da tela: faixa de saúde da bateria e texto do resumo. A saúde só é calculada com a capacidade
  * de projeto e a capacidade atual REAIS (`batteryHealth`); sem elas, nada é estimado.
  */
 import type { BadgeKind } from "../../../core/components/feature/Badge";

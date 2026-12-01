@@ -1,4 +1,4 @@
-//! D6 — Bateria Info: relatório OFICIAL de bateria do Windows (`powercfg /batteryreport`).
+//! D4 — Bateria Info: relatório OFICIAL de bateria do Windows (`powercfg /batteryreport`).
 //!
 //! - O app executa só o `powercfg.exe` do Windows (caminho completo em System32), com argumentos fixos
 //!   e separados; nada vindo da interface entra na linha de comando, exceto a pasta de destino já validada.
@@ -167,7 +167,7 @@ fn generate(destination: &str) -> Result<BatteryReport, OpError> {
 /// Gera o relatório oficial de bateria na pasta escolhida e devolve as leituras (somente leitura do sistema).
 #[tauri::command]
 pub async fn generate_battery_report(app: AppHandle, state: tauri::State<'_, BatteryState>, destination: String) -> Result<BatteryReport, OpError> {
-    let _ = emit_log(&app, LogLevel::Info, "[D6] Gerando o relatório oficial de bateria do Windows (powercfg)…", Some("bateria-info"));
+    let _ = emit_log(&app, LogLevel::Info, "[D4] Gerando o relatório oficial de bateria do Windows (powercfg)…", Some("bateria-info"));
     let result = tauri::async_runtime::spawn_blocking(move || generate(&destination))
         .await
         .map_err(|e| op_error("FAILED", format!("Falha ao gerar o relatório de bateria: {e}"), true))?;
@@ -176,10 +176,10 @@ pub async fn generate_battery_report(app: AppHandle, state: tauri::State<'_, Bat
             if let Ok(mut last) = state.last_report.lock() {
                 *last = Some(PathBuf::from(&r.html_path));
             }
-            let _ = emit_log(&app, LogLevel::Success, format!("[D6] Relatório de bateria salvo em: {}", r.html_path), Some("bateria-info"));
+            let _ = emit_log(&app, LogLevel::Success, format!("[D4] Relatório de bateria salvo em: {}", r.html_path), Some("bateria-info"));
         }
         Err(e) => {
-            let _ = emit_log(&app, LogLevel::Error, format!("[D6] {}", e.message), Some("bateria-info"));
+            let _ = emit_log(&app, LogLevel::Error, format!("[D4] {}", e.message), Some("bateria-info"));
         }
     }
     result

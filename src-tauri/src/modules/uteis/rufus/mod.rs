@@ -1,4 +1,4 @@
-//! D2 — Rufus: localiza o Rufus, confere a assinatura digital e o abre. O app NÃO grava pendrives.
+//! D2 (Pendrive Bootável) — Rufus: localiza o Rufus, confere a assinatura digital e o abre. O app NÃO grava pendrives.
 //!
 //! - O Rufus é procurado só em locais fixos (pacote do winget, a pasta de downloads do app e a pasta
 //!   Downloads do usuário); a interface não envia caminho nenhum.

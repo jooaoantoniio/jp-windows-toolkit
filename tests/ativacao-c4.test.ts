@@ -1,6 +1,6 @@
-// C4 — Ativar Windows: somente ativação oficial. Valida a resposta do backend e as garantias de segurança do código.
+// B4 — Licença e Ativação (ativação): somente ativação oficial. Valida a resposta do backend e as garantias de segurança do código.
 import { readFileSync } from "node:fs";
-import { parseAttempt } from "../src/modules/manutencao/activation/api";
+import { parseAttempt } from "../src/modules/sistema/activation/api";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -28,10 +28,10 @@ check("a ativação exige administrador", code.includes("ELEVATION_REQUIRED") &&
 check("a página de Configurações é fixa", code.includes('"ms-settings:activation"'));
 
 // Interface: confirmação antes de ativar e a chave nunca é lida.
-const page = read("src/modules/manutencao/pages/AtivarWindowsPage.tsx");
+const page = read("src/modules/sistema/pages/AtivacaoPanels.tsx");
 check("ativar pede confirmação (ConfirmDialog)", page.includes("<ConfirmDialog") && /onClick=\{\(\) => setConfirm\("activate"\)\}/.test(page) && /onClick=\{\(\) => setConfirm\("edition"\)\}/.test(page));
 check("não há campo para digitar chave", !/<input/i.test(page));
-check("tela diz que a chave nunca é exibida", page.includes("Nunca exibida"));
+check("tela diz que a chave nunca é exibida", page.includes("nunca é lida, exibida ou registrada"));
 const spec = read("src/core/catalog/maintenanceActions.ts");
 check("regras proíbem bypass e KMS de terceiros", /bypass, emuladores KMS/.test(spec));
 
@@ -41,7 +41,7 @@ check("troca de edição: changepk com a chave fixa no backend", code.includes("
 check("troca de edição só roda em Windows Home (Core)", code.includes("check_upgradable") && code.includes("Some(\"Core\") => Ok(())"));
 check("troca de edição exige administrador", /fn change_edition_to_pro[\s\S]*?ELEVATION_REQUIRED/.test(code));
 check("a chave genérica não é registrada no console", !/emit_log\([^;]*PRO_EDITION_CHANGE_KEY/.test(code));
-check("a interface não envia chave nem edição ao backend", /invoke<unknown>\("change_edition_to_pro"\)/.test(read("src/modules/manutencao/activation/api.ts")));
+check("a interface não envia chave nem edição ao backend", /invoke<unknown>\("change_edition_to_pro"\)/.test(read("src/modules/sistema/activation/api.ts")));
 check("troca de edição pede confirmação com aviso de que NÃO ativa", page.includes("confirm === \"edition\"") && /NÃO ativa o Windows/.test(page));
 check("troca de edição fica bloqueada quando já é Pro", page.includes("Já é Pro"));
 

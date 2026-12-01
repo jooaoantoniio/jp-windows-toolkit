@@ -1,4 +1,4 @@
-/** D6 — chamadas ao backend (relatório oficial de bateria do Windows). No navegador, nada é executado. */
+/** D4 — chamadas ao backend (relatório oficial de bateria do Windows). No navegador, nada é executado. */
 import { detectRuntime } from "../../../core/lib/runtime";
 
 export interface BatteryInfo {

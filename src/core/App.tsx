@@ -13,6 +13,7 @@ import { SummaryContext } from "./summary/SummaryContext";
 import { useMachineSummary } from "./summary/useMachineSummary";
 import { ALL_SECTIONS, EDITION, FEATURE_PAGES, MODULES, SECTIONS } from "./registry";
 import { isTextEntry } from "./lib/dom";
+import { OPEN_TOOL_EVENT } from "./lib/navigation";
 import { detectRuntime, pingBackend } from "./lib/runtime";
 import { cancelRestart, restartPc } from "./power/api";
 import { getSystemDrive } from "./lib/systemDrive";
@@ -166,6 +167,16 @@ export default function App() {
     },
     [handleFeature],
   );
+
+  // Telas pedem para abrir outra ferramenta (ex.: Bateria no Diagnóstico → Bateria Info), pelo mesmo caminho do checklist.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<unknown>).detail;
+      if (typeof id === "string") openToolById(id);
+    };
+    window.addEventListener(OPEN_TOOL_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_TOOL_EVENT, onOpen);
+  }, [openToolById]);
 
   // Reiniciar PC: confirma, agenda o reinício com prazo (30 s, sem forçar os programas) e permite cancelar.
   const handleRestart = useCallback(async () => {

@@ -1,4 +1,4 @@
-// D2 — Rufus: validação da resposta do backend e garantias de segurança (abrir só com assinatura válida; nunca gravar dispositivos).
+// D2 — Pendrive Bootável (Rufus): validação da resposta do backend e garantias de segurança (abrir só com assinatura válida; nunca gravar dispositivos).
 import { readFileSync } from "node:fs";
 import { APP_CATALOG } from "../src/modules/uteis/data/appCatalog";
 import { UTILITY_TOOLS } from "../src/core/catalog/utilityTools";
@@ -31,13 +31,13 @@ check("o app não formata nem grava dispositivos", !/Format-Volume|diskpart|Clea
 check("comandos não recebem caminho da interface", /fn check_rufus\(\)/.test(code) && /fn launch_rufus\(app: AppHandle\)/.test(code));
 check("a interface não envia argumentos ao backend", /invoke<unknown>\(command\)/.test(read("src/modules/uteis/rufus/api.ts")));
 
-const page = read("src/modules/uteis/pages/RufusPage.tsx");
+const page = read("src/modules/uteis/pages/RufusPanel.tsx");
 check("abrir pede confirmação", page.includes('confirm === "open"') && page.includes('setConfirm("open")'));
 check("instalar pede confirmação", page.includes('confirm === "install"') && page.includes('setConfirm("install")'));
 check("a tela avisa que a gravação apaga o pendrive", /APAGA/.test(page) || /APAGADO/.test(page));
 check("abrir só fica disponível com Rufus pronto (assinatura válida)", /ready \? \(/.test(page) && /const ready = c\?\.found === true && c\.trusted/.test(page));
 
-const spec = UTILITY_TOOLS.rufus;
+const spec = UTILITY_TOOLS["pendrive-bootavel"];
 check("especificação: nunca grava nem escolhe o dispositivo", spec.neverDoes.some((n) => /Formatar ou gravar/.test(n)) && spec.neverDoes.some((n) => /Escolher o dispositivo/.test(n)));
 check("especificação: só abre com assinatura do autor", spec.safetyRules.some((r) => /Akeo Consulting/.test(r)));
 check("página oficial do Rufus continua no catálogo", APP_CATALOG.rufus.officialUrl === "https://rufus.ie/pt_BR/");

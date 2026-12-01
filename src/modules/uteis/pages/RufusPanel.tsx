@@ -7,9 +7,7 @@ import { useCurrentFeature } from "../../../core/components/feature/FeatureConte
 import { Notice } from "../../../core/components/feature/Notice";
 import { Panel } from "../../../core/components/feature/Panel";
 import { PendingAction } from "../../../core/components/feature/PendingAction";
-import { RulesPanels } from "../../../core/components/feature/RulesPanels";
 import { APP_CATALOG, validateAppLink } from "../data/appCatalog";
-import { UTILITY_TOOLS } from "../../../core/catalog/utilityTools";
 import { installPack, type InstallResult } from "../packapps/api";
 import { checkRufus, launchRufus, type RufusResult } from "../rufus/api";
 import { useSessionState } from "../../../core/lib/sessionState";
@@ -20,22 +18,24 @@ import "../../../core/styles/pages/uteis.css";
 const LOCATION_TEXT = { winget: "instalado pelo winget", "app-downloads": "baixado pelo app (Downloads\\JP Windows Toolkit)", downloads: "pasta Downloads" } as const;
 
 const STEPS = [
-  "Tenha em mãos uma imagem ISO oficial (use a função A1, Baixar ISOs) e um pendrive de 8 GB ou mais, com o conteúdo já salvo em outro lugar.",
-  'No Rufus, confira o campo "Dispositivo": é o pendrive que será APAGADO. Se houver mais de um disco removível, desconecte os que não vão ser usados.',
+  'No Rufus, confira o campo "Dispositivo": deve ser o mesmo pendrive revisado no passo 3 (modelo e tamanho). Ele será APAGADO. Se houver mais de um disco removível, desconecte os que não vão ser usados.',
   'Clique em "SELECIONAR" e escolha a ISO. Confira o esquema de partição: GPT para computadores com UEFI, MBR para BIOS antiga.',
   'Clique em "INICIAR" e confirme os avisos do próprio Rufus. Aguarde o fim e só então remova o pendrive.',
 ];
 
-export function RufusPage() {
+/**
+ * Passo final do Pendrive Bootável (D2): localiza, instala (winget) e abre o Rufus. O app nunca grava o pendrive:
+ * a gravação é feita pelo técnico, dentro do Rufus.
+ */
+export function RufusPanel() {
   const logger = useLog();
   const { feature, runtime } = useCurrentFeature();
-  const spec = UTILITY_TOOLS[feature.id];
   const app = APP_CATALOG.rufus;
   const prefix = `[${feature.code}]`;
   const desktop = runtime === "tauri";
-  const [found, setFound] = useSessionState<RufusResult | { status: "never" }>("d2.check", { status: "never" });
-  const [opened, setOpened] = useSessionState<RufusResult | { status: "never" }>("d2.open", { status: "never" });
-  const [installed, setInstalled] = useSessionState<InstallResult | { status: "never" }>("d2.install", { status: "never" });
+  const [found, setFound] = useSessionState<RufusResult | { status: "never" }>("d2.rufus.check", { status: "never" });
+  const [opened, setOpened] = useSessionState<RufusResult | { status: "never" }>("d2.rufus.open", { status: "never" });
+  const [installed, setInstalled] = useSessionState<InstallResult | { status: "never" }>("d2.rufus.install", { status: "never" });
   const [busy, setBusy] = useState<null | "check" | "open" | "install">(null);
   const [confirm, setConfirm] = useState<null | "open" | "install">(null);
 
@@ -96,20 +96,9 @@ export function RufusPage() {
   const installResult = installed.status === "ok" ? installed.result.apps[0] : null;
 
   return (
-    <div className="stack">
-      <Notice variant="warn" title="Gravar um pendrive bootável APAGA todos os dados do pendrive.">
-        Este app só localiza e abre o Rufus. Quem escolhe o pendrive, a ISO e inicia a gravação é você, dentro do Rufus: o app nunca
-        seleciona, formata ou grava dispositivos. Confira duas vezes o dispositivo antes de iniciar.
-      </Notice>
-
-      {spec.warnings.map((w) => (
-        <Notice key={w.title} variant={w.variant} title={w.title}>
-          {w.body}
-        </Notice>
-      ))}
-
+    <>
       <Panel
-        title="Rufus"
+        title="4. Gravar com o Rufus"
         icon="usb"
         badge={ready ? <Badge kind="real">Pronto · assinatura válida</Badge> : c?.found ? <Badge kind="error">Arquivo não confiável</Badge> : c ? <Badge kind="ok">Não instalado</Badge> : <Badge kind="pending">{busy === "check" ? "Procurando…" : "Não verificado"}</Badge>}
         actions={
@@ -208,7 +197,7 @@ export function RufusPage() {
         </div>
       </Panel>
 
-      <Panel title="Passo a passo no Rufus" icon="list">
+      <Panel title="Passo a passo no Rufus" icon="list" collapsible>
         <ol className="source-list">
           {STEPS.map((s, i) => (
             <li key={s}>
@@ -220,8 +209,6 @@ export function RufusPage() {
           ))}
         </ol>
       </Panel>
-
-      <RulesPanels rules={spec.safetyRules} never={spec.neverDoes} />
 
       <ConfirmDialog
         open={confirm === "open"}
@@ -242,6 +229,6 @@ export function RufusPage() {
         onConfirm={() => void install()}
         onCancel={() => setConfirm(null)}
       />
-    </div>
+    </>
   );
 }

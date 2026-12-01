@@ -56,14 +56,6 @@ export const APP_CATALOG: Record<string, ThirdPartyApp> = {
     allowedHosts: ["rufus.ie"],
     license: "Gratuito (código aberto, GPLv3)",
   },
-  cpuz: {
-    id: "cpuz",
-    name: "CPU-Z",
-    publisher: "CPUID",
-    officialUrl: "https://www.cpuid.com/softwares/cpu-z.html",
-    allowedHosts: ["www.cpuid.com"],
-    license: "Gratuito",
-  },
   hwmonitor: {
     id: "hwmonitor",
     name: "HWMonitor",
@@ -71,7 +63,7 @@ export const APP_CATALOG: Record<string, ThirdPartyApp> = {
     officialUrl: "https://www.cpuid.com/softwares/hwmonitor.html",
     allowedHosts: ["www.cpuid.com"],
     license: "Gratuito (versão Pro paga)",
-  },
+  },
 };
 
 /** Valida um link contra os domínios do próprio programa. */

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { changeEditionToPro, openActivationSettings, tryOnlineActivation, type ActivationResult, type EditionResult } from "../activation/api";
 import { ConfirmDialog } from "../../../core/components/common/ConfirmDialog";
 import { Icon } from "../../../core/components/common/Icon";
@@ -10,13 +10,11 @@ import { PendingAction } from "../../../core/components/feature/PendingAction";
 import { RulesPanels } from "../../../core/components/feature/RulesPanels";
 import { MAINTENANCE_TOOL_SPECS } from "../../../core/catalog/maintenanceActions";
 import { readLicense } from "../../../core/services/license/api";
-import { loadLicense, remainingText, statusDetail, STATUS_META, type LicenseReadState } from "../../../core/services/license/view";
+import { loadLicense, type LicenseReadState } from "../../../core/services/license/view";
 import { useSessionState } from "../../../core/lib/sessionState";
 import { useLog } from "../../../core/logging/LogProvider";
 import "../../../core/styles/pages/sistema.css";
 import "../../../core/styles/pages/manutencao.css";
-
-const NA = <span className="text-dim">—</span>;
 
 const OFFICIAL_PATHS = [
   "Configurações > Sistema > Ativação.",
@@ -25,38 +23,31 @@ const OFFICIAL_PATHS = [
   "Inserir uma chave de produto legítima pelo próprio Windows.",
 ];
 
-export function AtivarWindowsPage() {
+interface AtivacaoPanelsProps {
+  /** Leitura da licença feita pela tela B4 (a mesma é atualizada depois de uma tentativa de ativação). */
+  read: LicenseReadState;
+  setRead: (next: LicenseReadState) => void;
+  /** Outra ação da tela (ex.: leitura da licença) em andamento. */
+  disabled: boolean;
+}
+
+/**
+ * Ativação SOMENTE oficial, dentro da tela "Licença e Ativação" (B4): abrir Configurações > Ativação,
+ * pedir a ativação online (`slmgr /ato`) e trocar a edição Home → Pro com a chave genérica da Microsoft.
+ */
+export function AtivacaoPanels({ read, setRead, disabled }: AtivacaoPanelsProps) {
   const logger = useLog();
   const { feature, runtime } = useCurrentFeature();
-  const spec = MAINTENANCE_TOOL_SPECS[feature.id];
+  const spec = MAINTENANCE_TOOL_SPECS.ativacao;
   const prefix = `[${feature.code}]`;
   const desktop = runtime === "tauri";
-  // Compartilha a leitura com o B4 (mesma licença, mesma sessão).
-  const [read, setRead] = useSessionState<LicenseReadState>("b4.read", { status: "never" });
-  const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<null | "settings" | "activate" | "edition">(null);
+  const blocked = busy !== null || disabled;
   const [confirm, setConfirm] = useState<null | "activate" | "edition">(null);
-  const [edition, setEdition] = useSessionState<EditionResult | { status: "never" }>("c4.edition", { status: "never" });
-  const [attempt, setAttempt] = useSessionState<ActivationResult | { status: "never" }>("c4.attempt", { status: "never" });
-
-  const refresh = async () => {
-    setLoading(true);
-    try {
-      setRead(await loadLicense(readLicense, logger, prefix));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // A leitura é rápida e somente leitura: roda ao abrir a tela (uma vez por sessão).
-  useEffect(() => {
-    if (desktop && read.status === "never") void refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [desktop]);
+  const [edition, setEdition] = useSessionState<EditionResult | { status: "never" }>("b4.edition", { status: "never" });
+  const [attempt, setAttempt] = useSessionState<ActivationResult | { status: "never" }>("b4.attempt", { status: "never" });
 
   const l = read.status === "ok" ? read.license : null;
-  const meta = l ? STATUS_META[l.status] : null;
-  const left = l ? remainingText(l.remainingMinutes) : null;
   const activated = l?.status === "licensed";
 
   const openSettings = async () => {
@@ -112,59 +103,8 @@ export function AtivarWindowsPage() {
         não são e não serão suportados. A chave de produto nunca é lida, exibida ou registrada.
       </Notice>
 
-      <Panel
-        title="Estado da licença"
-        icon="key"
-        badge={meta ? <Badge kind={meta.kind}>{meta.label}</Badge> : <Badge kind="pending">{loading ? "Verificando…" : "Não lida"}</Badge>}
-        actions={
-          desktop ? (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => void refresh()} disabled={loading || busy !== null} aria-busy={loading}>
-              <Icon name="refresh" size={13} />
-              {loading ? "Verificando…" : l ? "Verificar novamente" : "Verificar licença"}
-            </button>
-          ) : (
-            <PendingAction size="sm" icon="refresh" label="Verificar licença" reason="disponível apenas no aplicativo desktop." />
-          )
-        }
-      >
-        <div className="stack">
-          {read.status === "error" && (
-            <Notice variant="warn" title="Não foi possível ler a licença do Windows.">
-              {read.message}
-            </Notice>
-          )}
-          {read.status === "unavailable" && (
-            <Notice variant="info" title="Leitura indisponível.">
-              {read.message}
-            </Notice>
-          )}
-          {l && meta && (
-            <>
-              <Notice variant={activated ? "safe" : "warn"} title={meta.title}>
-                {statusDetail(l)}
-              </Notice>
-              <dl className="kv">
-                <dt>Edição</dt>
-                <dd>{l.productName ?? NA}</dd>
-                <dt>Ativação</dt>
-                <dd>
-                  <Badge kind={meta.kind}>{meta.label}</Badge>
-                  {left && <span className="text-dim text-small"> · restam {left}</span>}
-                </dd>
-                <dt>Canal da licença</dt>
-                <dd>{l.channel ?? NA}</dd>
-                <dt>Chave no firmware</dt>
-                <dd>{l.firmwareKey === null ? NA : l.firmwareKey ? "Detectada (OEM)" : "Não detectada"}</dd>
-                <dt>Chave de produto</dt>
-                <dd className="text-dim">Nunca exibida</dd>
-              </dl>
-            </>
-          )}
-        </div>
-      </Panel>
-
       <div className="grid-2">
-        <Panel title="Ações" icon="rocket">
+        <Panel title="Ativação" icon="rocket">
           <div className="stack">
             <ul className="action-list">
               <li className="action-row action-row--stack">
@@ -176,7 +116,7 @@ export function AtivarWindowsPage() {
                   <p className="action-row__desc">Abre a página oficial do Windows, onde ficam a Solução de Problemas e a entrada de chave.</p>
                 </div>
                 {desktop ? (
-                  <button type="button" className="btn btn-sm" onClick={() => void openSettings()} disabled={busy !== null}>
+                  <button type="button" className="btn btn-sm" onClick={() => void openSettings()} disabled={blocked}>
                     <Icon name="rocket" size={13} />
                     {busy === "settings" ? "Abrindo…" : "Abrir"}
                   </button>
@@ -197,7 +137,7 @@ export function AtivarWindowsPage() {
                   </p>
                 </div>
                 {desktop ? (
-                  <button type="button" className="btn btn-primary btn-sm" onClick={() => setConfirm("activate")} disabled={busy !== null || activated}>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => setConfirm("activate")} disabled={blocked || activated}>
                     <Icon name="key" size={13} />
                     {busy === "activate" ? "Ativando…" : activated ? "Já ativado" : "Tentar ativar"}
                   </button>
@@ -219,7 +159,7 @@ export function AtivarWindowsPage() {
                   </p>
                 </div>
                 {desktop ? (
-                  <button type="button" className="btn btn-danger btn-sm" onClick={() => setConfirm("edition")} disabled={busy !== null || l?.editionId === "Professional"}>
+                  <button type="button" className="btn btn-danger btn-sm" onClick={() => setConfirm("edition")} disabled={blocked || l?.editionId === "Professional"}>
                     <Icon name="alert" size={13} />
                     {busy === "edition" ? "Iniciando…" : l?.editionId === "Professional" ? "Já é Pro" : "Alterar para Pro"}
                   </button>

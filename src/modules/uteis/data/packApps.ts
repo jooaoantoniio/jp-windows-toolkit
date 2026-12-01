@@ -12,11 +12,10 @@ export const PACK_APPS: { appId: string; wingetId: string }[] = [
 ];
 
 /**
- * Todos os pacotes que o backend aceita instalar pelo winget: os 4 do D1, o Rufus (tela do D2) e o CPU-Z e o HWMonitor (telas do D4 e D5), instalados só pelas telas deles.
+ * Todos os pacotes que o backend aceita instalar pelo winget: os 4 do D1, o Rufus (tela do D2, Pendrive Bootável) e o HWMonitor (tela do D3), instalados só pelas telas deles.
  * Igual a `PACKAGES` em `src-tauri/src/packapps/mod.rs`.
  */
 export const WINGET_PACKAGES: { appId: string; wingetId: string }[] = [...PACK_APPS, { appId: "rufus", wingetId: "Rufus.Rufus" },
-  { appId: "cpuz", wingetId: "CPUID.CPU-Z" },
   { appId: "hwmonitor", wingetId: "CPUID.HWMonitor" },
 ];
 

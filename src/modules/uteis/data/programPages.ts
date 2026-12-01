@@ -1,7 +1,7 @@
 import type { IconName } from "../../../core/components/common/Icon";
 
 /**
- * D4 (CPU-Z) e D5 (HWMonitor): programas de terceiros que o app localiza e abre depois de conferir a
+ * D3 (HWMonitor): programa de terceiros que o app localiza e abre depois de conferir a
  * assinatura digital. Os assinantes aceitos e os locais de busca ficam no backend (`src-tauri/src/appkit/mod.rs`).
  */
 export interface ProgramPageConfig {
@@ -25,24 +25,6 @@ export interface ProgramPageConfig {
 }
 
 export const PROGRAM_PAGES: Record<string, ProgramPageConfig> = {
-  cpuz: {
-    appId: "cpuz",
-    name: "CPU-Z",
-    icon: "chip",
-    signerName: "CPUID",
-    wingetInstall: true,
-    searchedIn: "Arquivos de Programas\\CPUID\\CPU-Z, Downloads\\JP Windows Toolkit e Downloads",
-    openTitle: "Abrir o CPU-Z?",
-    openMessage: "O CPU-Z abre em uma janela própria e só mostra as informações do hardware. O Windows pode pedir permissão de administrador (UAC).",
-    danger: false,
-    stepsTitle: "O que olhar no CPU-Z",
-    steps: [
-      'Aba "CPU": modelo do processador, núcleos, threads e frequência. Confira se bate com o que o cliente comprou.',
-      'Abas "Mainboard" e "Memory"/"SPD": modelo da placa-mãe, versão da BIOS, tipo, quantidade e frequência da memória e os pentes instalados.',
-      'Aba "Graphics": placa de vídeo e memória de vídeo.',
-      'Use "Tools > Save Report (.TXT)" para guardar o relatório no atendimento.',
-    ],
-  },
   hwmonitor: {
     appId: "hwmonitor",
     name: "HWMonitor",

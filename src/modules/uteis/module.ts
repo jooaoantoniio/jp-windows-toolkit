@@ -1,9 +1,8 @@
 import { defineModule } from "../../core/registry/module";
 import { BateriaInfoPage } from "./pages/BateriaInfoPage";
 import { PackAppsPage } from "./pages/PackAppsPage";
-import { PendriveVirtualPage } from "./pages/PendriveVirtualPage";
+import { PendriveBootavelPage } from "./pages/PendriveBootavelPage";
 import { ProgramPage } from "./pages/ProgramPage";
-import { RufusPage } from "./pages/RufusPage";
 
 /** D — Úteis. A tela genérica de programa é alimentada por core/catalog/utilityTools.ts e data/appCatalog.ts. */
 export default defineModule({
@@ -13,18 +12,14 @@ export default defineModule({
   subtitle: "Programas e recursos auxiliares para o técnico",
   icon: "apps",
   features: [
-    { id: "pack-apps", code: "D1", title: "Pack Apps", description: "Chrome, Firefox, Foxit, CCleaner.", icon: "package", risk: "escrita", status: "disponivel", tags: ["admin", "internet"] },
-    { id: "rufus", code: "D2", title: "Rufus", description: "Criar pendrive bootável abrindo o Rufus.", icon: "usb", risk: "critico", status: "disponivel", tags: ["admin", "disco"] },
-    { id: "pendrive-virtual", code: "D7", title: "Pendrive Virtual", description: "Identificar ISO e disco de destino (gravação ainda não disponível).", icon: "usb", risk: "critico", status: "disponivel", tags: ["admin", "disco"] },
-    { id: "cpuz", code: "D4", title: "CPU-Z", description: "Informações de hardware.", icon: "chip", risk: "leitura", status: "disponivel", tags: ["offline"] },
-    { id: "hwmonitor", code: "D5", title: "HWMonitor", description: "Temperaturas e voltagens.", icon: "thermometer", risk: "leitura", status: "disponivel", tags: ["offline"] },
-    { id: "bateria-info", code: "D6", title: "Bateria Info", description: "Saúde de baterias.", icon: "battery", risk: "leitura", status: "disponivel", tags: ["offline"] },
+    { id: "pack-apps", code: "D1", title: "Pack Apps", description: "Navegadores, leitor de PDF e utilitários pelo winget.", icon: "package", risk: "escrita", status: "disponivel", tags: ["admin", "internet"] },
+    { id: "pendrive-bootavel", code: "D2", title: "Pendrive Bootável", description: "Escolher a ISO e o pendrive e gravar pelo Rufus.", icon: "usb", risk: "critico", status: "disponivel", tags: ["admin", "disco"] },
+    { id: "hwmonitor", code: "D3", title: "HWMonitor", description: "Temperaturas e voltagens.", icon: "thermometer", risk: "leitura", status: "disponivel", tags: ["offline"] },
+    { id: "bateria-info", code: "D4", title: "Bateria Info", description: "Saúde de baterias.", icon: "battery", risk: "leitura", status: "disponivel", tags: ["offline"] },
   ],
   pages: {
     "pack-apps": PackAppsPage,
-    rufus: RufusPage,
-    "pendrive-virtual": PendriveVirtualPage,
-    cpuz: ProgramPage,
+    "pendrive-bootavel": PendriveBootavelPage,
     hwmonitor: ProgramPage,
     "bateria-info": BateriaInfoPage,
   },

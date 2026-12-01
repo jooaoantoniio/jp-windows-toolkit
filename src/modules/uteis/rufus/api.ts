@@ -1,4 +1,4 @@
-/** D2 — chamadas ao backend (localizar e abrir o Rufus). No navegador, nada é executado. */
+/** D2 (Pendrive Bootável) — chamadas ao backend (localizar e abrir o Rufus). No navegador, nada é executado. */
 import { detectRuntime } from "../../../core/lib/runtime";
 
 export type RufusLocation = "winget" | "app-downloads" | "downloads";

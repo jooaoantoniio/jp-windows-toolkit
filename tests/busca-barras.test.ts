@@ -20,7 +20,7 @@ console.log("--- Busca ---");
 const titles = (q: string) => searchFeatures(SECTIONS, q).map((h) => h.feature.title);
 check("normaliza acentos e maiúsculas", normalize("Licença DO Windows") === "licenca do windows");
 check("sem texto: nenhum resultado", titles("").length === 0 && titles("   ").length === 0);
-check("acha por título sem acento ('licenca')", titles("licenca").includes("Licença do Windows"));
+check("acha por título sem acento ('licenca')", titles("licenca").includes("Licença e Ativação"));
 check("acha por descrição ('s.m.a.r.t')", titles("s.m.a.r.t").includes("Saúde do HD"));
 check("busca em TODOS os módulos ('driver' traz A, B e C)", new Set(searchFeatures(SECTIONS, "driver").map((h) => h.section.key)).size >= 3);
 check("várias palavras: todas precisam aparecer", titles("backup drivers").includes("Backup de Drivers") && !titles("backup xyzabc").length);

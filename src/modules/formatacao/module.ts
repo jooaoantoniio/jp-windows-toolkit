@@ -17,7 +17,7 @@ export default defineModule({
     { id: "programas-atalho", code: "B3", title: "Programas Instalados", description: "Lista para reinstalar depois. Também em Sistema.", icon: "apps", risk: "leitura", status: "disponivel", tags: ["offline"], opens: "programas" },
     { id: "bitlocker", code: "C2", title: "BitLocker", description: "Ver status e conferir onde está a chave de recuperação.", icon: "lock", risk: "leitura", status: "disponivel", tags: ["admin"] },
     { id: "baixar-isos", code: "A1", title: "Baixar ISOs", description: "Imagens oficiais do Windows.", icon: "download", risk: "leitura", status: "disponivel", tags: ["internet"] },
-    { id: "pendrive-instalacao", code: "D2", title: "Pendrive de Instalação", description: "Gravar a ISO em um pendrive (via Rufus).", icon: "usb", risk: "critico", status: "disponivel", tags: ["admin", "disco"], opens: "rufus" },
+    { id: "pendrive-instalacao", code: "D2", title: "Pendrive de Instalação", description: "Escolher a ISO e o pendrive e gravar pelo Rufus. Também em Úteis.", icon: "usb", risk: "critico", status: "disponivel", tags: ["admin", "disco"], opens: "pendrive-bootavel" },
   ],
   pages: {
     "backup-usuario": BackupUsuarioPage,

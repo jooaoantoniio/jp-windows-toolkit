@@ -1,11 +1,11 @@
-//! D4 (CPU-Z) e D5 (HWMonitor): localiza o programa, confere a assinatura digital e o abre.
+//! D3 (HWMonitor): localiza o programa, confere a assinatura digital e o abre.
 //! O app só abre o programa: as informações e as alterações ficam por conta do próprio programa.
 //!
 //! - O programa é procurado só em locais fixos (pastas de instalação padrão, Downloads\JP Windows Toolkit e
 //!   Downloads); a interface envia apenas o `id` de uma lista fixa, nunca caminho nem argumentos.
 //! - Antes de abrir, o arquivo precisa ter assinatura digital VÁLIDA do fabricante. Um arquivo sem assinatura,
 //!   adulterado ou de outro nome nunca é aberto.
-//! - Para instalar (CPU-Z e HWMonitor), a interface usa o mesmo caminho do D1 (winget).
+//! - Para instalar, a interface usa o mesmo caminho do D1 (winget).
 
 use crate::drivers::OpError;
 use crate::logging::{emit_log, LogLevel};
@@ -40,17 +40,12 @@ pub(crate) struct AppSpec {
     pub is_app: fn(&str) -> bool,
 }
 
-fn is_cpuz(n: &str) -> bool {
-    n.ends_with(".exe") && n.starts_with("cpuz")
-}
-
 /// `hwmonitor.exe` / `hwmonitor_x64.exe` são o programa; `hwmonitor_1.68.exe` é o instalador.
 fn is_hwmonitor(n: &str) -> bool {
     n.ends_with(".exe") && n.starts_with("hwmonitor") && !n.strip_prefix("hwmonitor_").is_some_and(|r| r.chars().next().is_some_and(|c| c.is_ascii_digit()))
 }
 
-pub(crate) const SPECS: [AppSpec; 2] = [
-    AppSpec { id: "cpuz", name: "CPU-Z", signers: &["CPUID"], install_dirs: &["CPUID\\CPU-Z"], is_app: is_cpuz },
+pub(crate) const SPECS: [AppSpec; 1] = [
     AppSpec { id: "hwmonitor", name: "HWMonitor", signers: &["CPUID"], install_dirs: &["CPUID\\HWMonitor"], is_app: is_hwmonitor },
 ];
 
@@ -172,7 +167,6 @@ mod tests {
 
     #[test]
     fn reconhece_o_programa_e_nao_o_instalador() {
-        assert!(is_cpuz("cpuz.exe") && is_cpuz("cpuz_x64.exe") && !is_cpuz("cpu-z_3.01-en.exe") && !is_cpuz("cpuz.txt"));
         assert!(is_hwmonitor("hwmonitor.exe") && is_hwmonitor("hwmonitor_x64.exe"));
         assert!(!is_hwmonitor("hwmonitor_1.68.zip") && !is_hwmonitor("leiame.exe"));
         assert!(!is_hwmonitor("hwmonitor_1.68.exe"));
@@ -183,14 +177,14 @@ mod tests {
         let root = tmp("busca");
         let (pf, pf86, profile) = (root.join("pf"), root.join("pf86"), root.join("user"));
         let dl = profile.join("Downloads");
-        fs::create_dir_all(pf.join("CPUID").join("CPU-Z")).unwrap();
+        fs::create_dir_all(pf.join("CPUID").join("HWMonitor")).unwrap();
         fs::create_dir_all(dl.join("JP Windows Toolkit")).unwrap();
-        fs::write(pf.join("CPUID").join("CPU-Z").join("cpuz.exe"), b"x").unwrap();
-        fs::write(dl.join("JP Windows Toolkit").join("cpuz_x64.exe"), b"x").unwrap();
-        fs::write(dl.join("cpuz_x64.exe"), b"x").unwrap();
-        fs::write(dl.join("cpu-z_3.01-en.exe"), b"x").unwrap();
+        fs::write(pf.join("CPUID").join("HWMonitor").join("hwmonitor.exe"), b"x").unwrap();
+        fs::write(dl.join("JP Windows Toolkit").join("hwmonitor_x64.exe"), b"x").unwrap();
+        fs::write(dl.join("hwmonitor_x64.exe"), b"x").unwrap();
+        fs::write(dl.join("hwmonitor_1.68.exe"), b"x").unwrap();
         let roots = Roots { program_files: Some(pf), program_files_x86: Some(pf86), user_profile: Some(profile) };
-        assert_eq!(names(candidates(spec_for("cpuz").unwrap(), &roots)), vec![("cpuz.exe".into(), "program-files"), ("cpuz_x64.exe".into(), "app-downloads"), ("cpuz_x64.exe".into(), "downloads")]);
+        assert_eq!(names(candidates(spec_for("hwmonitor").unwrap(), &roots)), vec![("hwmonitor.exe".into(), "program-files"), ("hwmonitor_x64.exe".into(), "app-downloads"), ("hwmonitor_x64.exe".into(), "downloads")]);
         let _ = fs::remove_dir_all(&root);
     }
 
@@ -204,9 +198,9 @@ mod tests {
 
     #[test]
     fn lista_fixa_de_programas_e_assinantes() {
-        assert_eq!(SPECS.iter().map(|s| s.id).collect::<Vec<_>>(), ["cpuz", "hwmonitor"]);
-        assert_eq!(spec_for("cpuz").unwrap().signers, ["CPUID"]);
-        for id in ["", "rufus", "../cpuz", "CPUZ", "cmd"] {
+        assert_eq!(SPECS.iter().map(|s| s.id).collect::<Vec<_>>(), ["hwmonitor"]);
+        assert_eq!(spec_for("hwmonitor").unwrap().signers, ["CPUID"]);
+        for id in ["", "rufus", "cpuz", "../hwmonitor", "HWMONITOR", "cmd"] {
             assert!(spec_for(id).is_none(), "{id}");
             assert!(spec_or_error(id).is_err());
         }
@@ -215,7 +209,7 @@ mod tests {
     #[test]
     fn so_assinante_do_fabricante_e_confiavel() {
         let json = |s: &str| format!(r#"{{"status":"Valid","subject":"{s}","version":"3.01"}}"#);
-        let cpuid = spec_for("cpuz").unwrap();
+        let cpuid = spec_for("hwmonitor").unwrap();
         assert!(crate::ps::judge_signature(&json("CN=CPUID, O=CPUID, S=Nord, C=FR"), cpuid.signers).trusted);
         assert!(!crate::ps::judge_signature(&json("CN=CPUID Evil"), cpuid.signers).trusted);
         assert!(!crate::ps::judge_signature(&json("CN=Fake CPUID"), cpuid.signers).trusted);

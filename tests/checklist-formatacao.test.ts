@@ -29,7 +29,7 @@ console.log("--- Cartões da aba Formatação ---");
 const a = SECTIONS.find((s) => s.id === "formatacao")!;
 const ids = a.features.map((f) => f.id);
 check("SOMENTE os 6 cartões pedidos, na ordem", JSON.stringify(ids) === JSON.stringify(["backup-usuario", "backup-drivers", "programas-atalho", "bitlocker", "baixar-isos", "pendrive-instalacao"]));
-check("Saúde do HD em Sistema, Pendrive Virtual em Úteis e Remover Boot removido do app", [["sistema", "saude-hd"], ["uteis", "pendrive-virtual"]].every(([s, id]) => SECTIONS.find((x) => x.id === s)!.features.some((f) => f.id === id)) && !SECTIONS.some((s) => s.features.some((f) => f.id === "remover-boot")) && !ids.some((i) => ["saude-hd", "pendrive-virtual"].includes(i)));
+check("Saúde do HD em Sistema, Pendrive Bootável em Úteis e Remover Boot removido do app", [["sistema", "saude-hd"], ["uteis", "pendrive-bootavel"]].every(([s, id]) => SECTIONS.find((x) => x.id === s)!.features.some((f) => f.id === id)) && !SECTIONS.some((s) => s.features.some((f) => f.id === "remover-boot")) && !ids.some((i) => ["saude-hd", "pendrive-bootavel"].includes(i)));
 const get = (id: string) => a.features.find((f) => f.id === id)!;
 check(
   "tags pedidas",
@@ -44,14 +44,14 @@ check(
   get("backup-drivers").description === "Todos os de terceiros (DISM) ou só o de rede." &&
     get("programas-atalho").description === "Lista para reinstalar depois. Também em Sistema." &&
     get("baixar-isos").description === "Imagens oficiais do Windows." &&
-    get("pendrive-instalacao").description === "Gravar a ISO em um pendrive (via Rufus).",
+    get("pendrive-instalacao").description === "Escolher a ISO e o pendrive e gravar pelo Rufus. Também em Úteis.",
 );
 check("descrição do Backup Usuário bate com as pastas copiadas (sem 'favoritos')", !/favorit/i.test(get("backup-usuario").description) && /Imagens/.test(get("backup-usuario").description));
 check("o card do BitLocker não promete salvar a chave", !/salvar a chave/i.test(get("bitlocker").description));
 
 console.log("--- Atalhos ---");
 check("Programas Instalados abre a MESMA ferramenta de Sistema (sem cópia)", resolveFeature(SECTIONS, get("programas-atalho")).id === "programas" && findFeature(SECTIONS, "programas")!.section.id === "sistema");
-check("Pendrive de Instalação resolve para o Rufus", resolveFeature(SECTIONS, get("pendrive-instalacao")).id === "rufus");
+check("Pendrive de Instalação resolve para o Pendrive Bootável", resolveFeature(SECTIONS, get("pendrive-instalacao")).id === "pendrive-bootavel");
 const man = SECTIONS.find((s) => s.id === "manutencao")!.features.find((f) => f.id === "bitlocker-manutencao")!;
 check("BitLocker: o card de Manutenção é só atalho para a MESMA ferramenta (sem tela duplicada)", man.opens === "bitlocker" && resolveFeature(SECTIONS, man).id === "bitlocker" && !FEATURE_PAGES[man.id] && FEATURE_PAGES.bitlocker !== undefined);
 check("BitLocker: mesma descrição e etiqueta [admin] nos dois cards", man.description === get("bitlocker").description && JSON.stringify(man.tags) === '["admin"]' && JSON.stringify(get("bitlocker").tags) === '["admin"]');

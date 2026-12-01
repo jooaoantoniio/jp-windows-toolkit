@@ -34,7 +34,7 @@ export function statusDetail(l: LicenseInfo): string {
     case "grace":
       return `Período de carência${left ? `: restam ${left}` : ""}. Ative o Windows antes do fim para evitar restrições.`;
     case "notification":
-      return "O Windows mostra avisos de ativação e limita a personalização. Ative em Configurações > Sistema > Ativação (ou pela função C4).";
+      return "O Windows mostra avisos de ativação e limita a personalização. Ative em Configurações > Sistema > Ativação (ou na tela B4, Licença e Ativação, do Toolkit).";
     case "unlicensed":
       return "Nenhuma licença válida foi encontrada para esta edição do Windows.";
     default:

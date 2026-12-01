@@ -9,6 +9,7 @@ import { PendingAction } from "../../../core/components/feature/PendingAction";
 import { listDevices } from "../../../core/services/devices/api";
 import { emptyHint, filterDevices, loadDevices, STATUS_META, summarize, type DeviceReadState, type StatusFilter } from "../../../core/services/devices/inventory";
 import type { DeviceInfo } from "../../../core/services/devices/types";
+import { openTool } from "../../../core/lib/navigation";
 import { useSessionState } from "../../../core/lib/sessionState";
 import { useLog } from "../../../core/logging/LogProvider";
 import "../../../core/styles/pages/formatacao.css";
@@ -84,6 +85,12 @@ export function DispositivosDriversPage() {
                   {summary.byStatus.problem} com problema, {summary.byStatus.disabled} desativado(s)
                   {summary.byStatus.unknown > 0 && `, ${summary.byStatus.unknown} sem estado informado`}. Clique no nome para
                   ver o código e a explicação do Windows. Para corrigir, use o Gerenciador de Dispositivos (o app não altera drivers).
+                  <div style={{ marginTop: 8 }}>
+                    <button type="button" className="btn btn-sm" onClick={() => openTool("buscar-drivers")}>
+                      <Icon name="chip" size={13} />
+                      Buscar Drivers (C5)
+                    </button>
+                  </div>
                 </Notice>
               ) : (
                 <Notice variant="info" title="Nenhum dispositivo presente com problema ou desativado.">

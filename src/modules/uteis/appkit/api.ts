@@ -1,4 +1,4 @@
-/** D4 e D5 — chamadas ao backend (localizar e abrir CPU-Z e HWMonitor). No navegador, nada é executado. */
+/** D3 — chamadas ao backend (localizar e abrir o HWMonitor). No navegador, nada é executado. */
 import { detectRuntime } from "../../../core/lib/runtime";
 
 export type AppLocation = "program-files" | "app-downloads" | "downloads";

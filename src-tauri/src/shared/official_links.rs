@@ -23,7 +23,6 @@ pub const OFFICIAL_LINKS: &[(&str, &str)] = &[
     ("foxit", "https://www.foxit.com/pdf-reader/"),
     ("ccleaner", "https://www.ccleaner.com/ccleaner"),
     ("rufus", "https://rufus.ie/pt_BR/"),
-    ("cpuz", "https://www.cpuid.com/softwares/cpu-z.html"),
     ("hwmonitor", "https://www.cpuid.com/softwares/hwmonitor.html"),
     // C5 — páginas oficiais de drivers dos fabricantes (somente abrir a página; nada é baixado pelo app).
     ("drv-intel", "https://www.intel.com.br/content/www/br/pt/download-center/home.html"),

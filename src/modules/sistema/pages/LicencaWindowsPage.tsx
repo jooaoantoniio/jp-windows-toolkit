@@ -11,6 +11,7 @@ import { markChecklistDone } from "../../../core/checklist/store";
 import { useSessionState } from "../../../core/lib/sessionState";
 import { useLog } from "../../../core/logging/LogProvider";
 import { copyReport, saveReport } from "../../../core/services/system/reportApi";
+import { AtivacaoPanels } from "./AtivacaoPanels";
 import "../../../core/styles/pages/sistema.css";
 
 const NA = <span className="text-dim">—</span>;
@@ -171,6 +172,8 @@ export function LicencaWindowsPage() {
           </ul>
         </Panel>
       )}
+
+      <AtivacaoPanels read={read} setRead={setRead} disabled={loading} />
     </div>
   );
 }

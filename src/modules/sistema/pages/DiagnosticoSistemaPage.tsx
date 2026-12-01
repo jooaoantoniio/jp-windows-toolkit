@@ -4,6 +4,7 @@ import { Badge } from "../../../core/components/feature/Badge";
 import { useCurrentFeature } from "../../../core/components/feature/FeatureContext";
 import { Panel } from "../../../core/components/feature/Panel";
 import { formatBytes, formatPercent, orDash } from "../../../core/lib/format";
+import { openTool } from "../../../core/lib/navigation";
 import { useLog } from "../../../core/logging/LogProvider";
 import { buildReport, formatDate, formatDateTime, formatUptime, reportFileName } from "../../../core/services/system/report";
 import { copyReport, saveReport } from "../../../core/services/system/reportApi";
@@ -189,6 +190,10 @@ function SystemGrid({ snapshot }: { snapshot: SystemSnapshot | null }) {
               {b.charging ? ", carregando" : ""}
               {b.remainingMinutes !== null && `, cerca de ${formatUptime(b.remainingMinutes * 60)} restantes`}
             </span>
+            <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: "flex-start" }} onClick={() => openTool("bateria-info")}>
+              <Icon name="battery" size={13} />
+              Saúde e desgaste (Bateria Info)
+            </button>
           </>
         )}
       </CategoryCard>

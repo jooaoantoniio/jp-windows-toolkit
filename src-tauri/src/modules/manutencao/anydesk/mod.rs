@@ -37,16 +37,16 @@ pub async fn download_anydesk(app: AppHandle, state: tauri::State<'_, DownloadSt
     if state.running.swap(true, Ordering::SeqCst) {
         return Err(op_error("BUSY", "Já existe um download em andamento.", true));
     }
-    let _ = emit_log(&app, LogLevel::Info, "[C3] Baixando o instalador oficial do AnyDesk (download.anydesk.com)…", Some("anydesk"));
+    let _ = emit_log(&app, LogLevel::Info, "[C2] Baixando o instalador oficial do AnyDesk (download.anydesk.com)…", Some("anydesk"));
     let result = tauri::async_runtime::spawn_blocking(|| installer_download::download(&SPEC)).await;
     app.state::<DownloadState>().running.store(false, Ordering::SeqCst);
     let result = result.map_err(|e| op_error("FAILED", format!("Falha ao baixar o AnyDesk: {e}"), true))?;
     match &result {
         Ok(d) => {
-            let _ = emit_log(&app, LogLevel::Success, format!("[C3] Download concluído e assinatura válida ({}). Salvo em: {}", d.signer, d.path), Some("anydesk"));
+            let _ = emit_log(&app, LogLevel::Success, format!("[C2] Download concluído e assinatura válida ({}). Salvo em: {}", d.signer, d.path), Some("anydesk"));
         }
         Err(e) => {
-            let _ = emit_log(&app, LogLevel::Error, format!("[C3] {}", e.message), Some("anydesk"));
+            let _ = emit_log(&app, LogLevel::Error, format!("[C2] {}", e.message), Some("anydesk"));
         }
     }
     result

@@ -64,7 +64,7 @@ export function userBackupOperation(
 ): OperationDefinition<BackupResult> {
   return {
     id: "backup-usuario",
-    code: "A5",
+    code: "A1",
     title: "Backup Usuário",
     requiresAdmin: "nao",
     cancelPolicy: "between-steps",

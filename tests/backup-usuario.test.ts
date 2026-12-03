@@ -112,7 +112,7 @@ const ctx = (signal = new AbortController().signal) => {
     onProgress({ percent: 40, stage: "Copiando Documentos…" });
     return parseBackupResult(result())!;
   }, () => {}, (r) => saved.push(r));
-  check("definição: A5, sem administrador, cancelável entre etapas", op.code === "A5" && op.requiresAdmin === "nao" && op.cancelPolicy === "between-steps" && typeof op.run === "function");
+  check("definição: A1, sem administrador, cancelável entre etapas", op.code === "A1" && op.requiresAdmin === "nao" && op.cancelPolicy === "between-steps" && typeof op.run === "function");
   const { ctx: cx, progress } = ctx();
   const r = await op.run!(cx);
   check("sucesso: resultado devolvido e guardado", r.files === 100 && saved.length === 1 && saved[0].folder === r.folder);

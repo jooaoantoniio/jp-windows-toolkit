@@ -13,7 +13,7 @@ check(`todas as pastas de src/modules estão no menu (${folders.join(",")})`, JS
 check("id do módulo = nome da pasta", folders.every((d) => MODULES.some((m) => m.id === d)));
 check("menu em ordem A, B, C, D, E", MODULES.map((m) => m.key).join("") === "ABCDE");
 check("tecla de atalho única por módulo", new Set(MODULES.map((m) => m.key.toLowerCase())).size === MODULES.length);
-const expected: Record<string, [string, number]> = { A: ["Formatação", 6], B: ["Sistema", 7], C: ["Manutenção", 5], D: ["Úteis", 4], E: ["Impressoras", 3] };
+const expected: Record<string, [string, number]> = { A: ["Formatação", 7], B: ["Sistema", 9], C: ["Manutenção", 5], D: ["Úteis", 3], E: ["Impressoras", 3] };
 for (const m of MODULES) {
   const [label, n] = expected[m.key] ?? ["?", -1];
   check(`[${m.key}] ${m.label}: ${m.features.length} ferramentas (esperado ${label}, ${n})`, m.label === label && m.features.length === n);
@@ -69,7 +69,7 @@ for (const m of ALL_MODULES) {
   const broken = m.features.filter((f) => !FEATURE_PAGES[resolveFeature(ALL_SECTIONS, f).id]).map((f) => f.code);
   check(`edição ${m.label}: todos os ${m.features.length} cartões abrem uma tela${broken.length ? " (sem tela: " + broken.join(",") + ")" : ""}`, broken.length === 0);
 }
-check("Manutenção sozinha: o atalho do BitLocker abre a tela C2 (cartão de Formatação, fora do menu)", resolveFeature(ALL_SECTIONS, selectModules(ALL_MODULES, "manutencao")[0].features.find((f) => f.id === "bitlocker-manutencao")!).id === "bitlocker");
+check("Manutenção sozinha: o atalho do BitLocker abre a tela A3 (cartão de Formatação, fora do menu)", resolveFeature(ALL_SECTIONS, selectModules(ALL_MODULES, "manutencao")[0].features.find((f) => f.id === "bitlocker-manutencao")!).id === "bitlocker");
 check("Formatação sozinha: o checklist acha a Licença (B4) entre os módulos fora do menu", !findFeature(selectModules(ALL_MODULES, "formatacao"), "licenca") && findFeature(ALL_SECTIONS, "licenca")?.feature.code === "B4");
 const app = readFileSync("src/core/App.tsx", "utf8");
 check("App: no completo, só abre cartões do módulo ativo (fallback apenas em edição)", app.includes("(openFeatureId && EDITION ? (findFeature(ALL_SECTIONS, openFeatureId)?.feature ?? null) : null)"));

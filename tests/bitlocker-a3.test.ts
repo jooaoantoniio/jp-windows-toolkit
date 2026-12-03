@@ -11,7 +11,7 @@ import { bitlockerFileName, buildBitlockerReport, formatTips, hasRecoveryKey, lo
 import { FeatureContext } from "../src/core/components/feature/FeatureContext";
 import { SECTIONS } from "../src/core/registry";
 import { FEATURE_PAGES } from "../src/core/registry";
-import { BitlockerPage } from "../src/modules/manutencao/pages/BitlockerPage";
+import { BitlockerPage } from "../src/modules/formatacao/pages/BitlockerPage";
 import { LogProvider } from "../src/core/logging/LogProvider";
 
 let fail = 0;

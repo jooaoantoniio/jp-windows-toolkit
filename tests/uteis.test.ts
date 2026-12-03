@@ -16,8 +16,8 @@ const d = SECTIONS.find((s) => s.id === "uteis")!;
 const specs = Object.values(UTILITY_TOOLS);
 
 console.log("--- Cartões da aba D ---");
-const expected = ["Pack Apps", "Pendrive Bootável", "HWMonitor", "Bateria Info"];
-check(`4 cartões na ordem pedida (o CCleaner fica dentro do Pack Apps)`, JSON.stringify(d.features.map((f) => f.title)) === JSON.stringify(expected));
+const expected = ["Pack Apps", "Pendrive Bootável", "HWMonitor"];
+check(`3 cartões na ordem pedida (a Bateria fica em Sistema, B8; o CCleaner fica dentro do Pack Apps)`, JSON.stringify(d.features.map((f) => f.title)) === JSON.stringify(expected));
 for (const f of d.features) check(`${f.code} "${f.id}" tem especificação`, Boolean(UTILITY_TOOLS[f.id]));
 check("aba D sem grupos antigos", d.groups === undefined);
 check("Pack Apps = Chrome, Firefox, Foxit, CCleaner", JSON.stringify(UTILITY_TOOLS["pack-apps"].apps) === JSON.stringify(["chrome", "firefox", "foxit", "ccleaner"]));

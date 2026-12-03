@@ -1,7 +1,7 @@
 // D6 — Bateria Info: validação da resposta do backend, faixas de saúde, resumo e garantias de segurança.
 import { readFileSync } from "node:fs";
-import { parseBatteryReport } from "../src/modules/uteis/battery/api";
-import { buildBatterySummary, cyclesText, healthBand, mWhText } from "../src/modules/uteis/battery/view";
+import { parseBatteryReport } from "../src/modules/sistema/battery/api";
+import { buildBatterySummary, cyclesText, healthBand, mWhText } from "../src/modules/sistema/battery/view";
 import { SECTIONS } from "../src/core/registry";
 import { UTILITY_TOOLS } from "../src/core/catalog/utilityTools";
 import { batteryHealth } from "../src/core/lib/battery";
@@ -38,19 +38,19 @@ check("resumo traz capacidades, saúde e o caminho do relatório", text.includes
 check("resumo sem capacidade diz que a saúde não foi calculada", buildBatterySummary(parseBatteryReport({ ...ok, batteries: [{ ...bat, designMwh: null }] })!).includes("não calculada"));
 
 // Backend
-const code = noComments(read("src-tauri/src/modules/uteis/battery/mod.rs").split("#[cfg(test)]")[0]);
+const code = noComments(read("src-tauri/src/modules/sistema/battery/mod.rs").split("#[cfg(test)]")[0]);
 check("só o powercfg do Windows, com /batteryreport", (code.match(/Command::new/g) ?? []).length === 1 && code.includes('"powercfg.exe"') && code.includes('"/batteryreport"'));
 check("nenhuma opção que altere energia ou bateria", !/\/change|\/setactive|\/delete|\/import|\/hibernate|powershell|cmd\.exe/.test(code));
 check("a pasta de destino é validada no backend", code.includes("check_destination("));
 check("o XML temporário é apagado", code.includes("remove_file(&xml_path)"));
 check("o relatório só é aberto a partir do último gerado (sem caminho da interface)", /fn open_battery_report\(app: AppHandle, state/.test(code) && /fn generate_battery_report\(app: AppHandle, state: tauri::State<'_, BatteryState>, destination: String\)/.test(code));
-check("a interface só envia a pasta ao gerar e nada ao abrir", /invoke<unknown>\("generate_battery_report", \{ destination \}\)/.test(read("src/modules/uteis/battery/api.ts")) && /invoke<unknown>\("open_battery_report"\)/.test(read("src/modules/uteis/battery/api.ts")));
+check("a interface só envia a pasta ao gerar e nada ao abrir", /invoke<unknown>\("generate_battery_report", \{ destination \}\)/.test(read("src/modules/sistema/battery/api.ts")) && /invoke<unknown>\("open_battery_report"\)/.test(read("src/modules/sistema/battery/api.ts")));
 
 // Tela e especificação
-const page = read("src/modules/uteis/pages/BateriaInfoPage.tsx");
+const page = read("src/modules/sistema/pages/BateriaInfoPage.tsx");
 check("gerar só fica disponível com pasta válida", page.includes("!dest.valid") && page.includes("useDestinationFolder"));
 check("a tela usa o campo de pasta e o seletor do Windows", page.includes("<DestinationField") && page.includes("onPick"));
-const card = SECTIONS.find((s) => s.id === "uteis")!.features.find((f) => f.id === "bateria-info")!;
+const card = SECTIONS.find((s) => s.id === "sistema")!.features.find((f) => f.id === "bateria-info")!;
 check("cartão D6 disponível e de leitura", card.status === "disponivel" && card.risk === "leitura");
 check("especificação proíbe estimar a saúde e alterar planos de energia", UTILITY_TOOLS["bateria-info"].neverDoes.some((n) => /estimar/.test(n)) && UTILITY_TOOLS["bateria-info"].neverDoes.some((n) => /planos de energia/.test(n)));
 

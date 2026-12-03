@@ -8,10 +8,10 @@ Aplicativo desktop para Windows voltado a técnicos de informática: preparaçã
 
 | Módulo | Funções | O que fazem |
 |---|---|---|
-| **A** Formatação | A1, A2, A4 e A5 (a A6 passou para B7; o Remover Boot foi retirado do app). A aba tem o painel "Checklist pré-formatação" e o relatório do equipamento (TXT, salvo na pasta do último backup do usuário) | A1 abre as páginas oficiais da Microsoft (não baixa ISO). O Pendrive Bootável (D2, aba Úteis) identifica ISO e pendrive e abre o Rufus para gravar (o app **não grava**). A4 exporta drivers (DISM) ou só o de rede para uso offline, e A5 copia as pastas do usuário: só cópia. B7 (Saúde do HD, aba Sistema) lê o S.M.A.R.T. |
-| **B** Sistema | B1–B7 | Diagnóstico, dispositivos/drivers, programas instalados, licença, rede e eventos críticos (somente leitura). A B4 também ativa o Windows pelos meios oficiais (com confirmação e administrador). |
-| **C** Manutenção | C1, C2, C3 e C5 (+ atalho para a B4) | C1 mede, limpa e otimiza (confirmação e administrador). C2 consulta o BitLocker. C3 baixa o instalador oficial do AnyDesk (assinatura conferida). A ativação (abrir Ativação, ativação online oficial e troca Home → Pro) fica na B4, Licença e Ativação (aba Sistema); aqui há um atalho. C5 identifica drivers de rede/vídeo/áudio e abre páginas oficiais. |
-| **D** Úteis | D1–D4 (o D8 virou modo do A4; o CPU-Z saiu, o B1 já mostra o hardware) | D1 instala 4 programas pelo winget (CCleaner também por instalador oficial). D2 Pendrive Bootável: identifica ISO e pendrive e abre o Rufus (assinatura conferida). D3 HWMonitor: localiza, confere a assinatura e abre. D4 gera o relatório de bateria. |
+| **A** Formatação | A1–A4, na ordem do trabalho (+ atalhos para B3, D2 e C3). A aba tem o painel "Checklist pré-formatação" e o relatório do equipamento (TXT, salvo na pasta do último backup do usuário) | A1 copia as pastas do usuário: só cópia. A2 exporta drivers (DISM) ou só o de rede para uso offline. A3 consulta o BitLocker e onde está a chave de recuperação. A4 abre as páginas oficiais da Microsoft (não baixa ISO). O Pendrive Bootável (D2, aba Úteis) identifica ISO e pendrive e abre o Rufus para gravar (o app **não grava**). |
+| **B** Sistema | B1–B8 (+ atalho para o D3) | Diagnóstico, dispositivos/drivers, programas instalados, licença, rede, eventos críticos, S.M.A.R.T. e relatório de bateria (somente leitura). A B4 também ativa o Windows pelos meios oficiais (com confirmação e administrador). |
+| **C** Manutenção | C1–C3 (+ atalhos para A3 e B4) | C1 mede, limpa e otimiza (confirmação e administrador). C2 baixa o instalador oficial do AnyDesk (assinatura conferida). C3 identifica drivers de rede/vídeo/áudio e abre páginas oficiais. A ativação (abrir Ativação, ativação online oficial e troca Home → Pro) fica na B4, Licença e Ativação (aba Sistema); aqui há um atalho. |
+| **D** Úteis | D1–D3 (a Bateria passou para B8; o CPU-Z saiu, o B1 já mostra o hardware) | D1 instala 4 programas pelo winget (CCleaner também por instalador oficial). D2 Pendrive Bootável: identifica ISO e pendrive e abre o Rufus (assinatura conferida). D3 HWMonitor: localiza, confere a assinatura e abre. |
 | **E** Impressoras | E1–E3 | E1 diagnostica (status, fila, ping e portas) e faz correções rápidas. E2 corrige em sequência (spooler, fila, modo offline, rede) com resumo. E3: reinstalar, porta/IP, drivers órfãos e erros 0x11b, 0x709 e 0xbcb. |
 
 Programas de terceiros só são abertos com assinatura digital válida do fabricante, e nenhum instalador é ignorado quando o hash ou a assinatura não conferem.
@@ -144,7 +144,7 @@ Modelos para copiar:
 |---|---|
 | abrir um programa de terceiros, conferindo a assinatura | `src-tauri/src/modules/uteis/appkit/` + `src/modules/uteis/pages/ProgramPage.tsx` |
 | baixar um instalador oficial | `src-tauri/src/shared/installer_download.rs` |
-| gerar um arquivo numa pasta escolhida | `src-tauri/src/modules/uteis/battery/` + `src/modules/uteis/pages/BateriaInfoPage.tsx` |
+| gerar um arquivo numa pasta escolhida | `src-tauri/src/modules/sistema/battery/` + `src/modules/sistema/pages/BateriaInfoPage.tsx` |
 | uma ação com confirmação e correções em sequência | `src-tauri/src/modules/impressoras/printers/` + `src/modules/impressoras/pages/` |
 | só ler dados do Windows | `src-tauri/src/modules/sistema/license/` + `src/modules/sistema/pages/LicencaWindowsPage.tsx` |
 
@@ -183,11 +183,11 @@ Modelos para copiar:
 │   │   ├── licensing/        # Reservado para a licença por chave do app (ainda não implementada)
 │   │   └── types/            # Tipos compartilhados
 │   └── modules/              # Um módulo por aba do menu lateral; cada um com module.ts + pages/
-│       ├── formatacao/       # A — Backup Usuário, Backup de Drivers, Baixar ISOs (+ atalhos);
+│       ├── formatacao/       # A — Backup Usuário, Backup de Drivers, BitLocker, Baixar ISOs (+ atalhos);
 │       │                     #   checklist/ (painel e relatório do equipamento), userbackup/, netdriver/
-│       ├── sistema/          # B — B1 a B7 (diagnóstico, dispositivos, programas, licença, rede, eventos, S.M.A.R.T.)
-│       ├── manutencao/       # C — limpeza, BitLocker, AnyDesk, ativação, buscar drivers
-│       ├── uteis/            # D — Pack Apps, Pendrive Bootável (Rufus), HWMonitor, Bateria
+│       ├── sistema/          # B — B1 a B8 (diagnóstico, dispositivos, programas, licença, rede, eventos, S.M.A.R.T., bateria)
+│       ├── manutencao/       # C — limpeza, AnyDesk, buscar drivers (+ atalhos BitLocker e ativação)
+│       ├── uteis/            # D — Pack Apps, Pendrive Bootável (Rufus), HWMonitor
 │       └── impressoras/      # E — diagnóstico, correção automática e correções avançadas
 ├── src-tauri/                # Backend (Rust)
 │   ├── tauri.conf.json       # Nome, versão, janela, ícone e instalador (NSIS)

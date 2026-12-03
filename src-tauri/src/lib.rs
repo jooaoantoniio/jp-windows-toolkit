@@ -9,12 +9,12 @@
 //! - `select_iso` / `clear_iso` / `list_media_candidates`: D2 (Pendrive Bootável),
 //!   identifica a ISO e os discos (somente leitura; a gravação é feita no Rufus);
 //! - `check_driver_backup` / `pick_backup_folder` / `export_drivers` /
-//!   `open_driver_backup_folder`: A4, exportação dos drivers de terceiros com
+//!   `open_driver_backup_folder`: A2, exportação dos drivers de terceiros com
 //!   o DISM (apenas cópia; nenhum driver é removido ou alterado);
 //! - `list_devices`: B2, inventário PnP de dispositivos e drivers (leitura);
 //! - `open_activation_settings` / `try_online_activation`: B4 (Licença e Ativação), ativação SOMENTE oficial
 //!   (Configurações > Ativação e `slmgr /ato`; nunca instala chave nem usa KMS);
-//! - `download_anydesk` / `open_anydesk_folder`: C3, baixa o instalador OFICIAL do AnyDesk e confere a
+//! - `download_anydesk` / `open_anydesk_folder`: C2, baixa o instalador OFICIAL do AnyDesk e confere a
 //!   assinatura (não executa nem instala nada);
 //! - `open_embedded_program`: AnyDesk e 3DP Chip INCLUÍDOS no app (sem download nem pasta): grava a cópia,
 //!   confere a assinatura digital e abre o programa;
@@ -23,9 +23,9 @@
 //!   fabricante (só CCleaner) com assinatura conferida, quando o winget recusa por hash;
 //! - `restart_pc` / `cancel_restart`: botão Reiniciar PC, agenda o reinício em 30 s (shutdown /r, sem /f) e
 //!   permite cancelar (shutdown /a);
-//! - `check_destination_folder`: confere uma pasta de destino (somente leitura; usado por D4 e pelo driver de rede do A4);
-//! - `generate_battery_report`: D4, relatório oficial de bateria do Windows (powercfg) na pasta escolhida;
-//! - `list_network_drivers` / `export_network_drivers`: A4 (modo só rede), copia o driver de rede (pnputil /export-driver,
+//! - `check_destination_folder`: confere uma pasta de destino (somente leitura; usado por B8 e pelo driver de rede do A2);
+//! - `generate_battery_report`: B8, relatório oficial de bateria do Windows (powercfg) na pasta escolhida;
+//! - `list_network_drivers` / `export_network_drivers`: A2 (modo só rede), copia o driver de rede (pnputil /export-driver,
 //!   administrador) para uma subpasta nova do destino; nada é removido ou instalado;
 //! - `check_app` / `launch_app`: D3 (HWMonitor), localiza o programa, confere a
 //!   assinatura do fabricante e o abre (sem argumentos);
@@ -34,7 +34,7 @@
 //! - `analyze_cleanup`: C1, tamanho das categorias de limpeza (somente leitura;
 //!   nenhum arquivo é apagado);
 //! - `scan_user_folders` / `check_user_backup` / `export_user_backup` /
-//!   `cancel_user_backup` / `open_user_backup_folder`: A5, CÓPIA das pastas do
+//!   `cancel_user_backup` / `open_user_backup_folder`: A1, CÓPIA das pastas do
 //!   usuário (os originais nunca são alterados nem apagados).
 //!
 //! Novas operações devem ser adicionadas em módulos separados, começando pelas
@@ -57,8 +57,8 @@ mod shared;
 use modules::formatacao::{netdriver, userbackup};
 use modules::impressoras::printers;
 use modules::manutencao::{activation, anydesk, cleanup};
-use modules::sistema::{eventlog, health, license, memslots, programs};
-use modules::uteis::{appkit, battery, packapps, rufus};
+use modules::sistema::{battery, eventlog, health, license, memslots, programs};
+use modules::uteis::{appkit, packapps, rufus};
 use shared::{
     bitlocker, devices, drivers, embedded, installer_download, logging, media, netdiag, official_links, power, ps,
     system, system_drive, webview_data,

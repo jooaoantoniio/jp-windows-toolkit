@@ -28,7 +28,7 @@ const state = () => {
 console.log("--- Cartões da aba Formatação ---");
 const a = SECTIONS.find((s) => s.id === "formatacao")!;
 const ids = a.features.map((f) => f.id);
-check("SOMENTE os 6 cartões pedidos, na ordem", JSON.stringify(ids) === JSON.stringify(["backup-usuario", "backup-drivers", "programas-atalho", "bitlocker", "baixar-isos", "pendrive-instalacao"]));
+check("SOMENTE os 7 cartões pedidos, na ordem do trabalho", JSON.stringify(ids) === JSON.stringify(["backup-usuario", "backup-drivers", "programas-atalho", "bitlocker", "baixar-isos", "pendrive-instalacao", "buscar-drivers-formatacao"]));
 check("Saúde do HD em Sistema, Pendrive Bootável em Úteis e Remover Boot removido do app", [["sistema", "saude-hd"], ["uteis", "pendrive-bootavel"]].every(([s, id]) => SECTIONS.find((x) => x.id === s)!.features.some((f) => f.id === id)) && !SECTIONS.some((s) => s.features.some((f) => f.id === "remover-boot")) && !ids.some((i) => ["saude-hd", "pendrive-bootavel"].includes(i)));
 const get = (id: string) => a.features.find((f) => f.id === id)!;
 check(
@@ -54,7 +54,7 @@ check("Programas Instalados abre a MESMA ferramenta de Sistema (sem cópia)", re
 check("Pendrive de Instalação resolve para o Pendrive Bootável", resolveFeature(SECTIONS, get("pendrive-instalacao")).id === "pendrive-bootavel");
 const man = SECTIONS.find((s) => s.id === "manutencao")!.features.find((f) => f.id === "bitlocker-manutencao")!;
 check("BitLocker: o card de Manutenção é só atalho para a MESMA ferramenta (sem tela duplicada)", man.opens === "bitlocker" && resolveFeature(SECTIONS, man).id === "bitlocker" && !FEATURE_PAGES[man.id] && FEATURE_PAGES.bitlocker !== undefined);
-check("BitLocker: mesma descrição e etiqueta [admin] nos dois cards", man.description === get("bitlocker").description && JSON.stringify(man.tags) === '["admin"]' && JSON.stringify(get("bitlocker").tags) === '["admin"]');
+check("BitLocker: os dois cards falam da chave de recuperação e têm a etiqueta [admin]", [man, get("bitlocker")].every((f) => f.description.startsWith("Ver status e conferir onde está a chave de recuperação")) && JSON.stringify(man.tags) === '["admin"]' && JSON.stringify(get("bitlocker").tags) === '["admin"]');
 check("atalhos não têm tela própria (não há cópia)", !FEATURE_PAGES["programas-atalho"] && !FEATURE_PAGES["bitlocker-manutencao"] && !FEATURE_PAGES["pendrive-instalacao"]);
 check("todo atalho aponta para uma tela registrada", SECTIONS.flatMap((s) => s.features).filter((f) => f.opens).every((f) => Boolean(FEATURE_PAGES[f.opens!])));
 check("cada item do checklist abre um cartão existente", CHECKLIST_ITEMS.every((i) => findFeature(SECTIONS, i.card) !== null));

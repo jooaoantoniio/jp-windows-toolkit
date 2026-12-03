@@ -159,7 +159,7 @@ export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
       "Identificar dispositivos de Rede, Vídeo e Áudio sem driver adequado e indicar onde obter o driver, priorizando fontes oficiais.",
     functionState: "Implementada (somente leitura): identifica os dispositivos de Rede, Vídeo e Áudio e o estado do driver, e abre as páginas oficiais dos fabricantes e abre o 3DP Chip incluído no app (sem internet, com a assinatura conferida). O app nunca baixa nem instala drivers: quem usa o 3DP Chip é você.",
     prerequisites: [
-      "Driver de rede disponível offline (ver A4 Backup Drivers): sem rede não há download.",
+      "Driver de rede disponível offline (ver A2 Backup Drivers): sem rede não há download.",
       "Identificação do modelo do computador ou da placa-mãe.",
       "Não precisa de administrador: o app só lê e abre páginas no navegador.",
     ],

@@ -27,7 +27,7 @@ const REINSTALL_STEPS = [
   "Copie a pasta do backup para o computador formatado (por pendrive).",
   'Abra o Gerenciador de Dispositivos, clique com o botão direito no adaptador de rede sem driver e escolha "Atualizar driver" > "Procurar drivers no meu computador".',
   'Aponte para a pasta do backup e marque "Incluir subpastas". O Windows instala o driver sem precisar de internet.',
-  "Com a rede funcionando, use o Windows Update ou a função C5 (Buscar Drivers) para os demais drivers.",
+  "Com a rede funcionando, use o Windows Update ou a função C3 (Buscar Drivers) para os demais drivers.",
 ];
 
 export function DriverRedeOffPanel() {

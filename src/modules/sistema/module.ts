@@ -1,4 +1,5 @@
 import { defineModule } from "../../core/registry/module";
+import { BateriaInfoPage } from "./pages/BateriaInfoPage";
 import { DiagnosticoSistemaPage } from "./pages/DiagnosticoSistemaPage";
 import { DispositivosDriversPage } from "./pages/DispositivosDriversPage";
 import { EventosCriticosPage } from "./pages/EventosCriticosPage";
@@ -7,12 +8,12 @@ import { ProgramasInstaladosPage } from "./pages/ProgramasInstaladosPage";
 import { RedePage } from "./pages/RedePage";
 import { SaudeHdPage } from "./pages/SaudeHdPage";
 
-/** B — Sistema. */
+/** B — Sistema. O HWMonitor (D3) é de Úteis: o cartão daqui é atalho (necessário no Sistema.exe). */
 export default defineModule({
   id: "sistema",
   key: "B",
   label: "Sistema",
-  subtitle: "Diagnóstico e inventário do computador",
+  subtitle: "Diagnóstico, inventário e licença do computador",
   icon: "chip",
   features: [
     { id: "diagnostico", code: "B1", title: "Diagnóstico do Sistema", description: "Windows, processador, memória, discos, rede e privilégios.", icon: "info", risk: "leitura", status: "disponivel", tags: ["offline"] },
@@ -22,6 +23,8 @@ export default defineModule({
     { id: "rede", code: "B5", title: "Rede", description: "Adaptadores, IP, DNS e teste de conectividade.", icon: "network", risk: "leitura", status: "disponivel", tags: ["internet"] },
     { id: "eventos", code: "B6", title: "Eventos Críticos", description: "Erros recentes do Visualizador de Eventos.", icon: "alert", risk: "leitura", status: "disponivel", tags: ["offline"] },
     { id: "saude-hd", code: "B7", title: "Saúde do HD", description: "Verificar informações S.M.A.R.T. do HD/SSD.", icon: "gauge", risk: "leitura", status: "disponivel", tags: ["admin", "offline"] },
+    { id: "bateria-info", code: "B8", title: "Bateria Info", description: "Saúde de baterias (relatório oficial do Windows).", icon: "battery", risk: "leitura", status: "disponivel", tags: ["offline"] },
+    { id: "hwmonitor-sistema", code: "D3", title: "HWMonitor", description: "Temperaturas e voltagens. Também em Úteis.", icon: "thermometer", risk: "leitura", status: "disponivel", tags: ["offline"], opens: "hwmonitor" },
   ],
   pages: {
     diagnostico: DiagnosticoSistemaPage,
@@ -31,5 +34,6 @@ export default defineModule({
     rede: RedePage,
     eventos: EventosCriticosPage,
     "saude-hd": SaudeHdPage,
+    "bateria-info": BateriaInfoPage,
   },
 });

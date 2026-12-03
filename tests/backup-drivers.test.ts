@@ -89,7 +89,7 @@ const ctx = () => {
     onProgress({ percent: 50, stage: "Exportando 10 de 19: oem9.inf" });
     return parseExportResult(result())!;
   }, (r) => saved.push(r));
-  check("definição: A4, exige administrador, sem cancelamento", op.code === "A4" && op.requiresAdmin === "sim" && op.cancelPolicy === "unsafe" && typeof op.run === "function");
+  check("definição: A2, exige administrador, sem cancelamento", op.code === "A2" && op.requiresAdmin === "sim" && op.cancelPolicy === "unsafe" && typeof op.run === "function");
   const { ctx: cx, progress } = ctx();
   const r = await op.run!(cx);
   check("sucesso: resultado devolvido e guardado", r.packages === 19 && saved.length === 1 && saved[0].folder === r.folder);

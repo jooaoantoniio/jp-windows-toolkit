@@ -80,7 +80,7 @@ for (const bad of ["file:///C:/Windows/System32/cmd.exe", "javascript:alert(1)",
 }
 
 const d = SECTIONS.find((s) => s.id === "uteis")!;
-check("aba D tem 4 cartões (o CCleaner fica dentro do Pack Apps)", d.features.length === 4 && !d.features.some((f) => f.id === "ccleaner"));
+check("aba D tem 3 cartões (o CCleaner fica dentro do Pack Apps)", d.features.length === 3 && !d.features.some((f) => f.id === "ccleaner"));
 
 console.log(fail === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${fail} FALHA(S)`);
 process.exit(fail ? 1 : 0);

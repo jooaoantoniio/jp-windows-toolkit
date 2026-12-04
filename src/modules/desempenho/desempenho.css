@@ -1,0 +1,384 @@
+/* F — Desempenho: painel em tempo real, nota do diagnóstico, listas e saída de ferramentas. */
+
+.perf-live {
+  align-self: start;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+
+.perf-live__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.perf-live__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.perf-live__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  animation: perf-pulse 2s ease-in-out infinite;
+}
+
+.perf-live__dot.is-off {
+  background: var(--text-faint);
+  animation: none;
+}
+
+@keyframes perf-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.perf-meter {
+  display: grid;
+  gap: 4px;
+}
+
+.perf-meter__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.perf-meter__label {
+  color: var(--text-dim);
+}
+
+.perf-meter__value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.perf-meter__sub {
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.perf-bar {
+  --bar: var(--accent);
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--subtle-hover);
+}
+
+.perf-bar.is-warn {
+  --bar: var(--warning);
+}
+
+.perf-bar.is-error {
+  --bar: var(--error);
+}
+
+.perf-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bar);
+  transition: width 0.4s var(--ease);
+}
+
+.perf-live__facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.perf-live__facts dt {
+  color: var(--text-dim);
+}
+
+.perf-live__facts dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.perf-live__note {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+/* Nota do diagnóstico */
+.perf-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.perf-score__ring {
+  --c: var(--accent);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--subtle-hover) 0);
+}
+
+.perf-score__ring > span {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--panel);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.perf-score__ring.is-excelente,
+.perf-score__ring.is-bom {
+  --c: var(--success);
+}
+
+.perf-score__ring.is-atencao {
+  --c: var(--warning);
+}
+
+.perf-score__ring.is-critico {
+  --c: var(--error);
+}
+
+.perf-score__label {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.perf-findings {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perf-finding {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 4px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+.perf-finding.is-atencao {
+  border-left-color: var(--warning);
+}
+
+.perf-finding.is-critico {
+  border-left-color: var(--error);
+}
+
+.perf-finding.is-ok {
+  border-left-color: var(--success);
+}
+
+.perf-finding__msg {
+  font-weight: 600;
+}
+
+.perf-finding__rec {
+  grid-column: 2;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* Passos da otimização */
+.perf-steps {
+  display: grid;
+  gap: 16px;
+}
+
+.perf-steps__group h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.perf-steps__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perf-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 4px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.perf-step:hover {
+  background: var(--subtle-hover);
+}
+
+.perf-step__text {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.perf-step__hint {
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.perf-profiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.perf-profile {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.perf-profile:hover {
+  background: var(--panel-raised);
+}
+
+.perf-profile.is-selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.perf-profile__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.perf-profile__desc {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.perf-progress {
+  display: grid;
+  gap: 6px;
+}
+
+/* Saída de ferramentas de rede */
+.perf-output {
+  max-height: 420px;
+  margin: 0;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-raised);
+  font-family: var(--font-mono, Consolas, monospace);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.perf-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.perf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.perf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.perf-chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.perf-chip__count {
+  font-weight: 600;
+}
+
+.perf-row.is-off td {
+  color: var(--text-dim);
+}
+
+.perf-detail td {
+  background: var(--panel-raised);
+}
+
+.perf-name {
+  display: grid;
+  gap: 2px;
+}
+
+.perf-name__main {
+  font-weight: 600;
+}
+
+.perf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.perf-select {
+  width: auto;
+  min-width: 170px;
+}

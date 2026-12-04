@@ -99,13 +99,13 @@ pub(super) fn normalize_letters(requested: &[String]) -> Result<Vec<char>, Strin
     Ok(out)
 }
 
-fn script_for(letters: &[char]) -> String {
+pub(crate) fn script_for(letters: &[char]) -> String {
     let list = letters.iter().map(|c| format!("'{c}'")).collect::<Vec<_>>().join(",");
     SCRIPT.replace("__LETTERS__", &list)
 }
 
 /// Interpreta o JSON do script. Ação incoerente com o tipo (ex.: defrag em SSD) descarta a leitura.
-pub(super) fn parse_rows(json: &str) -> Result<Vec<DriveOptimization>, String> {
+pub(crate) fn parse_rows(json: &str) -> Result<Vec<DriveOptimization>, String> {
     let v: Value = serde_json::from_str(json.trim().trim_start_matches('\u{feff}')).map_err(|_| "Resposta inesperada do Windows.".to_string())?;
     let arr = v.as_array().ok_or("Resposta inesperada do Windows.")?;
     let mut rows = Vec::new();
@@ -137,7 +137,7 @@ pub(super) fn parse_rows(json: &str) -> Result<Vec<DriveOptimization>, String> {
     Ok(rows)
 }
 
-fn run_script(script: &str, timeout: Duration) -> Result<String, OpError> {
+pub(crate) fn run_script(script: &str, timeout: Duration) -> Result<String, OpError> {
     use std::process::{Command, Stdio};
     let win_dir = crate::system_drive::read_system_drive()
         .map(|i| i.windows_dir)

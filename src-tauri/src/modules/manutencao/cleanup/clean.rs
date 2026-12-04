@@ -5,9 +5,11 @@
 //! - só o conteúdo é removido: a pasta da categoria em si é mantida;
 //! - links simbólicos e junções nunca são seguidos nem removidos;
 //! - arquivos em uso ou sem permissão são contados como "não removidos", nunca forçados;
-//! - nada fora das 5 pastas fixas é tocado (Documentos, Downloads, Lixeira etc. não estão na lista).
+//! - nada fora das pastas fixas é tocado (Documentos, Downloads etc. não estão na lista);
+//! - em `logs-antigos` só saem arquivos com mais de 30 dias, e as pastas são mantidas;
+//! - a Lixeira (`lixeira`) é esvaziada pela API do Windows, nunca apagando a pasta `$Recycle.Bin`.
 
-use super::{is_reparse_point, location, CATEGORY_IDS};
+use super::{is_reparse_point, location, min_age, old_enough, ALL_IDS};
 use crate::drivers::OpError;
 use crate::logging::{emit_log, LogLevel};
 use serde::Serialize;
@@ -43,8 +45,8 @@ fn failure_reason(e: &std::io::Error) -> &'static str {
 /// Impede duas limpezas simultâneas e guarda o pedido de cancelamento.
 #[derive(Default)]
 pub struct CleanupState {
-    pub(super) running: AtomicBool,
-    pub(super) cancel: AtomicBool,
+    pub(crate) running: AtomicBool,
+    pub(crate) cancel: AtomicBool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -92,7 +94,8 @@ fn op_error(code: &'static str, message: impl Into<String>, recoverable: bool) -
 }
 
 /// Remove o conteúdo de `root`. Com `prefix`, remove só arquivos da própria pasta com esse início de nome.
-pub(super) fn remove_contents(root: &Path, prefix: Option<&str>, cancel: &AtomicBool) -> Removal {
+/// Com `age`, só arquivos mais velhos que isso, e nenhuma pasta é removida.
+pub(super) fn remove_contents(root: &Path, prefix: Option<&str>, age: Option<Duration>, cancel: &AtomicBool) -> Removal {
     let mut out = Removal::default();
     let mut dirs: Vec<PathBuf> = Vec::new();
     let mut stack = vec![root.to_path_buf()];
@@ -119,6 +122,9 @@ pub(super) fn remove_contents(root: &Path, prefix: Option<&str>, cancel: &Atomic
                         continue;
                     }
                 }
+                if !old_enough(&md, age) {
+                    continue;
+                }
                 let mut perms = md.permissions();
                 if perms.readonly() {
                     #[allow(clippy::permissions_set_readonly_false)]
@@ -142,7 +148,8 @@ pub(super) fn remove_contents(root: &Path, prefix: Option<&str>, cancel: &Atomic
         }
     }
     // Pastas vazias, das mais profundas para as mais rasas (`remove_dir` recusa pasta com conteúdo).
-    for d in dirs.iter().rev() {
+    // Com filtro de idade (logs), as pastas ficam: serviços do Windows gravam nelas.
+    for d in dirs.iter().rev().filter(|_| age.is_none()) {
         let _ = std::fs::remove_dir(d);
     }
     out
@@ -181,8 +188,28 @@ fn wait_for(wanted: &str) -> bool {
     false
 }
 
-fn clean_category(id: &'static str, cancel: &AtomicBool) -> CategoryResult {
+pub(crate) fn clean_category(id: &'static str, cancel: &AtomicBool) -> CategoryResult {
     let mut r = CategoryResult { id, status: "ok", freed_bytes: 0, removed_files: 0, failed_files: 0, failed_samples: Vec::new() };
+    if id == "lixeira" {
+        let (bytes, files) = super::recycle::query().unwrap_or((0, 0));
+        match super::recycle::empty() {
+            Ok(()) => {
+                r.freed_bytes = bytes;
+                r.removed_files = files;
+            }
+            Err(m) => {
+                r.status = "service-error";
+                r.failed_files = files;
+                r.failed_samples.push(FailedFile { path: m, reason: "other" });
+            }
+        }
+        return r;
+    }
+    let needs_admin = id == "logs-antigos";
+    if needs_admin && crate::system::identity::read_privileges().map(|p| !p.is_elevated).unwrap_or(false) {
+        r.status = "admin-required";
+        return r;
+    }
     let Some((path, prefix)) = location(id) else {
         r.status = "missing";
         return r;
@@ -207,7 +234,7 @@ fn clean_category(id: &'static str, cancel: &AtomicBool) -> CategoryResult {
             }
         }
     }
-    let removed = remove_contents(&path, prefix, cancel);
+    let removed = remove_contents(&path, prefix, min_age(id), cancel);
     if restart {
         let _ = sc(&["start", SERVICE]);
     }
@@ -221,7 +248,7 @@ fn clean_category(id: &'static str, cancel: &AtomicBool) -> CategoryResult {
     r
 }
 
-fn run(app: &AppHandle, ids: &[&'static str], cancel: &AtomicBool) -> CleanupResult {
+pub(crate) fn run(app: &AppHandle, ids: &[&'static str], cancel: &AtomicBool) -> CleanupResult {
     let mut categories = Vec::new();
     for &id in ids {
         if cancel.load(Ordering::Relaxed) {
@@ -249,11 +276,11 @@ fn run(app: &AppHandle, ids: &[&'static str], cancel: &AtomicBool) -> CleanupRes
 }
 
 /// Mantém só ids da lista fixa, sem repetição e na ordem fixa. Qualquer id desconhecido recusa o pedido.
-pub(super) fn normalize_ids(requested: &[String]) -> Result<Vec<&'static str>, String> {
-    if let Some(bad) = requested.iter().find(|r| !CATEGORY_IDS.contains(&r.as_str())) {
+pub(crate) fn normalize_ids(requested: &[String]) -> Result<Vec<&'static str>, String> {
+    if let Some(bad) = requested.iter().find(|r| !ALL_IDS.contains(&r.as_str())) {
         return Err(format!("Categoria de limpeza desconhecida: {bad}"));
     }
-    let ids: Vec<&'static str> = CATEGORY_IDS.iter().copied().filter(|id| requested.iter().any(|r| r == id)).collect();
+    let ids: Vec<&'static str> = ALL_IDS.iter().copied().filter(|id| requested.iter().any(|r| r == id)).collect();
     if ids.is_empty() {
         return Err("Nenhuma categoria foi selecionada.".into());
     }
@@ -301,7 +328,7 @@ mod tests {
         let root = tree("conteudo");
         fs::write(root.join("x.tmp"), [0u8; 30]).unwrap();
         fs::write(root.join("a").join("b").join("y.tmp"), [0u8; 20]).unwrap();
-        let r = remove_contents(&root, None, &AtomicBool::new(false));
+        let r = remove_contents(&root, None, None, &AtomicBool::new(false));
         assert_eq!((r.bytes, r.files, r.failed, r.cancelled), (50, 2, 0, false));
         assert!(root.is_dir());
         assert_eq!(fs::read_dir(&root).unwrap().count(), 0, "pastas vazias também são removidas");
@@ -316,7 +343,7 @@ mod tests {
         let mut p = fs::metadata(&f).unwrap().permissions();
         p.set_readonly(true);
         fs::set_permissions(&f, p).unwrap();
-        let r = remove_contents(&root, None, &AtomicBool::new(false));
+        let r = remove_contents(&root, None, None, &AtomicBool::new(false));
         assert_eq!((r.files, r.failed), (1, 0));
         let _ = fs::remove_dir_all(&root);
     }
@@ -327,7 +354,7 @@ mod tests {
         fs::write(root.join("thumbcache_32.db"), [0u8; 10]).unwrap();
         fs::write(root.join("iconcache_32.db"), [0u8; 10]).unwrap();
         fs::write(root.join("a").join("thumbcache_x.db"), [0u8; 10]).unwrap();
-        let r = remove_contents(&root, Some("thumbcache_"), &AtomicBool::new(false));
+        let r = remove_contents(&root, Some("thumbcache_"), None, &AtomicBool::new(false));
         assert_eq!((r.bytes, r.files), (10, 1));
         assert!(root.join("iconcache_32.db").exists() && root.join("a").join("thumbcache_x.db").exists());
         let _ = fs::remove_dir_all(&root);
@@ -342,7 +369,7 @@ mod tests {
         fs::write(root.join("livre.tmp"), [0u8; 4]).unwrap();
         let locked = root.join("a").join("preso.tmp");
         let _guard = fs::OpenOptions::new().write(true).create(true).share_mode(0).open(&locked).unwrap();
-        let r = remove_contents(&root, None, &AtomicBool::new(false));
+        let r = remove_contents(&root, None, None, &AtomicBool::new(false));
         assert_eq!((r.files, r.failed), (1, 1));
         assert_eq!(r.samples, vec![FailedFile { path: "a\\preso.tmp".into(), reason: "in-use" }]);
         assert!(!root.join("livre.tmp").exists() && locked.exists());
@@ -354,7 +381,7 @@ mod tests {
     fn cancelamento_nao_remove_nada() {
         let root = tree("cancel");
         fs::write(root.join("x.tmp"), [0u8; 30]).unwrap();
-        let r = remove_contents(&root, None, &AtomicBool::new(true));
+        let r = remove_contents(&root, None, None, &AtomicBool::new(true));
         assert!(r.cancelled);
         assert!(root.join("x.tmp").exists());
         let _ = fs::remove_dir_all(&root);
@@ -365,7 +392,7 @@ mod tests {
         let outside = tree("fora");
         let root = outside.join("a");
         fs::write(outside.join("pessoal.docx"), [0u8; 9]).unwrap();
-        remove_contents(&root, None, &AtomicBool::new(false));
+        remove_contents(&root, None, None, &AtomicBool::new(false));
         assert!(outside.join("pessoal.docx").exists());
         let _ = fs::remove_dir_all(&outside);
     }

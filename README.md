@@ -1,6 +1,6 @@
 # Toolkit Técnico (JP Windows Toolkit)
 
-Aplicativo desktop para Windows voltado a técnicos de informática: preparação para formatação, diagnóstico, manutenção, programas úteis e impressoras. O nome exibido é **Toolkit Técnico**; o nome interno do projeto (pastas, identificador) continua `jp-windows-toolkit`.
+Aplicativo desktop para Windows voltado a técnicos de informática: preparação para formatação, diagnóstico, manutenção, programas úteis, impressoras e desempenho. O nome exibido é **Toolkit Técnico**; o nome interno do projeto (pastas, identificador) continua `jp-windows-toolkit`.
 
 > **Status:** os 27 cartões dos módulos A a E têm função real no aplicativo desktop (no navegador, só a interface). O que altera o sistema pede confirmação e, quando precisa, administrador (a versão final sempre abre como administrador). O botão "Reiniciar PC" da barra lateral agenda o reinício em 30 segundos (cancelável).
 
@@ -13,6 +13,7 @@ Aplicativo desktop para Windows voltado a técnicos de informática: preparaçã
 | **C** Manutenção | C1–C3 (+ atalhos para A3 e B4) | C1 mede, limpa e otimiza (confirmação e administrador). C2 baixa o instalador oficial do AnyDesk (assinatura conferida). C3 identifica drivers de rede/vídeo/áudio e abre páginas oficiais. A ativação (abrir Ativação, ativação online oficial e troca Home → Pro) fica na B4, Licença e Ativação (aba Sistema); aqui há um atalho. |
 | **D** Úteis | D1–D3 (a Bateria passou para B8; o CPU-Z saiu, o B1 já mostra o hardware) | D1 instala 4 programas pelo winget (CCleaner também por instalador oficial). D2 Pendrive Bootável: identifica ISO e pendrive e abre o Rufus (assinatura conferida). D3 HWMonitor: localiza, confere a assinatura e abre. |
 | **E** Impressoras | E1–E3 | E1 diagnostica (status, fila, ping e portas) e faz correções rápidas. E2 corrige em sequência (spooler, fila, modo offline, rede) com resumo. E3: reinstalar, porta/IP, drivers órfãos e erros 0x11b, 0x709 e 0xbcb. |
+| **F** Desempenho | F1–F9 | *Professional Performance Optimizer*, com painel em tempo real (CPU, RAM, disco, espaço, temperaturas quando o hardware informa, tempo ligado, processos e inicialização). F1 diagnóstico com nota (Excelente, Bom, Atenção, Crítico) e recomendações; F2 otimização automática segura (Equilibrado / Alto Desempenho) e F3 personalizada, com ponto de restauração antes; F4 limpeza (temporários, caches, logs antigos e Lixeira só com autorização) e TRIM/desfragmentação pelo tipo de disco (SSD nunca é desfragmentado); F5 inicialização (ativar/desativar como o Gerenciador de Tarefas, nunca exclui, protege antivírus e ferramentas corporativas); F6 serviços por categoria (só opcionais alteráveis, um a um, com confirmação); F7 rede (ping, tracert, pathping, nslookup, Test-NetConnection, perda e latência; não altera a rede); F8 relatório TXT e HTML; F9 histórico com restauração das alterações. |
 
 Programas de terceiros só são abertos com assinatura digital válida do fabricante, e nenhum instalador é ignorado quando o hash ou a assinatura não conferem.
 
@@ -109,7 +110,7 @@ O `build.bat` sincroniza a versão, roda os testes e a checagem de tipos, compil
 |---|---|
 | `Toolkit Técnico <versão> (64 bits).exe` | Executável **único**, sem instalar. Pede administrador ao abrir e já leva o WebView2 (funciona sem internet). |
 | `Toolkit Técnico <versão> - Instalador.exe` | Instalador (NSIS, em português) para Arquivos de Programas, com atalho na Área de Trabalho e no Menu Iniciar. |
-| `Formatacao.exe`, `Sistema.exe`, `Manutencao.exe`, `Uteis.exe`, `Impressoras.exe` | Executável único de **um módulo** (só ele no menu), um para cada pasta de `src/modules`. Mesmo core e mesma versão; pede administrador. Versão **leve** (~10 MB; Manutenção ~23 MB): leva só o instalador pequeno do WebView2, que **precisa de internet** se o PC não tiver o WebView2 (Windows 11 e Windows 10 atualizados já têm). |
+| `Formatacao.exe`, `Sistema.exe`, `Manutencao.exe`, `Uteis.exe`, `Impressoras.exe`, `Desempenho.exe` | Executável único de **um módulo** (só ele no menu), um para cada pasta de `src/modules`. Mesmo core e mesma versão; pede administrador. Versão **leve** (~10 MB; Manutenção ~23 MB): leva só o instalador pequeno do WebView2, que **precisa de internet** se o PC não tiver o WebView2 (Windows 11 e Windows 10 atualizados já têm). |
 | `SHA256 <versão>.txt` | Hash de todos os arquivos, para conferir depois de copiar. |
 
 - **Versão:** a fonte única é o campo `version` do `package.json`. O `scripts/sync-version.mjs` copia para `tauri.conf.json`, `src-tauri/Cargo.toml` e `launcher/Cargo.toml`, e a interface lê direto do `package.json`. Um teste (`tests/release-build.test.ts`) falha se algum arquivo ficar diferente.
@@ -125,7 +126,7 @@ O `build.bat` sincroniza a versão, roda os testes e a checagem de tipos, compil
 
 O código é todo aberto: a interface (React + TypeScript) fica em `src/` e o backend (Rust) em `src-tauri/src/`. Para testar enquanto mexe, use `npm run dev:admin` (abre o app como administrador; o que você muda na interface aparece na hora).
 
-Cada aba do menu lateral é um **módulo** isolado em `src/modules/<módulo>/`, com um `module.ts` que diz nome, ícone, tecla de atalho (A–E), cartões e telas. O app encontra os módulos sozinho (`src/core/registry/index.ts`, via `import.meta.glob`): **adicionar uma aba é criar a pasta com o `module.ts`; remover é apagar a pasta**. O contador de ferramentas do menu e a tecla de atalho saem do próprio `module.ts`.
+Cada aba do menu lateral é um **módulo** isolado em `src/modules/<módulo>/`, com um `module.ts` que diz nome, ícone, tecla de atalho (A–F), cartões e telas. O app encontra os módulos sozinho (`src/core/registry/index.ts`, via `import.meta.glob`): **adicionar uma aba é criar a pasta com o `module.ts`; remover é apagar a pasta**. O contador de ferramentas do menu e a tecla de atalho saem do próprio `module.ts`.
 
 Para **acrescentar uma função** a um módulo:
 
@@ -163,7 +164,7 @@ Modelos para copiar:
 ├── src/                      # Interface (React + TypeScript)
 │   ├── main.tsx              # Ponto de entrada React
 │   ├── core/                 # Tudo o que é compartilhado entre os módulos
-│   │   ├── App.tsx           # Estado global, atalhos A–E, reinício do PC e composição da tela
+│   │   ├── App.tsx           # Estado global, atalhos A–F, reinício do PC e composição da tela
 │   │   ├── registry/         # Registro automático dos módulos (index.ts), defineModule (module.ts),
 │   │   │                     #   busca, atalhos entre módulos e etiquetas dos cartões
 │   │   ├── components/       # layout/ (AppShell, Sidebar, TopBar, busca), cards/, common/, feature/
@@ -188,7 +189,8 @@ Modelos para copiar:
 │       ├── sistema/          # B — B1 a B8 (diagnóstico, dispositivos, programas, licença, rede, eventos, S.M.A.R.T., bateria)
 │       ├── manutencao/       # C — limpeza, AnyDesk, buscar drivers (+ atalhos BitLocker e ativação)
 │       ├── uteis/            # D — Pack Apps, Pendrive Bootável (Rufus), HWMonitor
-│       └── impressoras/      # E — diagnóstico, correção automática e correções avançadas
+│       ├── impressoras/      # E — diagnóstico, correção automática e correções avançadas
+│       └── desempenho/       # F — diagnóstico, otimização, limpeza, inicialização, serviços, rede, relatório e restauração
 ├── src-tauri/                # Backend (Rust)
 │   ├── tauri.conf.json       # Nome, versão, janela, ícone e instalador (NSIS)
 │   ├── build.rs              # Manifesto requireAdministrator (versão final)
@@ -198,7 +200,7 @@ Modelos para copiar:
 │       ├── lib.rs            # Registro dos comandos (generate_handler!)
 │       ├── shared/           # Usado por vários módulos: ps, logging, system, system_drive, drivers,
 │       │                     #   media, devices, bitlocker, netdiag, downloads, programas incluídos, power…
-│       └── modules/          # formatacao/, sistema/, manutencao/, uteis/, impressoras/ (espelha src/modules)
+│       └── modules/          # formatacao/, sistema/, manutencao/, uteis/, impressoras/, desempenho/ (espelha src/modules)
 ├── launcher/                 # Lançador do executável único (escolhe 32/64 bits e instala o WebView2)
 ├── build/web/                # Interface compilada (gerada; fora do Git)
 └── dist/                     # Versões finais geradas pelo build.bat (fora do Git)
@@ -206,7 +208,7 @@ Modelos para copiar:
 
 ## Navegação
 
-- Menu lateral **[A] Formatação**, **[B] Sistema**, **[C] Manutenção**, **[D] Úteis**, **[E] Impressoras** (gerado a partir de `src/modules/*/module.ts`). As teclas `A`–`E` também trocam de módulo.
+- Menu lateral **[A] Formatação**, **[B] Sistema**, **[C] Manutenção**, **[D] Úteis**, **[E] Impressoras**, **[F] Desempenho** (gerado a partir de `src/modules/*/module.ts`). As teclas `A`–`F` também trocam de módulo.
 - Cartões em **ciano** são funções comuns; cartões em **roxo** são funções críticas (boot, partições, serviços). O rodapé de cada cartão indica o impacto (somente leitura, altera arquivos, crítico).
 - O app não tem mais o console inferior de eventos; os resultados aparecem nas próprias telas. Os eventos continuam sendo registrados internamente (módulo `logging`).
 

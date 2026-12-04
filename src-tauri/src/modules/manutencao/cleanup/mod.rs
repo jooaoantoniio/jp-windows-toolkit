@@ -5,6 +5,7 @@
 //! links simbólicos nem junções. A varredura tem limite de itens e de tempo, para nunca travar.
 
 pub(crate) mod clean;
+pub(crate) mod recycle;
 pub(crate) mod optimize;
 pub(crate) mod script;
 
@@ -16,8 +17,18 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 const MAX_ENTRIES: u64 = 500_000;
 const MAX_TIME: Duration = Duration::from_secs(40);
 
-/// Lista fixa de categorias (mesmos `id` de `src/data/cleanupPlan.ts`).
+/// Categorias da tela C1 (mesmos `id` de `cleanupPlan.ts`): é o que a análise mede quando nada é pedido.
 pub(super) const CATEGORY_IDS: [&str; 5] = ["temp-usuario", "temp-sistema", "wu-cache", "miniaturas", "relatorios-erro"];
+
+/// Todas as categorias que o backend sabe limpar, na ordem fixa. As três últimas são usadas pela Limpeza de
+/// Sistema do módulo Desempenho (F4): só são medidas ou limpas quando pedidas pelo `id`.
+/// - `cache-shaders`: cache de shaders do DirectX (o Windows recria quando precisa);
+/// - `logs-antigos`: arquivos de `%SystemRoot%Logs` com mais de 30 dias (os recentes ficam para diagnóstico);
+/// - `lixeira`: a Lixeira de todas as unidades, pela API do Windows (exige autorização explícita na interface).
+pub(crate) const ALL_IDS: [&str; 8] = ["temp-usuario", "temp-sistema", "wu-cache", "miniaturas", "relatorios-erro", "cache-shaders", "logs-antigos", "lixeira"];
+
+/// Idade mínima dos arquivos removidos em logs antigos.
+pub(super) const LOG_MIN_AGE: Duration = Duration::from_secs(30 * 24 * 60 * 60);
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -50,6 +61,9 @@ pub(super) fn location(id: &str) -> Option<(PathBuf, Option<&'static str>)> {
         "wu-cache" => env_path("SystemRoot").map(|p| (p.join("SoftwareDistribution").join("Download"), None)),
         "miniaturas" => env_path("LOCALAPPDATA").map(|p| (p.join("Microsoft").join("Windows").join("Explorer"), Some("thumbcache_"))),
         "relatorios-erro" => env_path("ProgramData").map(|p| (p.join("Microsoft").join("Windows").join("WER"), None)),
+        "cache-shaders" => env_path("LOCALAPPDATA").map(|p| (p.join("D3DSCache"), None)),
+        "logs-antigos" => env_path("SystemRoot").map(|p| (p.join("Logs"), None)),
+        // A Lixeira não é uma pasta comum: é medida e esvaziada pela API do Windows (ver `recycle`).
         _ => None,
     }
 }
@@ -65,8 +79,22 @@ pub(super) fn is_reparse_point(md: &std::fs::Metadata) -> bool {
     md.file_type().is_symlink()
 }
 
-/// Soma os arquivos de `root`. Com `prefix`, considera só arquivos da própria pasta com esse início de nome.
-fn measure(root: &Path, prefix: Option<&str>) -> CategorySize {
+/// Idade mínima dos arquivos considerados em cada categoria (`None` = todos).
+pub(super) fn min_age(id: &str) -> Option<Duration> {
+    (id == "logs-antigos").then_some(LOG_MIN_AGE)
+}
+
+/// O arquivo é mais velho que `age` (pela data de modificação)? Sem data legível, é considerado recente.
+pub(super) fn old_enough(md: &std::fs::Metadata, age: Option<Duration>) -> bool {
+    match age {
+        None => true,
+        Some(age) => md.modified().ok().and_then(|m| SystemTime::now().duration_since(m).ok()).is_some_and(|d| d >= age),
+    }
+}
+
+/// Soma os arquivos de `root`. Com `prefix`, considera só arquivos da própria pasta com esse início de nome;
+/// com `age`, só arquivos mais velhos que isso.
+fn measure(root: &Path, prefix: Option<&str>, age: Option<Duration>) -> CategorySize {
     let mut size = CategorySize { id: "", status: "ok", bytes: 0, files: 0, unreadable: 0 };
     let started = Instant::now();
     let mut seen: u64 = 0;
@@ -107,7 +135,7 @@ fn measure(root: &Path, prefix: Option<&str>) -> CategorySize {
                     stack.push(entry.path());
                 }
             } else if md.is_file() {
-                let matches = prefix.map_or(true, |p| entry.file_name().to_string_lossy().to_lowercase().starts_with(p));
+                let matches = prefix.map_or(true, |p| entry.file_name().to_string_lossy().to_lowercase().starts_with(p)) && old_enough(&md, age);
                 if matches {
                     size.bytes += md.len();
                     size.files += 1;
@@ -118,21 +146,30 @@ fn measure(root: &Path, prefix: Option<&str>) -> CategorySize {
     size
 }
 
-fn analyze() -> CleanupAnalysis {
-    let categories = CATEGORY_IDS
+fn analyze(ids: &[&'static str]) -> CleanupAnalysis {
+    let categories = ids
         .iter()
-        .map(|&id| match location(id) {
-            Some((path, prefix)) => CategorySize { id, ..measure(&path, prefix) },
-            None => CategorySize { id, status: "missing", bytes: 0, files: 0, unreadable: 0 },
+        .map(|&id| match (id, location(id)) {
+            ("lixeira", _) => match recycle::query() {
+                Some((bytes, files)) => CategorySize { id, status: "ok", bytes, files, unreadable: 0 },
+                None => CategorySize { id, status: "denied", bytes: 0, files: 0, unreadable: 0 },
+            },
+            (_, Some((path, prefix))) => CategorySize { id, ..measure(&path, prefix, min_age(id)) },
+            (_, None) => CategorySize { id, status: "missing", bytes: 0, files: 0, unreadable: 0 },
         })
         .collect();
     CleanupAnalysis { read_at_ms: SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0), categories }
 }
 
-/// Mede as categorias de limpeza (somente leitura), em uma thread de bloqueio.
+/// Mede as categorias de limpeza (somente leitura), em uma thread de bloqueio. Sem `ids`, mede as
+/// categorias da tela C1; com `ids`, só as pedidas (validadas contra a lista fixa).
 #[tauri::command]
-pub async fn analyze_cleanup() -> Result<CleanupAnalysis, OpError> {
-    tauri::async_runtime::spawn_blocking(analyze)
+pub async fn analyze_cleanup(ids: Option<Vec<String>>) -> Result<CleanupAnalysis, OpError> {
+    let ids: Vec<&'static str> = match ids {
+        None => CATEGORY_IDS.to_vec(),
+        Some(list) => clean::normalize_ids(&list).map_err(|m| OpError { code: "INVALID_REQUEST", message: m, recoverable: false })?,
+    };
+    tauri::async_runtime::spawn_blocking(move || analyze(&ids))
         .await
         .map_err(|e| OpError { code: "READ_FAILED", message: format!("Falha ao analisar a limpeza: {e}"), recoverable: true })
 }
@@ -154,7 +191,7 @@ mod tests {
         let root = temp_tree("soma");
         fs::write(root.join("a.tmp"), [0u8; 100]).unwrap();
         fs::write(root.join("sub").join("b.tmp"), [0u8; 50]).unwrap();
-        let r = measure(&root, None);
+        let r = measure(&root, None, None);
         assert_eq!((r.status, r.bytes, r.files), ("ok", 150, 2));
         assert!(root.join("a.tmp").exists() && root.join("sub").join("b.tmp").exists());
         let _ = fs::remove_dir_all(&root);
@@ -166,22 +203,36 @@ mod tests {
         fs::write(root.join("thumbcache_32.db"), [0u8; 10]).unwrap();
         fs::write(root.join("outro.db"), [0u8; 99]).unwrap();
         fs::write(root.join("sub").join("thumbcache_x.db"), [0u8; 99]).unwrap();
-        let r = measure(&root, Some("thumbcache_"));
+        let r = measure(&root, Some("thumbcache_"), None);
         assert_eq!((r.bytes, r.files), (10, 1));
         let _ = fs::remove_dir_all(&root);
     }
 
     #[test]
+    fn logs_antigos_so_conta_arquivos_com_mais_de_30_dias() {
+        let root = temp_tree("idade");
+        fs::write(root.join("novo.log"), [0u8; 10]).unwrap();
+        let r = measure(&root, None, Some(LOG_MIN_AGE));
+        assert_eq!((r.bytes, r.files), (0, 0), "arquivo de hoje não entra");
+        assert_eq!(measure(&root, None, None).files, 1);
+        assert_eq!(min_age("logs-antigos"), Some(LOG_MIN_AGE));
+        assert_eq!(min_age("temp-usuario"), None);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
     fn pasta_inexistente_e_informada() {
-        let r = measure(&std::env::temp_dir().join("jp-cleanup-nao-existe-xyz"), None);
+        let r = measure(&std::env::temp_dir().join("jp-cleanup-nao-existe-xyz"), None, None);
         assert_eq!(r.status, "missing");
     }
 
     #[test]
     fn todas_as_categorias_tem_local_fixo() {
-        for id in CATEGORY_IDS {
+        for id in ALL_IDS.iter().filter(|&&id| id != "lixeira") {
             assert!(location(id).is_some() || cfg!(not(windows)), "sem local para {id}");
         }
+        assert!(location("lixeira").is_none(), "a Lixeira só pela API do Windows");
+        assert!(ALL_IDS.starts_with(&CATEGORY_IDS), "as categorias da C1 continuam as mesmas");
         assert!(location("documentos").is_none());
     }
 }

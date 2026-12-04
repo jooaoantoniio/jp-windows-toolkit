@@ -32,7 +32,7 @@ check("pastas pessoais nunca aparecem na lista", !/Documents|Desktop|Downloads|P
 
 // Remoção: só a lista fixa, só o conteúdo, sem seguir links; interface envia apenas ids.
 const clean = readFileSync("src-tauri/src/modules/manutencao/cleanup/clean.rs", "utf8").split("#[cfg(test)]")[0];
-check("remoção valida ids contra a lista fixa", clean.includes("normalize_ids") && clean.includes("CATEGORY_IDS"));
+check("remoção valida ids contra a lista fixa", clean.includes("normalize_ids") && clean.includes("ALL_IDS"));
 check("remoção não segue links nem junções", clean.includes("is_reparse_point") && clean.includes("symlink_metadata"));
 check("remoção não usa remove_dir_all nem comandos externos além do sc.exe", !clean.includes("remove_dir_all") && (clean.match(/Command::new/g) ?? []).length === 1 && clean.includes("sc.exe"));
 check("cache do Windows Update exige administrador", clean.includes("admin-required") && clean.includes("is_elevated"));

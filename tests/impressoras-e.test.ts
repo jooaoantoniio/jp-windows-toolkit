@@ -49,7 +49,7 @@ const net = (ip: string, ping: boolean, open: number[] = []) => ({ ip, ping, lat
 
 console.log("--- Aba e telas ---");
 const e = SECTIONS.find((s) => s.id === "impressoras");
-check("aba Impressoras existe, com a tecla E, depois de Úteis", !!e && e.key === "E" && SECTIONS.map((s) => s.id).join() === "formatacao,sistema,manutencao,uteis,impressoras");
+check("aba Impressoras existe, com a tecla E, depois de Úteis", !!e && e.key === "E" && SECTIONS.map((s) => s.id).join() === "formatacao,sistema,manutencao,uteis,impressoras,desempenho");
 check("3 telas: Diagnóstico e Ações, Correção Automática, Correções Avançadas", e?.features.map((f) => f.title).join("|") === "Diagnóstico e Ações|Correção Automática|Correções Avançadas");
 check("todas as telas registradas", !!e && e.features.every((f) => FEATURE_PAGES[f.id] !== undefined));
 check("todas exigem admin (etiqueta)", !!e && e.features.every((f) => f.tags.includes("admin")));

@@ -11,9 +11,9 @@ const check = (n: string, c: boolean) => { if (!c) fail++; console.log(`${c ? "P
 const folders = readdirSync("src/modules").filter((d) => statSync(join("src/modules", d)).isDirectory()).sort();
 check(`todas as pastas de src/modules estão no menu (${folders.join(",")})`, JSON.stringify(MODULES.map((m) => m.id).sort()) === JSON.stringify(folders));
 check("id do módulo = nome da pasta", folders.every((d) => MODULES.some((m) => m.id === d)));
-check("menu em ordem A, B, C, D, E", MODULES.map((m) => m.key).join("") === "ABCDE");
+check("menu em ordem A, B, C, D, E, F", MODULES.map((m) => m.key).join("") === "ABCDEF");
 check("tecla de atalho única por módulo", new Set(MODULES.map((m) => m.key.toLowerCase())).size === MODULES.length);
-const expected: Record<string, [string, number]> = { A: ["Formatação", 7], B: ["Sistema", 9], C: ["Manutenção", 5], D: ["Úteis", 3], E: ["Impressoras", 3] };
+const expected: Record<string, [string, number]> = { A: ["Formatação", 7], B: ["Sistema", 9], C: ["Manutenção", 5], D: ["Úteis", 3], E: ["Impressoras", 3], F: ["Desempenho", 9] };
 for (const m of MODULES) {
   const [label, n] = expected[m.key] ?? ["?", -1];
   check(`[${m.key}] ${m.label}: ${m.features.length} ferramentas (esperado ${label}, ${n})`, m.label === label && m.features.length === n);
@@ -58,9 +58,10 @@ check("registro encontra os módulos por import.meta.glob", /import\.meta\.glob<
 
 // --- Edições (.exe de um módulo): VITE_TOOLKIT_MODULES escolhe o menu; telas de todos os módulos continuam registradas ---
 check("sem edição: app completo (todos os módulos no menu, EDITION nula)", MODULES.length === ALL_MODULES.length && EDITION === null);
-check("edição vazia ou só espaços = completo", selectModules(ALL_MODULES, "").length === 5 && selectModules(ALL_MODULES, " , ").length === 5 && selectModules(ALL_MODULES, undefined).length === 5);
+check("edição vazia ou só espaços = completo", selectModules(ALL_MODULES, "").length === 6 && selectModules(ALL_MODULES, " , ").length === 6 && selectModules(ALL_MODULES, undefined).length === 6);
 check("edição de um módulo: só ele no menu", selectModules(ALL_MODULES, "impressoras").map((m) => m.key).join() === "E");
-check("edição com dois módulos mantém a ordem A–E", selectModules(ALL_MODULES, "uteis, formatacao").map((m) => m.key).join() === "A,D");
+check("edição de Desempenho: só F no menu", selectModules(ALL_MODULES, "desempenho").map((m) => m.key).join() === "F");
+check("edição com dois módulos mantém a ordem A–F", selectModules(ALL_MODULES, "uteis, formatacao").map((m) => m.key).join() === "A,D");
 let threw = false;
 try { selectModules(ALL_MODULES, "naoexiste"); } catch { threw = true; }
 check("módulo inexistente na edição gera erro claro", threw);

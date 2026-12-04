@@ -92,8 +92,8 @@ check("Programas: conclui ao SALVAR a lista; Licença: ao ler com sucesso", has(
 const panel = read("src/modules/formatacao/checklist/ChecklistPanel.tsx");
 check("painel mostra 'X de 6' e barra de progresso acessível", /\{done\} de \{total\}/.test(panel) && /role="progressbar"/.test(panel));
 check(
-  "painel só na aba Formatação",
-  MODULES.filter((m) => m.aside).map((m) => m.id).join() === "formatacao" &&
+  "checklist só na aba Formatação (Desempenho tem o painel em tempo real)",
+  MODULES.filter((m) => m.aside).map((m) => m.id).join() === "formatacao,desempenho" &&
     /aside: ChecklistPanel/.test(read("src/modules/formatacao/module.ts")) &&
     /aside=\{Aside \? <Aside onOpenTool=\{openToolById\} \/> : undefined\}/.test(read("src/core/App.tsx")),
 );

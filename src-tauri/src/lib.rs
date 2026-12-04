@@ -47,13 +47,15 @@
 //! - `shared/`: o que é usado por mais de um módulo (PowerShell, logs, unidade do sistema, leitura do
 //!   computador, pastas de destino, downloads, programas incluídos, reinício…). Não se chama `core` porque
 //!   esse nome é reservado no Rust;
-//! - `modules/<módulo>/`: o backend das ferramentas de cada aba (A–E).
+//! - `modules/<módulo>/`: o backend das ferramentas de cada aba (A–F). F (Desempenho) expõe os comandos
+//!   `perf_*`: painel em tempo real, diagnóstico, otimização, inicialização, serviços, rede, histórico e relatório.
 //!
 //! Os `use` abaixo mantêm os caminhos curtos (`crate::system`, `printers::…`) usados no código.
 
 mod modules;
 mod shared;
 
+use modules::desempenho;
 use modules::formatacao::{netdriver, userbackup};
 use modules::impressoras::printers;
 use modules::manutencao::{activation, anydesk, cleanup};
@@ -112,6 +114,10 @@ pub fn run() {
         .manage(battery::BatteryState::default())
         .manage(netdriver::NetDriverState::default())
         .manage(packapps::PackState::default())
+        .manage(desempenho::live::LiveState::default())
+        .manage(desempenho::network::NetState::default())
+        .manage(desempenho::optimize::OptimizeState::default())
+        .manage(desempenho::report::ReportState::default())
         .invoke_handler(tauri::generate_handler![
             ping,
             get_system_drive,
@@ -176,7 +182,28 @@ pub fn run() {
             userbackup::export_user_backup,
             userbackup::cancel_user_backup,
             userbackup::open_user_backup_folder,
-            userbackup::save_equipment_report
+            userbackup::save_equipment_report,
+            desempenho::live::perf_live,
+            desempenho::live::perf_temperatures,
+            desempenho::diag::perf_diagnose,
+            desempenho::diag::perf_pending_updates,
+            desempenho::startup::perf_startup_list,
+            desempenho::startup::perf_startup_set,
+            desempenho::startup::perf_startup_open,
+            desempenho::services::perf_services_list,
+            desempenho::services::perf_service_set,
+            desempenho::network::perf_net_tool,
+            desempenho::network::perf_net_cancel,
+            desempenho::network::perf_net_quality,
+            desempenho::optimize::perf_optimize,
+            desempenho::optimize::perf_optimize_cancel,
+            desempenho::history::perf_history,
+            desempenho::history::perf_history_revert,
+            desempenho::history::perf_restore_point,
+            desempenho::history::perf_restore_points,
+            desempenho::history::perf_open_system_restore,
+            desempenho::report::perf_save_report,
+            desempenho::report::perf_open_report
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Toolkit Técnico");

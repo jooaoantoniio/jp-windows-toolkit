@@ -250,15 +250,13 @@ export default function App() {
           activeId={activeId}
           privilege={privilegeState(summary.sources.snapshot)}
           online={online}
-          version={APP_VERSION}
-          edition={EDITION}
           onSelect={(id) => selectSection(id, "menu")}
           onRestartClick={() => void handleRestart()}
           restartSeconds={restartLeft}
         />
       }
       topbar={<TopBar section={activeSection} feature={openFeature} sections={SECTIONS} onPickTool={pickTool} />}
-      summary={<MachineSummaryBar sources={summary.sources} onReload={summary.reload} />}
+      summary={activeId === "sistema" ? <MachineSummaryBar sources={summary.sources} onReload={summary.reload} /> : undefined}
       overlay={
         <>
           <Toast toast={toast} onClose={closeToast} />

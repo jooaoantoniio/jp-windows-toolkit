@@ -10,9 +10,6 @@ interface SidebarProps {
   privilege: PrivilegeState;
   /** Há conexão de rede informada pelo Windows. */
   online: boolean;
-  version: string;
-  /** Nome da edição nos .exe de um módulo (ex.: "Formatação"); `null` no app completo. */
-  edition?: string | null;
   onSelect: (id: SectionId) => void;
   onRestartClick: () => void;
   /** Segundos que faltam para o reinício agendado; `null` = nenhum reinício agendado. */
@@ -26,18 +23,10 @@ const PRIVILEGE: Record<PrivilegeState, { tone: string; text: string }> = {
   unknown: { tone: "is-idle", text: "Privilégios não verificados" },
 };
 
-export function Sidebar({ sections, activeId, privilege, online, version, edition = null, onSelect, onRestartClick, restartSeconds = null }: SidebarProps) {
+export function Sidebar({ sections, activeId, privilege, online, onSelect, onRestartClick, restartSeconds = null }: SidebarProps) {
   const pending = restartSeconds !== null;
   return (
     <aside className="sidebar">
-      <div className="sidebar__brand">
-        <img className="sidebar__logo" src="/logo.png" alt="" width={32} height={32} />
-        <span className="sidebar__brand-text">
-          <span className="sidebar__title">Toolkit Técnico</span>
-          <span className="sidebar__subtitle">{edition ? `${edition} · ` : ""}Versão {version}</span>
-        </span>
-      </div>
-
       <nav className="sidebar__nav" aria-label="Módulos">
         <div className="sidebar__nav-label">Módulos</div>
         {sections.map((section) => {
@@ -53,12 +42,6 @@ export function Sidebar({ sections, activeId, privilege, online, version, editio
             >
               <Icon name={section.icon} size={16} className="sidebar__icon" />
               <span className="sidebar__label">{section.label}</span>
-              <span className="sidebar__count" title={`${section.features.length} ferramentas`} aria-label={`${section.features.length} ferramentas`}>
-                {section.features.length}
-              </span>
-              <kbd className="sidebar__key" aria-hidden="true">
-                {section.key}
-              </kbd>
             </button>
           );
         })}

@@ -16,6 +16,8 @@
 
 /* Camada de conteúdo (como no Windows 11): fundo próprio, borda e canto superior esquerdo arredondado. */
 .app-shell__stage {
+  /* Linha fixa: sem a faixa de resumo (só aparece em Sistema), a linha do meio fica vazia. */
+  grid-row: 3;
   position: relative;
   min-width: 0;
   min-height: 0;

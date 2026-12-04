@@ -39,16 +39,16 @@ check("Ctrl+K foca o campo", /ctrlKey \|\| e\.metaKey/.test(search) && /key\.toL
 check("combobox acessível (listbox, option, aria-activedescendant)", ["role=\"combobox\"", "role=\"listbox\"", "role=\"option\"", "aria-activedescendant"].every((s) => search.includes(s)));
 check("setas, Enter e Esc tratados", ["ArrowDown", "ArrowUp", "Enter", "Escape"].every((k) => search.includes(`"${k}"`)));
 check("mantém relógio e botão de tema", top.includes("topbar__clock") && top.includes("topbar__theme"));
-check("atalhos A–D saem do topo (continuam na barra lateral)", !top.includes("topbar__hint") && read("src/core/components/layout/Sidebar.tsx").includes("sidebar__key"));
+check("menu lateral sem contagem nem letra visível; atalho de teclado mantido", !top.includes("topbar__hint") && !/sidebar__(key|count)/.test(read("src/core/components/layout/Sidebar.tsx")) && read("src/core/components/layout/Sidebar.tsx").includes("aria-keyshortcuts={section.key}"));
 const app = read("src/core/App.tsx");
 check("App ainda trata A/B/C/D e ignora Ctrl", /s\.key\.toLowerCase\(\) === e\.key\.toLowerCase\(\)/.test(app) && /e\.ctrlKey \|\| e\.altKey/.test(app));
 check("escolher resultado troca de módulo e abre a ferramenta", /setActiveId\(section\.id\);\s*handleFeature\(feature\)/.test(app));
 
 console.log("--- Barra lateral ---");
 const html = (privilege: any, online: boolean) =>
-  renderToStaticMarkup(createElement(Sidebar, { sections: SECTIONS, activeId: "formatacao", privilege, online, version: "9.9", onSelect: () => {}, onRestartClick: () => {} }));
+  renderToStaticMarkup(createElement(Sidebar, { sections: SECTIONS, activeId: "formatacao", privilege, online, onSelect: () => {}, onRestartClick: () => {} }));
 const h = html("admin", true);
-for (const s of SECTIONS) check(`contagem de ${s.label}: ${s.features.length}`, new RegExp(`title="${s.features.length} ferramentas"[^>]*>${s.features.length}<`).test(h));
+check("itens do menu mostram só ícone e nome (sem contagem nem letra)", SECTIONS.every((s) => h.includes(`<span class="sidebar__label">${s.label}</span></button>`)) && !/ferramentas"/.test(h) && !/<kbd/.test(h));
 check("admin: 'Executando como Administrador' (verde)", /is-ok">Executando como Administrador/.test(h));
 check("sem admin: 'Sem privilégios de admin' (amarelo)", /is-warn">Sem privilégios de admin/.test(html("user", true)));
 check("internet: conectada (verde) / sem internet (amarelo)", /is-ok">Internet conectada/.test(h) && /is-warn">Sem internet/.test(html("admin", false)));
@@ -57,9 +57,8 @@ check("o rodapé não mostra mais 'Ambiente: Desktop'", !/Ambiente/.test(h));
 const css = read("src/core/components/layout/Sidebar.css");
 check("rodapé não corta: textos quebram e o rodapé não encolhe", /overflow-wrap: anywhere/.test(css) && /\.sidebar__footer \{\s*flex: none/.test(css) && !/\.sidebar__restart \{[^}]*nowrap/.test(css));
 
-console.log("--- Marca no topo da barra lateral ---");
-check("nome do app e versão logo abaixo, acima de Módulos", h.indexOf("Toolkit Técnico") > -1 && h.indexOf("Versão 9.9") > h.indexOf("Toolkit Técnico") && h.indexOf("Versão 9.9") < h.indexOf("Módulos") && h.split("Versão 9.9").length === 2);
-check("logotipo JP 32x32 na marca da barra lateral", /\.sidebar__logo \{[^}]*width: 32px;[^}]*height: 32px/.test(css) && /<img class="sidebar__logo" src="\/logo\.png"/.test(h));
+console.log("--- Topo da barra lateral ---");
+check("barra lateral sem logotipo, nome do app e versão (começa em Módulos)", !/sidebar__(brand|logo|title|subtitle)/.test(h) && !h.includes("Toolkit Técnico") && !/Versão/.test(h) && h.indexOf("Módulos") > -1);
 
 console.log("--- Console inferior removido ---");
 const shell = read("src/core/components/layout/AppShell.tsx") + read("src/core/components/layout/AppShell.css");

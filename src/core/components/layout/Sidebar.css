@@ -6,44 +6,6 @@
   background: var(--bg-sidebar);
 }
 
-/* Marca: ícone 32x32 e versão logo abaixo do nome */
-.sidebar__brand {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--topbar-height);
-  padding: var(--space-3) var(--space-4) var(--space-2);
-}
-
-.sidebar__logo {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-}
-
-.sidebar__brand-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.25;
-}
-
-.sidebar__title {
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sidebar__subtitle {
-  font-size: var(--fs-caption);
-  color: var(--text-dim);
-}
-
 /* Navegação (NavigationView do Windows 11) */
 .sidebar__nav {
   flex: 0 1 auto;
@@ -118,61 +80,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* Quantidade de ferramentas do módulo */
-.sidebar__count {
-  flex: none;
-  min-width: 20px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--subtle-hover);
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 18px;
-  text-align: center;
-  color: var(--text-dim);
-}
-
-.sidebar__item.is-active .sidebar__count {
-  background: var(--panel);
-  color: var(--accent-text);
-}
-
-/* Quantidade de ferramentas do módulo */
-.sidebar__count {
-  flex: none;
-  min-width: 20px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--subtle-hover);
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 18px;
-  text-align: center;
-  color: var(--text-dim);
-}
-
-.sidebar__item.is-active .sidebar__count {
-  background: var(--panel);
-  color: var(--accent-text);
-}
-
-/* Tecla de atalho exibida à direita do item */
-.sidebar__key {
-  flex: none;
-  min-width: 20px;
-  padding: 0 5px;
-  border: 1px solid var(--border);
-  border-bottom-color: var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 18px;
-  text-align: center;
-  color: var(--text-dim);
 }
 
 /* Rodapé */

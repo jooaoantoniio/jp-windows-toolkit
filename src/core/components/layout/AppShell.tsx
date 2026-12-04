@@ -4,7 +4,7 @@ import "./AppShell.css";
 interface AppShellProps {
   sidebar: ReactNode;
   topbar: ReactNode;
-  /** Faixa de resumo da máquina, abaixo da barra superior (visível em todas as abas). */
+  /** Faixa de resumo da máquina, abaixo da barra superior (o App só a envia na aba Sistema). */
   summary?: ReactNode;
   /** Elementos sobrepostos à área de conteúdo (ex.: avisos). */
   overlay?: ReactNode;

@@ -57,7 +57,7 @@ check("BitLocker desconhecido: indisponível", bitlockerChip(bl("unknown")).stat
 console.log("--- Privacidade e integração ---");
 const src = ["chips.ts", "useMachineSummary.ts", "MachineSummaryBar.tsx"].map((f) => readFileSync(`src/core/summary/${f}`, "utf8")).join("\n");
 check("a faixa não usa chave de produto nem chave/senha de recuperação", !/productKey|product_key|recoveryKey|recovery-password|RecoveryPassword|protectorId/i.test(src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")));
-check("o App monta a faixa abaixo da barra superior", /summary=\{<MachineSummaryBar/.test(readFileSync("src/core/App.tsx", "utf8")));
+check("a faixa de resumo aparece só na aba Sistema", /summary=\{activeId === "sistema" \? <MachineSummaryBar/.test(readFileSync("src/core/App.tsx", "utf8")));
 check("a faixa usa as leituras existentes (snapshot, saúde, licença, BitLocker)", /collect\(\)/.test(src) && /readDiskHealth/.test(src) && /readLicense/.test(src) && /readBitlocker/.test(src));
 
 console.log(fail === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${fail} FALHA(S)`);

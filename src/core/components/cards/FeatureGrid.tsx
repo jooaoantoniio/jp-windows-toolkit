@@ -9,10 +9,12 @@ interface FeatureGridProps {
 
 export function FeatureGrid({ features, onActivate }: FeatureGridProps) {
   return (
-    <div className="feature-grid">
-      {features.map((feature) => (
-        <FeatureCard key={feature.id} feature={feature} onActivate={onActivate} />
-      ))}
+    <div className="feature-grid-wrap">
+      <div className="feature-grid">
+        {features.map((feature) => (
+          <FeatureCard key={feature.id} feature={feature} onActivate={onActivate} />
+        ))}
+      </div>
     </div>
   );
 }

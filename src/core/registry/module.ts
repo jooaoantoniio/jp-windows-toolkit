@@ -14,6 +14,8 @@ export interface ModuleDefinition extends Section {
   pages: Partial<Record<string, ComponentType>>;
   /** Painel opcional ao lado dos cartões do módulo (ex.: checklist da Formatação). */
   aside?: ComponentType<{ onOpenTool: (id: string) => void }>;
+  /** Mostra os indicadores do computador (Windows, CPU, RAM, disco, ativação, BitLocker) no topo do módulo. */
+  machineSummary?: boolean;
 }
 
 /** Só ajuda na tipagem do `module.ts`; não altera nada. */

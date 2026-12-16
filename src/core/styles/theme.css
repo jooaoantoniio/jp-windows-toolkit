@@ -1,46 +1,63 @@
 /*
- * Tokens visuais do JP Windows Toolkit — tema claro inspirado no Fluent Design (Windows 11).
- * Os componentes usam SOMENTE estes tokens; os nomes antigos (--accent, --panel, ...) foram
- * mantidos com os valores novos para não exigir mudanças em cada componente.
+ * Tokens visuais do Toolkit Técnico. Os componentes usam SOMENTE estes tokens (cores, fontes, medidas):
+ * para mudar a aparência do app inteiro, mude aqui.
+ *
+ * Dois temas, trocados pelo botão da barra superior (atributo data-theme no <html>):
+ *   - "dark"  (padrão): Dark Professional — azul-marinho com destaques em ciano;
+ *   - "light": claro, no estilo do Windows 11.
  *
  * Contraste (WCAG, texto normal >= 4.5:1), conferido para os pares usados:
- *   --text #1A1A1A / --text-dim #616161 / --text-faint #666666 sobre #FFFFFF, #F9F9F9, #F3F3F3 e #DCEEFF;
- *   --accent-text #005FB8 sobre #FFFFFF e --accent-soft #DCEEFF; branco sobre --accent #0078D4 (4.5:1);
- *   --success #107C10, --warning #9D5D00, --error #C42B1C sobre branco e sobre os fundos suaves.
+ *   Escuro: --text #F1F5F9 / --text-dim #A7B4C3 / --text-faint #8FA0B3 sobre #080E16, #0B1522, #101C2A e #142232;
+ *           ciano #00B9F2 sobre os mesmos fundos (>= 6:1); texto escuro #04121C sobre o ciano (botão primário);
+ *           verde #22C55E, amarelo #EAB308 e vermelho-texto #F87171 sobre os painéis e os fundos suaves.
+ *           O vermelho #EF4444 da paleta é usado em preenchimentos (pontos, barras, bordas); como texto ficaria
+ *           abaixo de 4.5:1 sobre o painel, por isso o texto de erro usa o tom mais claro #F87171.
+ *   Claro:  --text #1A1A1A / --text-dim #616161 sobre #FFFFFF, #F9F9F9, #F3F3F3 e #DCEEFF; branco sobre #0078D4.
  */
+
+/* ======================================================================================
+ * Tema claro
+ * ====================================================================================== */
 :root {
   color-scheme: light;
 
   /* ---------- Superfícies ---------- */
-  --bg: #f3f3f3; /* fundo principal (janela, barra lateral, barra superior) */
-  --bg-sidebar: #f3f3f3;
-  --bg-content: #f9f9f9; /* área de conteúdo (camada "Mica") */
-  --panel: #ffffff; /* cartões, painéis, campos */
+  --bg: #f3f3f3; /* fundo da janela */
+  --bg-sidebar: #f3f3f3; /* barra lateral */
+  --bg-topbar: #f3f3f3; /* barra superior */
+  --bg-content: #f9f9f9; /* área de conteúdo */
+  --panel: #ffffff; /* painéis, campos */
   --panel-hover: #f6f6f6;
   --panel-raised: #f9f9f9; /* blocos internos de um painel */
+  --card: #ffffff; /* cartões de ferramenta e indicadores */
+  --card-hover: #f6f6f6;
+  --card-border-hover: #b8b8b8;
+  --nav-active-bg: #dceeff; /* item selecionado do menu lateral */
   --subtle-hover: rgba(0, 0, 0, 0.0373); /* hover de itens sem fundo (menu, botões sutis) */
   --subtle-active: rgba(0, 0, 0, 0.0241);
   --border: #e5e5e5;
   --border-strong: #d1d1d1; /* bordas de controles */
-  --border-control-bottom: #8a8a8a; /* linha inferior de campos (Fluent) */
+  --border-control-bottom: #8a8a8a; /* linha inferior de campos */
   --scrollbar: #c2c2c2;
   --scrollbar-hover: #8a8a8a;
   --disabled-fill: #bfbfbf; /* fundo de botão primário desabilitado */
+  --overlay: rgba(0, 0, 0, 0.3); /* fundo atrás de diálogos */
 
   /* ---------- Texto ---------- */
   --text: #1a1a1a;
   --text-dim: #616161;
-  --text-faint: #666666; /* >= 4.5:1 também sobre a seleção --accent-soft */
+  --text-faint: #666666;
   --text-disabled: #a0a0a0; /* só para elementos desabilitados (isentos da regra de contraste) */
   --text-on-accent: #ffffff;
 
-  /* ---------- Destaque (azul do Windows) ---------- */
+  /* ---------- Destaque ---------- */
   --accent: #0078d4; /* preenchimentos, indicadores, bordas, foco */
   --accent-hover: #106ebe;
   --accent-pressed: #005a9e;
-  --accent-text: #005fb8; /* texto/ícone azul sobre fundos claros */
+  --accent-text: #005fb8; /* texto/ícone azul */
   --accent-soft: #dceeff; /* fundo de seleção */
-  --accent-glow: rgba(0, 120, 212, 0.35); /* bordas suaves em azul */
+  --accent-glow: rgba(0, 120, 212, 0.35);
+  --brand-gradient: linear-gradient(135deg, #00b9f2 0%, #087dbb 100%); /* uso discreto: logotipo e indicador do menu */
 
   /* ---------- Estados semânticos ---------- */
   --success: #107c10;
@@ -50,8 +67,63 @@
   --error: #c42b1c;
   --error-soft: #fde7e9;
   --info: #005fb8;
+  /* Preenchimentos (pontos de status, barras): tons vivos, sem texto em cima. */
+  --fill-ok: #107c10;
+  --fill-warn: #d89a00;
+  --fill-bad: #c42b1c;
 
-  /* Aliases antigos: roxo (crítico) vira vermelho; amarelo/verde viram aviso/sucesso. */
+  /* ---------- Ícones e etiquetas dos cartões ---------- */
+  --icon-blue-bg: #dceeff;
+  --icon-blue-fg: #005fb8;
+  --icon-red-bg: #fde7e9;
+  --icon-red-fg: #c42b1c;
+  --tag-admin-bg: #fff4ce;
+  --tag-admin-fg: #6b4200;
+  --tag-admin-dot: #d89a00;
+  --tag-internet-bg: #ddf0ff;
+  --tag-internet-fg: #004c87;
+  --tag-internet-dot: #0078d4;
+  --tag-offline-bg: #dff6dd;
+  --tag-offline-fg: #0b5a0b;
+  --tag-offline-dot: #107c10;
+  --tag-disco-bg: #fde7e9;
+  --tag-disco-fg: #9f1d12;
+  --tag-disco-dot: #c42b1c;
+
+  /* ---------- Tipografia ---------- */
+  --font-ui: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  --fs-caption: 12px;
+  --fs-body: 14px;
+  --fs-body-strong: 14px;
+  --fs-subtitle: 20px;
+  --fs-title: 24px;
+
+  /* ---------- Formas, sombras e movimento ---------- */
+  --radius-lg: 12px; /* painéis laterais grandes */
+  --radius: 10px; /* cartões, painéis, diálogos */
+  --radius-sm: 6px; /* controles */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-flyout: 0 8px 16px rgba(0, 0, 0, 0.14);
+  --shadow-dialog: 0 32px 64px rgba(0, 0, 0, 0.19), 0 2px 21px rgba(0, 0, 0, 0.15);
+  --focus-ring: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent);
+  --ease: cubic-bezier(0, 0, 0, 1);
+
+  /* ---------- Medidas ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --sidebar-width: 248px;
+  --topbar-height: 60px;
+  --aside-width: 320px; /* checklist da Formatação e monitor do Desempenho */
+  --content-max: 1480px;
+
+  /* ---------- Aliases antigos (mantidos para não exigir mudanças em cada componente) ---------- */
   --accent-2: var(--error);
   --accent-2-soft: var(--error-soft);
   --accent-2-glow: rgba(196, 43, 28, 0.3);
@@ -64,128 +136,97 @@
   --danger: var(--error);
   --danger-soft: var(--error-soft);
   --danger-glow: var(--accent-2-glow);
-
-  /* Cores de estado usadas fora do console (avisos, motivos, selos) */
   --log-info: var(--info);
   --log-success: var(--success);
   --log-warning: var(--warning);
   --log-error: var(--error);
   --warn: var(--warning);
   --ok: var(--success);
-
-
-  /* ---------- Ícones e etiquetas dos cartões (contraste >= 4.5:1 conferido) ---------- */
-  --icon-blue-bg: #dceeff;
-  --icon-blue-fg: #005fb8;
-  --icon-red-bg: #fde7e9;
-  --icon-red-fg: #c42b1c;
-  --tag-admin-bg: #fff4ce;
-  --tag-admin-fg: #6b4200;
-  --tag-internet-bg: #ddf0ff;
-  --tag-internet-fg: #004c87;
-  --tag-offline-bg: #dff6dd;
-  --tag-offline-fg: #0b5a0b;
-  --tag-disco-bg: #fde7e9;
-  --tag-disco-fg: #9f1d12;
-
-  /* ---------- Tipografia ---------- */
-  --font-ui: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
-  --fs-caption: 12px;
-  --fs-body: 14px;
-  --fs-body-strong: 14px;
-  --fs-subtitle: 20px;
-  --fs-title: 28px;
-
-  /* ---------- Formas, sombras e movimento ---------- */
-  --radius: 8px; /* cartões, painéis, diálogos */
-  --radius-sm: 4px; /* controles */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-flyout: 0 8px 16px rgba(0, 0, 0, 0.14);
-  --shadow-dialog: 0 32px 64px rgba(0, 0, 0, 0.19), 0 2px 21px rgba(0, 0, 0, 0.15);
-  --focus-ring: 0 0 0 2px var(--panel), 0 0 0 4px var(--text);
-  --ease: cubic-bezier(0, 0, 0, 1); /* "decelerate" do Fluent */
-
-  /* ---------- Medidas ---------- */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --sidebar-width: 240px;
-  --topbar-height: 48px;
 }
 
-/*
- * Tema escuro: ativado pelo botão da barra superior (atributo data-theme="dark" no <html>).
- * Só os tokens de cor mudam; formas, tipografia e medidas são as mesmas do tema claro.
- */
+/* ======================================================================================
+ * Tema escuro — Dark Professional (padrão)
+ * Só as cores mudam; formas, tipografia e medidas são as mesmas do tema claro.
+ * ====================================================================================== */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #1a1a1a;
-  --bg-sidebar: #202020;
-  --bg-content: #1a1a1a;
-  --panel: #2b2b2b;
-  --panel-hover: #333333;
-  --panel-raised: #303030;
-  --subtle-hover: rgba(255, 255, 255, 0.0605);
-  --subtle-active: rgba(255, 255, 255, 0.0419);
-  --border: #383838;
-  --border-strong: #4a4a4a;
-  --border-control-bottom: #9a9a9a;
-  --scrollbar: #5c5c5c;
-  --scrollbar-hover: #8a8a8a;
-  --disabled-fill: #4a4a4a;
+  --bg: #080e16;
+  --bg-sidebar: #0b1522;
+  --bg-topbar: #0b1522;
+  --bg-content: #080e16;
+  --panel: #101c2a;
+  --panel-hover: #172839;
+  --panel-raised: #142232;
+  --card: #142232;
+  --card-hover: #182a3d;
+  --card-border-hover: rgba(0, 185, 242, 0.55);
+  --nav-active-bg: #0c2d45;
+  --subtle-hover: rgba(167, 180, 195, 0.08);
+  --subtle-active: rgba(167, 180, 195, 0.05);
+  --border: #26394d;
+  --border-strong: #33506b;
+  --border-control-bottom: #4a6580;
+  --scrollbar: #26394d;
+  --scrollbar-hover: #3a5570;
+  --disabled-fill: #26394d;
+  --overlay: rgba(2, 6, 12, 0.65);
 
-  --text: #f3f3f3;
-  --text-dim: #a8a8a8;
-  --text-faint: #b0b0b0;
-  --text-disabled: #6e6e6e;
-  --text-on-accent: #000000;
+  --text: #f1f5f9;
+  --text-dim: #a7b4c3;
+  --text-faint: #8fa0b3;
+  --text-disabled: #5b6b7d;
+  --text-on-accent: #04121c;
 
-  --accent: #4cc2ff;
-  --accent-hover: #6ccdff;
-  --accent-pressed: #3bb3f0;
-  --accent-text: #4cc2ff;
-  --accent-soft: #0f3a55;
-  --accent-glow: rgba(96, 205, 255, 0.35);
+  --accent: #00b9f2;
+  --accent-hover: #33c7f5;
+  --accent-pressed: #0aa3d6;
+  --accent-text: #00b9f2;
+  --accent-soft: #0c2d45;
+  --accent-glow: rgba(0, 185, 242, 0.35);
 
-  --success: #6ccb5f;
-  --success-soft: #1d3a1d;
-  --warning: #f2c661;
-  --warning-soft: #433519;
-  --error: #ff99a4;
-  --error-soft: #442726;
-  --info: #60cdff;
+  --success: #22c55e;
+  --success-soft: #0f2e22;
+  --warning: #eab308;
+  --warning-soft: #33290c;
+  --error: #f87171;
+  --error-soft: #3a1a20;
+  --info: #00b9f2;
+  --fill-ok: #22c55e;
+  --fill-warn: #eab308;
+  --fill-bad: #ef4444;
 
-  --icon-blue-bg: #0f3a55;
-  --icon-blue-fg: #4cc2ff;
-  --icon-red-bg: #45201f;
-  --icon-red-fg: #ff9a92;
-  --tag-admin-bg: #3d3416;
-  --tag-admin-fg: #fce57a;
-  --tag-internet-bg: #13324a;
-  --tag-internet-fg: #9fdcff;
-  --tag-offline-bg: #1e3a1d;
-  --tag-offline-fg: #a8e09e;
-  --tag-disco-bg: #45201f;
-  --tag-disco-fg: #ffb3ae;
+  --icon-blue-bg: rgba(0, 185, 242, 0.12);
+  --icon-blue-fg: #00b9f2;
+  --icon-red-bg: rgba(239, 68, 68, 0.14);
+  --icon-red-fg: #f87171;
+  --tag-admin-bg: rgba(234, 179, 8, 0.13);
+  --tag-admin-fg: #facc15;
+  --tag-admin-dot: #eab308;
+  --tag-internet-bg: rgba(0, 185, 242, 0.13);
+  --tag-internet-fg: #5cd3f7;
+  --tag-internet-dot: #00b9f2;
+  --tag-offline-bg: rgba(34, 197, 94, 0.13);
+  --tag-offline-fg: #4ade80;
+  --tag-offline-dot: #22c55e;
+  --tag-disco-bg: rgba(239, 68, 68, 0.14);
+  --tag-disco-fg: #fca5a5;
+  --tag-disco-dot: #ef4444;
 
-  --accent-2-glow: rgba(255, 153, 164, 0.3);
-  --accent-yellow-glow: rgba(242, 198, 97, 0.3);
-  --accent-green-glow: rgba(108, 203, 95, 0.3);
+  --accent-2-glow: rgba(248, 113, 113, 0.3);
+  --accent-yellow-glow: rgba(234, 179, 8, 0.3);
+  --accent-green-glow: rgba(34, 197, 94, 0.3);
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-flyout: 0 8px 16px rgba(0, 0, 0, 0.4);
-  --shadow-dialog: 0 32px 64px rgba(0, 0, 0, 0.5), 0 2px 21px rgba(0, 0, 0, 0.4);
-
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 185, 242, 0.08);
+  --shadow-flyout: 0 10px 24px rgba(0, 0, 0, 0.5);
+  --shadow-dialog: 0 32px 64px rgba(0, 0, 0, 0.6), 0 2px 21px rgba(0, 0, 0, 0.45);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   :root {
-    --sidebar-width: 200px;
+    --sidebar-width: 220px;
+    --aside-width: 280px;
   }
 }

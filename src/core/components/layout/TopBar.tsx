@@ -6,11 +6,11 @@ import { Icon } from "../common/Icon";
 import "./TopBar.css";
 
 interface TopBarProps {
-  section: Section;
-  feature?: Feature | null;
   /** Todos os módulos, para a busca de ferramentas. */
   sections: Section[];
   onPickTool: (section: Section, feature: Feature) => void;
+  /** Nome da edição (.exe de um módulo), mostrado ao lado do nome do app; `null` no app completo. */
+  edition?: string | null;
 }
 
 function useClock() {
@@ -22,29 +22,27 @@ function useClock() {
   return now;
 }
 
-export function TopBar({ section, feature, sections, onPickTool }: TopBarProps) {
+/** Barra superior: marca à esquerda, busca global no centro, tema e data/hora à direita. */
+export function TopBar({ sections, onPickTool, edition = null }: TopBarProps) {
   const now = useClock();
   const [theme, toggleTheme] = useTheme();
 
   return (
     <header className="topbar">
-      <nav className="topbar__path" aria-label="Local atual">
-        {feature ? (
-          <>
-            <span className="topbar__root">{section.label}</span>
-            <Icon name="chevronRight" size={14} className="topbar__sep" />
-            <span className="topbar__current" aria-current="page">
-              {feature.title}
-            </span>
-          </>
-        ) : (
-          <span className="topbar__current" aria-current="page">
-            {section.label}
+      <div className="topbar__brand">
+        <img className="topbar__logo" src="/logo.png" alt="" width={36} height={36} draggable={false} />
+        <div className="topbar__brand-text">
+          <span className="topbar__name">
+            Toolkit Técnico
+            {edition && <span className="topbar__edition">{edition}</span>}
           </span>
-        )}
-      </nav>
+          <span className="topbar__tagline">Suporte • Manutenção • Otimização</span>
+        </div>
+      </div>
 
-      <ToolSearch sections={sections} onPick={onPickTool} />
+      <div className="topbar__search">
+        <ToolSearch sections={sections} onPick={onPickTool} />
+      </div>
 
       <div className="topbar__meta">
         <button
@@ -56,8 +54,9 @@ export function TopBar({ section, feature, sections, onPickTool }: TopBarProps) 
         >
           <Icon name={theme === "dark" ? "sun" : "moon"} size={16} />
         </button>
-        <time className="topbar__clock">
-          {now.toLocaleDateString("pt-BR")} · {now.toLocaleTimeString("pt-BR", { hour12: false })}
+        <time className="topbar__clock" dateTime={now.toISOString()}>
+          <span className="topbar__time">{now.toLocaleTimeString("pt-BR", { hour12: false })}</span>
+          <span className="topbar__date">{now.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" })}</span>
         </time>
       </div>
     </header>

@@ -1,18 +1,24 @@
+/*
+ * Indicadores do computador: cartões horizontais compactos no topo do conteúdo. Seis cartões em uma linha quando
+ * cabem; senão, duas linhas de três (nunca uma linha incompleta de cinco + um); em área estreita, duas colunas.
+ */
+.summary-bar-wrap {
+  container-type: inline-size;
+  margin-bottom: var(--space-5);
+}
+
 .summary-bar {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: stretch;
+  gap: var(--space-2);
   min-width: 0;
-  padding: 8px var(--space-5);
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
 }
 
 .summary-bar__chips {
-  display: flex;
+  display: grid;
   flex: 1;
-  flex-wrap: wrap;
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -20,28 +26,47 @@
 }
 
 .summary-chip {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  max-width: 100%;
+  gap: 10px;
   min-width: 0;
-  padding: 3px 10px;
+  padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--panel);
-  font-size: 12px;
-  line-height: 20px;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.summary-chip__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--icon-blue-bg);
+  color: var(--icon-blue-fg);
+}
+
+.summary-chip__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
 }
 
 .summary-chip__label {
-  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
   color: var(--text-dim);
 }
 
 .summary-chip__value {
   min-width: 0;
-  max-width: 280px;
   overflow: hidden;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text);
   text-overflow: ellipsis;
@@ -50,33 +75,57 @@
 
 .summary-chip__dot {
   flex: none;
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--text-faint);
 }
 
 .summary-chip.tone-ok .summary-chip__dot {
-  background: var(--success);
+  background: var(--fill-ok);
 }
 .summary-chip.tone-warn .summary-chip__dot {
-  background: var(--warning);
+  background: var(--fill-warn);
 }
 .summary-chip.tone-bad .summary-chip__dot {
-  background: var(--error);
+  background: var(--fill-bad);
 }
-.summary-chip.tone-loading .summary-chip__dot {
-  animation: summary-pulse 1.2s ease-in-out infinite;
+.summary-chip.tone-warn {
+  border-color: color-mix(in srgb, var(--fill-warn) 35%, var(--border));
 }
-.summary-chip.tone-loading .summary-chip__value,
-.summary-chip.tone-off .summary-chip__value {
+.summary-chip.tone-bad {
+  border-color: color-mix(in srgb, var(--fill-bad) 40%, var(--border));
+}
+
+.summary-chip.tone-loading .summary-chip__value {
   font-weight: 400;
   color: var(--text-dim);
+  animation: summary-pulse 1.2s ease-in-out infinite;
+}
+.summary-chip.tone-off .summary-chip__value {
+  font-weight: 400;
+  color: var(--text-faint);
+}
+.summary-chip.tone-off .summary-chip__icon {
+  background: var(--panel-hover);
+  color: var(--text-faint);
+}
+
+@container (min-width: 560px) {
+  .summary-bar__chips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 1100px) {
+  .summary-bar__chips {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
 @keyframes summary-pulse {
   50% {
-    opacity: 0.3;
+    opacity: 0.45;
   }
 }
 
@@ -84,14 +133,16 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
+  width: 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
   color: var(--text-dim);
+  transition: color 0.1s, border-color 0.1s;
 }
 .summary-bar__reload:hover:not(:disabled) {
-  background: var(--subtle-hover);
-  color: var(--text);
+  border-color: var(--card-border-hover);
+  color: var(--accent-text);
 }
 .summary-bar__reload:disabled {
   cursor: progress;
@@ -99,7 +150,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .summary-chip.tone-loading .summary-chip__dot {
+  .summary-chip.tone-loading .summary-chip__value {
     animation: none;
   }
 }

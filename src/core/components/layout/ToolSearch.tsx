@@ -9,7 +9,7 @@ interface ToolSearchProps {
   onPick: (section: Section, feature: Feature) => void;
 }
 
-/** Busca em todos os módulos (título e descrição). Ctrl+K foca o campo; Enter abre o resultado destacado. */
+/** Busca em todos os módulos (título, descrição, código e nome do módulo). Ctrl+K foca o campo; Enter abre o resultado. */
 export function ToolSearch({ sections, onPick }: ToolSearchProps) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -66,8 +66,8 @@ export function ToolSearch({ sections, onPick }: ToolSearchProps) {
         ref={input}
         type="search"
         className="tool-search__input"
-        placeholder="Buscar ferramenta em todos os módulos…"
-        aria-label="Buscar ferramenta em todos os módulos"
+        placeholder="Buscar ferramenta, módulo ou comando…"
+        aria-label="Buscar ferramenta, módulo ou comando"
         aria-keyshortcuts="Control+K"
         role="combobox"
         aria-expanded={showList}

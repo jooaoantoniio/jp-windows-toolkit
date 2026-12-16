@@ -253,10 +253,10 @@ export default function App() {
           onSelect={(id) => selectSection(id, "menu")}
           onRestartClick={() => void handleRestart()}
           restartSeconds={restartLeft}
+          machine={summary.sources}
         />
       }
-      topbar={<TopBar section={activeSection} feature={openFeature} sections={SECTIONS} onPickTool={pickTool} />}
-      summary={activeId === "sistema" ? <MachineSummaryBar sources={summary.sources} onReload={summary.reload} /> : undefined}
+      topbar={<TopBar sections={SECTIONS} onPickTool={pickTool} edition={EDITION} />}
       overlay={
         <>
           <Toast toast={toast} onClose={closeToast} />
@@ -287,6 +287,7 @@ export default function App() {
           section={activeSection}
           onActivate={handleFeature}
           aside={Aside ? <Aside onOpenTool={openToolById} /> : undefined}
+          top={activeSection.machineSummary ? <MachineSummaryBar sources={summary.sources} onReload={summary.reload} /> : undefined}
         />
       )}
     </AppShell>

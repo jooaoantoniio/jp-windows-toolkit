@@ -1,72 +1,139 @@
 .topbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(var(--sidebar-width), auto) minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-5);
   min-width: 0;
-  padding: 0 var(--space-6);
-  background: var(--bg);
+  padding: 0 var(--space-5) 0 var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-topbar);
 }
 
-/* Trilha de navegação: "Formatação › Pendrive Virtual" */
-.topbar__path {
+/* ---------- Marca ---------- */
+.topbar__brand {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   min-width: 0;
-  font-size: var(--fs-body);
 }
 
-.topbar__root {
-  color: var(--text-dim);
+.topbar__logo {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.topbar__brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.topbar__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text);
   white-space: nowrap;
 }
 
-.topbar__sep {
-  flex: none;
-  color: var(--text-faint);
+.topbar__edition {
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--accent-text);
 }
 
-.topbar__current {
+.topbar__tagline {
   overflow: hidden;
+  font-size: 11.5px;
+  color: var(--text-dim);
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 600;
-  color: var(--text);
 }
 
+/* ---------- Busca (centro) ---------- */
+.topbar__search {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.topbar__search .tool-search {
+  width: 100%;
+  max-width: 560px;
+}
+
+/* ---------- Tema e data/hora ---------- */
 .topbar__meta {
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-5);
-  font-size: var(--fs-caption);
+  gap: var(--space-4);
   color: var(--text-dim);
 }
 
 .topbar__clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.topbar__time {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.topbar__date {
+  font-size: 11.5px;
+  color: var(--text-dim);
 }
 
 .topbar__theme {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--panel);
   color: var(--text);
   cursor: pointer;
+  transition: background 0.1s, border-color 0.1s, color 0.1s;
 }
 
 .topbar__theme:hover {
   background: var(--panel-hover);
+  border-color: var(--border-strong);
+  color: var(--accent-text);
 }
 
 .topbar__theme:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 1100px) {
+  .topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-4);
+  }
+  .topbar__tagline {
+    display: none;
+  }
 }

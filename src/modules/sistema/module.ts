@@ -15,6 +15,7 @@ export default defineModule({
   label: "Sistema",
   subtitle: "Diagnóstico, inventário e licença do computador",
   icon: "chip",
+  machineSummary: true,
   features: [
     { id: "diagnostico", code: "B1", title: "Diagnóstico do Sistema", description: "Windows, processador, memória, discos, rede e privilégios.", icon: "info", risk: "leitura", status: "disponivel", tags: ["offline"] },
     { id: "drivers", code: "B2", title: "Dispositivos e Drivers", description: "Listar drivers e dispositivos com problema.", icon: "device", risk: "leitura", status: "disponivel", tags: ["offline"] },

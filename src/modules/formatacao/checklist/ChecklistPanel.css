@@ -2,7 +2,7 @@
   align-self: start;
   padding: 16px;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--panel);
   box-shadow: var(--shadow-card);
 }
@@ -33,14 +33,14 @@
   margin-bottom: 12px;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--subtle-hover);
+  background: var(--border);
 }
 
 .checklist__bar-fill {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--brand-gradient);
   transition: width 0.25s var(--ease);
 }
 

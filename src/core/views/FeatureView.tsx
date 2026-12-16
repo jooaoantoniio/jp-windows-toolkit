@@ -50,7 +50,10 @@ export function FeatureView({ section, feature, runtime, onBack }: FeatureViewPr
             <Icon name={feature.icon} size={26} />
           </span>
           <div className="feature-view__heading">
-            <h1 className="feature-view__title">{feature.title}</h1>
+            <h1 className="feature-view__title">
+              {feature.title}
+              <span className="feature-view__code">{feature.code}</span>
+            </h1>
             <p className="feature-view__desc">{feature.description}</p>
           </div>
         </header>

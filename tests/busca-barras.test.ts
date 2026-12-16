@@ -34,7 +34,7 @@ check("atalhos não aparecem na busca (a ferramenta de origem aparece uma vez)",
 console.log("--- Barra superior ---");
 const top = read("src/core/components/layout/TopBar.tsx");
 const search = read("src/core/components/layout/ToolSearch.tsx");
-check("placeholder pedido", search.includes("Buscar ferramenta em todos os módulos…"));
+check("placeholder pedido", search.includes("Buscar ferramenta, módulo ou comando…"));
 check("Ctrl+K foca o campo", /ctrlKey \|\| e\.metaKey/.test(search) && /key\.toLowerCase\(\) === "k"/.test(search) && /\.focus\(\)/.test(search));
 check("combobox acessível (listbox, option, aria-activedescendant)", ["role=\"combobox\"", "role=\"listbox\"", "role=\"option\"", "aria-activedescendant"].every((s) => search.includes(s)));
 check("setas, Enter e Esc tratados", ["ArrowDown", "ArrowUp", "Enter", "Escape"].every((k) => search.includes(`"${k}"`)));
@@ -62,7 +62,7 @@ check("barra lateral sem logotipo, nome do app e versão (começa em Módulos)",
 
 console.log("--- Console inferior removido ---");
 const shell = read("src/core/components/layout/AppShell.tsx") + read("src/core/components/layout/AppShell.css");
-check("o layout não tem mais a linha nem a propriedade do console", !/console/i.test(shell) && /grid-template-rows: var\(--topbar-height\) auto minmax\(0, 1fr\);/.test(shell));
+check("o layout não tem mais a linha nem a propriedade do console", !/console/i.test(shell) && /grid-template-rows: var\(--topbar-height\) minmax\(0, 1fr\);/.test(shell));
 check("o App não monta mais o console", !/LogConsole|useLogEntries|consoleCollapsed/.test(read("src/core/App.tsx")));
 check("o componente do console foi apagado", !existsSync("src/core/components/console"));
 check("nenhum aviso da interface manda olhar o console", !/no console/i.test(read("src/modules/formatacao/pages/BackupUsuarioPage.tsx") + read("src/modules/formatacao/pages/BackupDriversPage.tsx")));

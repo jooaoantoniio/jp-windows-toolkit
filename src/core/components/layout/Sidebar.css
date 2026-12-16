@@ -3,10 +3,11 @@
   flex-direction: column;
   min-height: 0;
   min-width: 0;
+  border-right: 1px solid var(--border);
   background: var(--bg-sidebar);
 }
 
-/* Navegação (NavigationView do Windows 11) */
+/* ---------- Navegação ---------- */
 .sidebar__nav {
   flex: 0 1 auto;
   min-height: 0;
@@ -14,14 +15,16 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: var(--space-3) var(--space-2) var(--space-2);
+  padding: var(--space-4) var(--space-3) var(--space-2);
 }
 
 .sidebar__nav-label {
   padding: 0 var(--space-3) var(--space-2);
-  font-size: var(--fs-caption);
+  font-size: 11px;
   font-weight: 600;
-  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
 }
 
 .sidebar__item {
@@ -29,45 +32,47 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 var(--space-3);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  color: var(--text);
+  color: var(--text-dim);
   font-size: var(--fs-body);
   text-align: left;
-  transition: background 0.1s;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
 }
 
 .sidebar__item:hover {
   background: var(--subtle-hover);
+  color: var(--text);
 }
 
 .sidebar__item:active {
   background: var(--subtle-active);
-  color: var(--text-dim);
 }
 
 .sidebar__item.is-active {
-  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  background: var(--nav-active-bg);
+  color: var(--text);
   font-weight: 600;
 }
 
-/* Indicador azul à esquerda do item selecionado */
+/* Indicador ciano à esquerda do item selecionado */
 .sidebar__item.is-active::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 50%;
+  left: -1px;
+  top: 8px;
+  bottom: 8px;
   width: 3px;
-  height: 16px;
-  border-radius: 2px;
-  background: var(--accent);
-  transform: translateY(-50%);
+  border-radius: 0 3px 3px 0;
+  background: var(--brand-gradient);
 }
 
 .sidebar__icon {
   flex: none;
-  color: var(--text);
+  color: inherit;
 }
 
 .sidebar__item.is-active .sidebar__icon {
@@ -82,19 +87,112 @@
   white-space: nowrap;
 }
 
-/* Rodapé */
+/* ---------- Rodapé: computador, estado e reinício ---------- */
 .sidebar__footer {
   flex: none;
+  display: grid;
+  gap: var(--space-3);
   margin-top: auto;
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  border-top: 1px solid var(--border);
+  padding: var(--space-3);
+}
+
+.sidebar__pc {
+  padding: 10px var(--space-3) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.sidebar__pc-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.sidebar__pc-head svg {
+  color: var(--accent-text);
+}
+
+.sidebar__pc-list {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+}
+
+.sidebar__pc-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sidebar__pc-row dt {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--accent-text);
+}
+
+.sidebar__pc-row dd {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar__pc-row.is-muted dd {
+  color: var(--text-faint);
+}
+
+.sidebar__pc-usage {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.sidebar__pc-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.sidebar__pc-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand-gradient);
+  transition: width 0.3s var(--ease);
+}
+
+.sidebar__pc-bar.tone-warn span {
+  background: var(--fill-warn);
+}
+
+.sidebar__pc-bar.tone-bad span {
+  background: var(--fill-bad);
+}
+
+.sidebar__pc-usage-text {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
 }
 
 .sidebar__status {
   display: grid;
   gap: 6px;
-  margin: 0 0 var(--space-3);
-  padding: 0;
+  margin: 0;
+  padding: 0 var(--space-1);
   list-style: none;
   font-size: var(--fs-caption);
   color: var(--text);
@@ -122,43 +220,54 @@
   background: var(--text-faint);
 }
 .sidebar__status li.is-ok::before {
-  background: var(--success);
+  background: var(--fill-ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fill-ok) 18%, transparent);
 }
 .sidebar__status li.is-warn::before {
-  background: var(--warning);
+  background: var(--fill-warn);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fill-warn) 18%, transparent);
 }
 
-
-/* Botão de reinício (apenas visual): secundário com texto vermelho. */
+/* Botão de reinício: secundário com texto vermelho. */
 .sidebar__restart {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
   width: 100%;
-  min-height: 32px;
-  padding: 5px 12px;
-  border: 1px solid var(--border);
-  border-bottom-color: var(--border-strong);
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--fill-bad) 45%, var(--border));
   border-radius: var(--radius-sm);
-  background: var(--panel);
+  background: color-mix(in srgb, var(--fill-bad) 8%, var(--panel));
   color: var(--error);
+  font-weight: 600;
   text-align: center;
   line-height: 1.3;
-  transition: background 0.1s;
+  transition: background 0.1s, border-color 0.1s;
 }
 
 .sidebar__restart:hover {
   background: var(--error-soft);
+  border-color: var(--fill-bad);
 }
 
 /* Reinício agendado: o botão passa a cancelar e fica em destaque. */
 .sidebar__restart.is-pending {
   background: var(--error-soft);
-  border-color: var(--error);
-  font-weight: 600;
+  border-color: var(--fill-bad);
 }
 
 .sidebar__restart:active {
   background: var(--panel-raised);
+}
+
+/* Janela baixa: o painel do computador fica mais compacto. */
+@media (max-height: 700px) {
+  .sidebar__pc-usage {
+    margin-top: 6px;
+  }
+  .sidebar__pc-list {
+    gap: 3px;
+  }
 }

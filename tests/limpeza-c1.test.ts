@@ -1,5 +1,5 @@
-// Limpeza por categoria e otimização das unidades (backend em manutencao/cleanup, tela F4 — Limpeza de Sistema)
-// e C1 — Limpeza Completa (só o script): validação das respostas, garantias do backend e fim da duplicação.
+// Limpeza por categoria e otimização das unidades (backend em manutencao/cleanup, tela C4 — Limpeza de Sistema)
+// e C10 — Limpeza Completa (só o script): validação das respostas, garantias do backend e fim da duplicação.
 import { readFileSync } from "node:fs";
 import { parseAnalysis, parseCleanup, parseDrives } from "../src/modules/desempenho/api";
 import { CLEAN_CATEGORIES } from "../src/modules/desempenho/view";
@@ -69,17 +69,17 @@ check("motivo inválido é recusado", parseCleanupResult(withFail(1, [{ path: "x
 check("mais detalhes do que falhas é recusado", parseCleanupResult(withFail(0, [{ path: "x", reason: "other" }]), ids) === null);
 check("resposta sem a lista de detalhes é recusada", parseCleanupResult(withFail(0, undefined), ids) === null);
 
-console.log("--- Sem duplicação: C1 só executa o script; categorias e unidades ficam na F4 ---");
-const limpezaPage = readFileSync("src/modules/manutencao/pages/LimpezaTurboPage.tsx", "utf8");
-const c1api = readFileSync("src/modules/manutencao/cleanup/api.ts", "utf8");
-check("C1 chama só o script", c1api.includes('"run_cleanup_script"') && !/"(analyze_cleanup|run_cleanup|list_optimization|run_optimization)"/.test(c1api));
-check("C1 não tem mais painéis de categoria nem de unidades", !/Limpeza por categoria"|Otimização das unidades"/.test(limpezaPage) && !limpezaPage.includes("runOptimization"));
-check("C1 leva à F4 (Limpeza de Sistema)", limpezaPage.includes('openTool("desempenho-limpeza")'));
+console.log("--- Sem duplicação: C10 só executa o script; categorias e unidades ficam na C4 ---");
+const limpezaPage = readFileSync("src/modules/desempenho/pages/LimpezaTurboPage.tsx", "utf8");
+const c1api = readFileSync("src/modules/desempenho/cleanup/api.ts", "utf8");
+check("C10 chama só o script", c1api.includes('"run_cleanup_script"') && !/"(analyze_cleanup|run_cleanup|list_optimization|run_optimization)"/.test(c1api));
+check("C10 não tem mais painéis de categoria nem de unidades", !/Limpeza por categoria"|Otimização das unidades"/.test(limpezaPage) && !limpezaPage.includes("runOptimization"));
+check("C10 leva à C4 (Limpeza de Sistema)", limpezaPage.includes('openTool("desempenho-limpeza")'));
 check("Pré-requisitos recolhível", /<Panel title="Pré-requisitos" icon="checkCircle" collapsible>/.test(limpezaPage));
 const f4 = readFileSync("src/modules/desempenho/pages/LimpezaPage.tsx", "utf8");
-check("F4 mostra os arquivos não removidos (recurso que antes só a C1 tinha)", f4.includes("failedSamples") && f4.includes("FAIL_TEXT"));
+check("C4 mostra os arquivos não removidos (recurso que antes só a C10 tinha)", f4.includes("failedSamples") && f4.includes("FAIL_TEXT"));
 const logs = ["clean.rs", "optimize.rs"].map((f) => readFileSync(`src-tauri/src/modules/manutencao/cleanup/${f}`, "utf8")).join("\n");
-check("logs da limpeza/otimização saem como F4 (não mais C1)", !logs.includes("[C1]") && logs.includes("[F4]"));
+check("logs da limpeza/otimização saem como C4 (não mais C10)", !logs.includes("[C10]") && logs.includes("[C4]"));
 const bat = readFileSync("src-tauri/src/modules/manutencao/cleanup/limpeza.bat", "utf8");
 check("script: cache do Firefox percorrido por perfil (sem curinga no meio do caminho)", bat.includes(":Clean_Firefox") && !/Profiles\\\*\.default/.test(bat));
 check("script: *.log de AppData\\Local\\Microsoft só na raiz (preserva o LevelDB do Edge)", !/del \/f \/s \/q "%user_path%\\AppData\\Local\\Microsoft\\\*\.log"/.test(bat));

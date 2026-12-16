@@ -14,7 +14,7 @@ const PROFILES: { id: AutoProfile; title: string; desc: string }[] = [
   { id: "alto-desempenho", title: "Alto Desempenho", desc: "Tudo do Equilibrado, mais caches de shaders, relatórios de erro, logs antigos, TRIM do SSD e plano Alto Desempenho (em notebook fica no Equilibrado)." },
 ];
 
-/** F2 — Otimização automática segura, por perfil. */
+/** C2 — Otimização automática segura, por perfil. */
 export function OtimizacaoPage() {
   const [profile, setProfile] = useSessionState<AutoProfile>("desempenho:perfil", "equilibrado");
   const [recycle, setRecycle] = useSessionState<boolean>("desempenho:perfil-lixeira", false);
@@ -26,7 +26,7 @@ export function OtimizacaoPage() {
       <AdminNotice what="Sem administrador, o ponto de restauração, a limpeza do Windows e o TRIM são pulados (o resto funciona)." />
       <Notice variant="safe" title="Otimização segura.">
         Nunca desliga Defender, Firewall, Windows Update ou serviços essenciais, de rede, áudio, impressão ou domínio; não apaga arquivos pessoais; não altera registro sem backup;
-        nunca desfragmenta SSD. Programas de inicialização e serviços só são analisados — alterar é sempre manual (F5, F6).
+        nunca desfragmenta SSD. Programas de inicialização e serviços só são analisados — alterar é sempre manual (C5, C6).
       </Notice>
 
       <Panel title="Perfil" icon="rocket">
@@ -46,7 +46,7 @@ export function OtimizacaoPage() {
                 <Icon name="settings" size={16} />
                 Personalizado
               </span>
-              <span className="perf-profile__desc">Escolha passo a passo o que executar (F3).</span>
+              <span className="perf-profile__desc">Escolha passo a passo o que executar (C3).</span>
             </button>
           </div>
 

@@ -1,4 +1,4 @@
-//! C2 — BitLocker Check: consulta do estado da criptografia, SOMENTE LEITURA.
+//! A3 — BitLocker Check: consulta do estado da criptografia, SOMENTE LEITURA.
 //!
 //! O Windows só informa o estado do BitLocker (WMI `Win32_EncryptableVolume`) a administradores. Por
 //! isso, sem administrador a consulta nem é iniciada e a interface explica como abrir o app com os

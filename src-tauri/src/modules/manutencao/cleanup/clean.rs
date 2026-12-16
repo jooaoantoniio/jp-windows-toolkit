@@ -1,4 +1,4 @@
-//! Limpeza por categoria (usada pela F4 — Limpeza de Sistema, e pelos perfis F2/F3): remove o CONTEÚDO das categorias de limpeza escolhidas na interface.
+//! Limpeza por categoria (usada pela C4 — Limpeza de Sistema, e pelos perfis C2/C3): remove o CONTEÚDO das categorias de limpeza escolhidas na interface.
 //!
 //! Segurança:
 //! - a interface envia só `id`s; os caminhos vêm da lista fixa de `location` (nunca de texto livre);
@@ -19,7 +19,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager};
 
-/// Comandos usados pela F4 (Limpeza de Sistema, Desempenho); a C1 executa só o script.
+/// Comandos usados pela C4 (Limpeza de Sistema, Desempenho); a C10 executa só o script.
 const OPERATION: &str = "desempenho-limpeza";
 const SERVICE: &str = "wuauserv";
 /// Quantos arquivos não removidos são detalhados por categoria (o total é sempre contado).
@@ -256,17 +256,17 @@ pub(crate) fn run(app: &AppHandle, ids: &[&'static str], cancel: &AtomicBool) ->
         if cancel.load(Ordering::Relaxed) {
             break;
         }
-        let _ = emit_log(app, LogLevel::Info, format!("[F4] Limpando: {id}…"), Some(OPERATION));
+        let _ = emit_log(app, LogLevel::Info, format!("[C4] Limpando: {id}…"), Some(OPERATION));
         let r = clean_category(id, cancel);
         let level = if r.failed_files > 0 || r.status != "ok" { LogLevel::Warning } else { LogLevel::Success };
         let _ = emit_log(
             app,
             level,
-            format!("[F4] {id}: {} ({} arquivo(s) removido(s), {} não removido(s), {} byte(s) liberados).", r.status, r.removed_files, r.failed_files, r.freed_bytes),
+            format!("[C4] {id}: {} ({} arquivo(s) removido(s), {} não removido(s), {} byte(s) liberados).", r.status, r.removed_files, r.failed_files, r.freed_bytes),
             Some(OPERATION),
         );
         for f in r.failed_samples.iter().take(5) {
-            let _ = emit_log(app, LogLevel::Warning, format!("[F4] {id}: não removido ({}): {}", failure_text(f.reason), f.path), Some(OPERATION));
+            let _ = emit_log(app, LogLevel::Warning, format!("[C4] {id}: não removido ({}): {}", failure_text(f.reason), f.path), Some(OPERATION));
         }
         categories.push(r);
     }

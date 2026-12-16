@@ -67,8 +67,8 @@ check("ordem: marca, busca, tema/hora", top.indexOf("topbar__brand") < top.index
 check("edição de um módulo aparece ao lado do nome", html(createElement(TopBar, { sections: SECTIONS, onPickTool: () => {}, edition: "Formatação" })).includes('topbar__edition">Formatação'));
 
 console.log("--- Busca por módulo ---");
-const byModule = searchFeatures(SECTIONS, "manutencao").map((h) => h.section.id);
-check("o nome do módulo lista as ferramentas dele", byModule.length > 0 && byModule.every((id) => id === "manutencao"));
+const byModule = searchFeatures(SECTIONS, "impressoras").map((h) => h.section.id);
+check("o nome do módulo lista as ferramentas dele", byModule.length > 0 && byModule.every((id) => id === "impressoras"));
 check("código do cartão continua encontrável ('A1')", searchFeatures(SECTIONS, "a1")[0]?.feature.code === "A1");
 check("quem bate pelo título vem antes de quem bate só pelo módulo", searchFeatures(SECTIONS, "rede")[0]?.feature.title === "Rede");
 

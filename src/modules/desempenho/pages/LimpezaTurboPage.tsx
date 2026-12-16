@@ -19,8 +19,8 @@ function errorTitle(code: string, fallback: string): string {
 }
 
 /**
- * C1 — Limpeza Completa (script `limpeza.bat`). A limpeza medida por categoria e a otimização das unidades
- * (TRIM/desfragmentação) ficam só na F4 — Limpeza de Sistema (aba Desempenho), que usa o mesmo backend.
+ * C10 — Limpeza Completa (script `limpeza.bat`). A limpeza medida por categoria e a otimização das unidades
+ * (TRIM/desfragmentação) ficam só na C4 — Limpeza de Sistema (nesta aba), que usa o mesmo backend.
  */
 export function LimpezaTurboPage() {
   const logger = useLog();
@@ -97,15 +97,15 @@ export function LimpezaTurboPage() {
         </div>
       </Panel>
 
-      <Notice variant="info" title="Limpeza por categoria e otimização das unidades: F4 — Limpeza de Sistema.">
+      <Notice variant="info" title="Limpeza por categoria e otimização das unidades: C4 — Limpeza de Sistema.">
         <p style={{ margin: 0 }}>
           Para escolher o que limpar com o tamanho medido antes, esvaziar a Lixeira só com autorização ou fazer TRIM (SSD) e desfragmentação (HD),
-          use a F4, na aba Desempenho.
+          use a C4, nesta aba.
         </p>
         <div className="toolbar" style={{ marginTop: "var(--space-2, 8px)" }}>
           <button type="button" className="btn btn-sm" onClick={() => openTool("desempenho-limpeza")}>
             <Icon name="broom" size={13} />
-            Abrir a Limpeza de Sistema (F4)
+            Abrir a Limpeza de Sistema (C4)
           </button>
         </div>
       </Notice>

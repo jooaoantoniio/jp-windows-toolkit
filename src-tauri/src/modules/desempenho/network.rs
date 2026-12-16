@@ -1,4 +1,4 @@
-//! F7 — diagnóstico e manutenção de rede, uma ação por vez.
+//! C7 — diagnóstico e manutenção de rede, uma ação por vez.
 //!
 //! Ferramentas do Windows com argumentos FIXOS (nenhuma passa por shell): ipconfig /all, ipconfig /flushdns,
 //! ping, tracert, pathping, nslookup e Test-NetConnection. O alvo vem de uma lista fixa ou é um IPv4/nome de
@@ -94,7 +94,7 @@ pub async fn perf_net_tool(app: AppHandle, tool: String, target: Option<String>)
         return Err(op_error("BUSY", "Já existe um teste de rede em andamento.", true));
     }
     state.cancel.store(false, Ordering::SeqCst);
-    let _ = emit_log(&app, LogLevel::Info, format!("[F7] {tool}{} iniciado.", target.as_deref().map(|t| format!(" {t}")).unwrap_or_default()), Some(OP_NETWORK));
+    let _ = emit_log(&app, LogLevel::Info, format!("[C7] {tool}{} iniciado.", target.as_deref().map(|t| format!(" {t}")).unwrap_or_default()), Some(OP_NETWORK));
     let handle = app.clone();
     let tool2 = tool.clone();
     let target2 = target.clone();
@@ -124,7 +124,7 @@ pub async fn perf_net_tool(app: AppHandle, tool: String, target: Option<String>)
     let r = result?;
     let level = if r.cancelled { LogLevel::Warning } else if r.ok { LogLevel::Success } else { LogLevel::Warning };
     let msg = if r.cancelled { "cancelado" } else if r.ok { "concluído" } else { "terminou com aviso (veja a saída)" };
-    let _ = emit_log(&app, level, format!("[F7] {tool}: {msg} em {:.1} s.", r.duration_ms as f64 / 1000.0), Some(OP_NETWORK));
+    let _ = emit_log(&app, level, format!("[C7] {tool}: {msg} em {:.1} s.", r.duration_ms as f64 / 1000.0), Some(OP_NETWORK));
     Ok(r)
 }
 
@@ -195,7 +195,7 @@ pub fn stats(label: &str, target: &str, sent: u32, times: &[u32]) -> QualityResu
 /// Latência, variação e perda (20 pings) até o gateway e dois servidores públicos; tempo de resolução DNS.
 #[tauri::command]
 pub async fn perf_net_quality(app: AppHandle) -> Result<QualityReport, OpError> {
-    let _ = emit_log(&app, LogLevel::Info, "[F7] Teste de qualidade da conexão iniciado (20 pings por alvo).", Some(OP_NETWORK));
+    let _ = emit_log(&app, LogLevel::Info, "[C7] Teste de qualidade da conexão iniciado (20 pings por alvo).", Some(OP_NETWORK));
     blocking(|| {
         let mut targets: Vec<(String, Ipv4Addr)> = Vec::new();
         if let Ok(adapters) = crate::netdiag::win::read_adapters() {

@@ -1,7 +1,7 @@
 import type { IconName } from "../../../core/components/common/Icon";
 
 /**
- * D3 (HWMonitor): programa de terceiros que o app localiza e abre depois de conferir a
+ * B9 (HWMonitor): programa de terceiros que o app localiza e abre depois de conferir a
  * assinatura digital. Os assinantes aceitos e os locais de busca ficam no backend (`src-tauri/src/appkit/mod.rs`).
  */
 export interface ProgramPageConfig {
@@ -11,7 +11,7 @@ export interface ProgramPageConfig {
   icon: IconName;
   /** Fabricante que assina o programa (texto da tela). */
   signerName: string;
-  /** Pode ser instalado pelo winget (mesmo caminho do D1). */
+  /** Pode ser instalado pelo winget (mesmo caminho do A7). */
   wingetInstall: boolean;
   /** Pasta de instalação padrão (texto da tela). */
   searchedIn: string;

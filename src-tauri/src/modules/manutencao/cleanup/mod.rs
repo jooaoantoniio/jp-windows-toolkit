@@ -1,4 +1,4 @@
-//! Limpeza e otimização das unidades (telas: F4 — Limpeza de Sistema; C1 usa só o `script`). Este arquivo é a fase de ANÁLISE: mede o tamanho de cada categoria, SOMENTE LEITURA.
+//! Limpeza e otimização das unidades (telas: C4 — Limpeza de Sistema; C10 usa só o `script`). Este arquivo é a fase de ANÁLISE: mede o tamanho de cada categoria, SOMENTE LEITURA.
 //! A remoção está em `clean` e a otimização das unidades em `optimize`.
 //! Aqui nenhum arquivo é apagado, movido ou alterado. Os locais vêm de uma lista fixa (sem nenhum dado
 //! da interface), são resolvidos por variáveis de ambiente do Windows e percorridos sem seguir
@@ -17,11 +17,11 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 const MAX_ENTRIES: u64 = 500_000;
 const MAX_TIME: Duration = Duration::from_secs(40);
 
-/// Categorias da tela C1 (mesmos `id` de `cleanupPlan.ts`): é o que a análise mede quando nada é pedido.
+/// Categorias padrão (as da primeira tela de limpeza): é o que a análise mede quando nada é pedido.
 pub(super) const CATEGORY_IDS: [&str; 5] = ["temp-usuario", "temp-sistema", "wu-cache", "miniaturas", "relatorios-erro"];
 
 /// Todas as categorias que o backend sabe limpar, na ordem fixa. As três últimas são usadas pela Limpeza de
-/// Sistema do módulo Desempenho (F4): só são medidas ou limpas quando pedidas pelo `id`.
+/// Sistema do módulo Desempenho (C4): só são medidas ou limpas quando pedidas pelo `id`.
 /// - `cache-shaders`: cache de shaders do DirectX (o Windows recria quando precisa);
 /// - `logs-antigos`: arquivos de `%SystemRoot%Logs` com mais de 30 dias (os recentes ficam para diagnóstico);
 /// - `lixeira`: a Lixeira de todas as unidades, pela API do Windows (exige autorização explícita na interface).
@@ -162,7 +162,7 @@ fn analyze(ids: &[&'static str]) -> CleanupAnalysis {
 }
 
 /// Mede as categorias de limpeza (somente leitura), em uma thread de bloqueio. Sem `ids`, mede as
-/// categorias da tela C1; com `ids`, só as pedidas (validadas contra a lista fixa).
+/// categorias padrão; com `ids`, só as pedidas (validadas contra a lista fixa).
 #[tauri::command]
 pub async fn analyze_cleanup(ids: Option<Vec<String>>) -> Result<CleanupAnalysis, OpError> {
     let ids: Vec<&'static str> = match ids {
@@ -232,7 +232,7 @@ mod tests {
             assert!(location(id).is_some() || cfg!(not(windows)), "sem local para {id}");
         }
         assert!(location("lixeira").is_none(), "a Lixeira só pela API do Windows");
-        assert!(ALL_IDS.starts_with(&CATEGORY_IDS), "as categorias da C1 continuam as mesmas");
+        assert!(ALL_IDS.starts_with(&CATEGORY_IDS), "as categorias padrão continuam as mesmas");
         assert!(location("documentos").is_none());
     }
 }

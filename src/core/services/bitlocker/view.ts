@@ -1,5 +1,5 @@
 /**
- * C2 — regras puras da tela: situação de cada unidade, orientações para quem vai formatar ou trocar
+ * A3 — regras puras da tela: situação de cada unidade, orientações para quem vai formatar ou trocar
  * hardware, texto para copiar/salvar e o fluxo de consulta (com registro no console).
  * Nenhuma chave de recuperação é lida: só o TIPO dos protetores.
  */

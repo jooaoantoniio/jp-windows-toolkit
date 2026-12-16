@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { SECTIONS } from "../src/core/registry";
 import { UTILITY_TOOLS } from "../src/core/catalog/utilityTools";
-import { APP_CATALOG, validateAppLink } from "../src/modules/uteis/data/appCatalog";
+import { APP_CATALOG, validateAppLink } from "../src/core/catalog/appCatalog";
 import { noDetectionProvider, demoDetectionProvider } from "../src/core/services/apps/providers";
 import { batteryHealth } from "../src/core/lib/battery";
 import { openExternalLink } from "../src/core/launchers/externalLinks";
@@ -12,14 +12,13 @@ const check = (n: string, c: boolean) => {
   console.log(`${c ? "PASS" : "FAIL"}  ${n}`);
 };
 
-const d = SECTIONS.find((s) => s.id === "uteis")!;
+const home = (id: string) => SECTIONS.find((s) => s.features.some((f) => f.id === id && !f.opens));
 const specs = Object.values(UTILITY_TOOLS);
 
-console.log("--- Cartões da aba D ---");
-const expected = ["Pack Apps", "Pendrive Bootável", "HWMonitor"];
-check(`3 cartões na ordem pedida (a Bateria fica em Sistema, B8; o CCleaner fica dentro do Pack Apps)`, JSON.stringify(d.features.map((f) => f.title)) === JSON.stringify(expected));
-for (const f of d.features) check(`${f.code} "${f.id}" tem especificação`, Boolean(UTILITY_TOOLS[f.id]));
-check("aba D sem grupos antigos", d.groups === undefined);
+console.log("--- Programas e recursos (antiga aba Úteis) ---");
+check("a aba Úteis não existe mais", !SECTIONS.some((s) => s.id === "uteis"));
+check("Pendrive Bootável (A5) e Pack Apps (A7) na Formatação; HWMonitor (B9) em Sistema", home("pendrive-bootavel")?.id === "formatacao" && home("pack-apps")?.id === "formatacao" && home("hwmonitor")?.id === "sistema");
+for (const id of ["pack-apps", "pendrive-bootavel", "hwmonitor"]) check(`"${id}" tem especificação`, Boolean(UTILITY_TOOLS[id]));
 check("Pack Apps = Chrome, Firefox, Foxit, CCleaner", JSON.stringify(UTILITY_TOOLS["pack-apps"].apps) === JSON.stringify(["chrome", "firefox", "foxit", "ccleaner"]));
 for (const s of specs) for (const id of s.apps) check(`${s.id}: programa "${id}" existe no catálogo`, Boolean(APP_CATALOG[id]));
 
@@ -44,7 +43,7 @@ for (const s of specs) {
   }
   check(`${s.id}: proíbe baixar/instalar ou alterar automaticamente`, s.neverDoes.length > 0);
 }
-check("Pendrive Bootável: aviso de que apaga os dados do pendrive", /<Notice variant="warn" title="Gravar um pendrive bootável APAGA/.test(readFileSync("src/modules/uteis/pages/PendriveBootavelPage.tsx", "utf8")));
+check("Pendrive Bootável: aviso de que apaga os dados do pendrive", /<Notice variant="warn" title="Gravar um pendrive bootável APAGA/.test(readFileSync("src/modules/formatacao/pages/PendriveBootavelPage.tsx", "utf8")));
 check("HWMonitor: proíbe inventar leituras", UTILITY_TOOLS.hwmonitor.neverDoes.some((n) => /Inventar/.test(n)));
 check("Bateria: proíbe inventar saúde", UTILITY_TOOLS["bateria-info"].neverDoes.some((n) => /Inventar/.test(n)));
 check("Bateria: só recurso do Windows (sem programas)", UTILITY_TOOLS["bateria-info"].kind === "recurso-windows" && UTILITY_TOOLS["bateria-info"].apps.length === 0);

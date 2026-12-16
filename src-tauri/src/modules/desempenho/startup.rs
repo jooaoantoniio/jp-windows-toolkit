@@ -1,4 +1,4 @@
-//! F5 — programas que iniciam com o Windows.
+//! C5 — programas que iniciam com o Windows.
 //!
 //! Origens lidas: `Run` do usuário, `Run` da máquina (64 e 32 bits) e as pastas Inicializar (usuário e todos).
 //! Ligar/desligar usa o MESMO mecanismo do Gerenciador de Tarefas: o valor `StartupApproved` (byte 0 par =
@@ -380,7 +380,7 @@ pub async fn perf_startup_set(app: AppHandle, id: String, enabled: bool) -> Resu
         change.after = Some(now);
         change.revertable = true;
         history::record(change)?;
-        let _ = emit_log(&app, LogLevel::Success, format!("[F5] '{}' {} na inicialização.", e.name, if enabled { "ligado" } else { "desligado" }), Some(OP_STARTUP));
+        let _ = emit_log(&app, LogLevel::Success, format!("[C5] '{}' {} na inicialização.", e.name, if enabled { "ligado" } else { "desligado" }), Some(OP_STARTUP));
         scan()
     })
     .await

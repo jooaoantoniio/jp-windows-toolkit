@@ -1,5 +1,5 @@
 /**
- * D2 — regras da seleção e da revisão do Pendrive Bootável (funções puras).
+ * A5 — regras da seleção e da revisão do Pendrive Bootável (funções puras).
  * O app NÃO grava: a gravação é feita pelo técnico, dentro do Rufus.
  */
 import type { MediaDevice, MediaListing } from "./types";

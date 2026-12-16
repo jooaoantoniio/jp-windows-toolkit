@@ -100,8 +100,7 @@ console.log("--- Tela ---");
 const feature = SECTIONS.find((s) => s.id === "sistema")!.features.find((f) => f.id === "licenca")!;
 check("cartão: 'Licença e Ativação', disponível, altera o sistema (ativação)", feature.title === "Licença e Ativação" && feature.status === "disponivel" && feature.risk === "escrita");
 check("a tela de licença inclui a ativação oficial", read("src/modules/sistema/pages/LicencaWindowsPage.tsx").includes("<AtivacaoPanels"));
-const atalho = ALL_SECTIONS.find((s) => s.id === "manutencao")!.features.find((f) => f.id === "ativacao")!;
-check("Manutenção tem atalho para a Licença e Ativação (sem tela própria; só no Manutencao.exe)", atalho.opens === "licenca" && !FEATURE_PAGES["ativacao"]);
+check("nenhum atalho para a Licença sobrou (a aba Manutenção saiu)", !ALL_SECTIONS.flatMap((s) => s.features).some((f) => f.opens === "licenca") && !FEATURE_PAGES["ativacao"]);
 check("app completo: a Licença aparece só em Sistema", SECTIONS.flatMap((s) => s.features).filter((f) => f.id === "licenca" || f.opens === "licenca").length === 1);
 check("tela registrada", FEATURE_PAGES["licenca"] === LicencaWindowsPage);
 const html = renderToStaticMarkup(

@@ -15,7 +15,7 @@ export const STARTUP_KEY = "desempenho:inicializacao";
 
 type Filter = "todos" | "ativos" | "pesados";
 
-/** F5 — Programas de inicialização: ativar/desativar (como o Gerenciador de Tarefas), abrir local e detalhes. Nunca exclui. */
+/** C5 — Programas de inicialização: ativar/desativar (como o Gerenciador de Tarefas), abrir local e detalhes. Nunca exclui. */
 export function InicializacaoPage() {
   const { runtime } = useCurrentFeature();
   const desktop = runtime === "tauri";
@@ -58,7 +58,7 @@ export function InicializacaoPage() {
     if (r.status !== "ok") return setError(log.failure(`${want ? "Ativar" : "Desativar"} ${e.name}`, r));
     apply(r.value);
     const now = r.value.find((x) => x.id === e.id);
-    if (now && now.enabled === want) log.success(`${e.name}: ${want ? "ativado" : "desativado"} na inicialização (conferido). Restaurável em F9.`);
+    if (now && now.enabled === want) log.success(`${e.name}: ${want ? "ativado" : "desativado"} na inicialização (conferido). Restaurável em C9.`);
     else log.warning(`${e.name}: o Windows não confirmou a alteração.`);
   };
 
@@ -214,7 +214,7 @@ export function InicializacaoPage() {
           </div>
           <Notice variant="safe" title="Nada é excluído.">
             Desativar usa o mesmo mecanismo do Gerenciador de Tarefas (o programa continua instalado e pode ser reativado). A chave é exportada para .reg antes e a alteração fica no
-            histórico (F9). Antivírus, segurança, VPN, ferramentas corporativas, de suporte remoto, touchpad e áudio são protegidos.
+            histórico (C9). Antivírus, segurança, VPN, ferramentas corporativas, de suporte remoto, touchpad e áudio são protegidos.
           </Notice>
         </div>
       </Panel>
@@ -222,7 +222,7 @@ export function InicializacaoPage() {
       <ConfirmDialog
         open={confirm !== null}
         title={`Desativar ${confirm?.name ?? ""} na inicialização?`}
-        message={`O programa não será aberto ao ligar o Windows. Ele continua instalado e pode ser ativado de novo aqui ou restaurado pelo histórico (F9).${confirm?.recommendation ? ` ${confirm.recommendation}` : ""}`}
+        message={`O programa não será aberto ao ligar o Windows. Ele continua instalado e pode ser ativado de novo aqui ou restaurado pelo histórico (C9).${confirm?.recommendation ? ` ${confirm.recommendation}` : ""}`}
         confirmLabel="Desativar"
         icon="power"
         onConfirm={() => confirm && void toggle(confirm)}

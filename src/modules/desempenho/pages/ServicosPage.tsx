@@ -13,7 +13,7 @@ import { CATEGORY_HINT, CATEGORY_LABEL, START_LABEL, STATE_LABEL } from "../view
 type Settable = Exclude<StartType, "unknown">;
 const SETTABLE: Settable[] = ["auto", "delayed-auto", "demand", "disabled"];
 
-/** F6 — Serviços por categoria. Só os opcionais podem ser alterados, um a um, com confirmação e restauração. */
+/** C6 — Serviços por categoria. Só os opcionais podem ser alterados, um a um, com confirmação e restauração. */
 export function ServicosPage() {
   const { runtime } = useCurrentFeature();
   const desktop = runtime === "tauri";
@@ -52,7 +52,7 @@ export function ServicosPage() {
       return rest;
     });
     const now = r.value.find((s) => s.name === svc.name);
-    if (now?.start === start) log.success(`${svc.displayName}: inicialização ${START_LABEL[svc.start]} → ${START_LABEL[start]} (conferido). Restaurável em F9.`);
+    if (now?.start === start) log.success(`${svc.displayName}: inicialização ${START_LABEL[svc.start]} → ${START_LABEL[start]} (conferido). Restaurável em C9.`);
     else log.warning(`${svc.displayName}: o Windows não confirmou a alteração.`);
   };
 
@@ -151,14 +151,14 @@ export function ServicosPage() {
           </div>
           <Notice variant="safe" title="Nenhum serviço é desativado automaticamente.">
             Essenciais, segurança, rede, corporativos e os demais do Windows ficam só para consulta. Nos opcionais, cada alteração pede confirmação, guarda o tipo anterior no histórico
-            e pode ser restaurada na tela Restaurar Configurações (F9).
+            e pode ser restaurada na tela Restaurar Configurações (C9).
           </Notice>
         </div>
       </Panel>
       <ConfirmDialog
         open={confirm !== null}
         title={`Alterar ${confirm?.svc.displayName ?? ""}?`}
-        message={confirm ? `Inicialização: ${START_LABEL[confirm.svc.start]} → ${START_LABEL[confirm.start]}. ${confirm.svc.recommendation} O valor anterior fica no histórico (F9) para restaurar.` : ""}
+        message={confirm ? `Inicialização: ${START_LABEL[confirm.svc.start]} → ${START_LABEL[confirm.start]}. ${confirm.svc.recommendation} O valor anterior fica no histórico (C9) para restaurar.` : ""}
         confirmLabel="Alterar"
         icon="settings"
         danger={confirm?.start === "disabled"}

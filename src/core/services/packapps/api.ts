@@ -1,6 +1,6 @@
-/** D1 — chamadas ao backend (instalação pelo winget). No navegador, nada é executado. */
-import { PACK_INSTALLER_SIGNERS, WINGET_PACKAGES } from "../data/packApps";
-import { detectRuntime } from "../../../core/lib/runtime";
+/** A7 — chamadas ao backend (instalação pelo winget). No navegador, nada é executado. */
+import { PACK_INSTALLER_SIGNERS, WINGET_PACKAGES } from "./packApps";
+import { detectRuntime } from "../../lib/runtime";
 
 export type InstallStatus = "installed" | "already-installed" | "failed" | "cancelled" | "skipped";
 

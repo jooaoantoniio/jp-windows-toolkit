@@ -8,7 +8,7 @@ import { OptimizeRunner } from "./OptimizeRunner";
 
 const POWER = ["energia-equilibrado", "energia-alto-desempenho"];
 
-/** F3 — Otimização personalizada: o técnico escolhe cada passo. */
+/** C3 — Otimização personalizada: o técnico escolhe cada passo. */
 export function PersonalizadaPage() {
   const [selected, setSelected] = useSessionState<string[]>("desempenho:personalizada", [...PROFILE_STEPS.equilibrado]);
   const recycle = selected.includes("esvaziar-lixeira");

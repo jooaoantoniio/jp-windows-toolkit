@@ -1,4 +1,4 @@
-//! F1 — classificação do diagnóstico (funções puras, testadas sem o Windows).
+//! C1 — classificação do diagnóstico (funções puras, testadas sem o Windows).
 //!
 //! Começa em 100 e desconta por problema encontrado. Qualquer problema crítico (antivírus desligado, disco
 //! com falha, pouco espaço no disco do sistema, imagem do Windows danificada) limita a nota a "Crítico".

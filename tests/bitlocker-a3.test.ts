@@ -1,4 +1,4 @@
-// C2 — BitLocker Check: validação, situação por unidade, orientações, texto salvo, fluxo, tela e conferências do
+// A3 — BitLocker Check: validação, situação por unidade, orientações, texto salvo, fluxo, tela e conferências do
 // código (somente leitura; nunca chaves ou senhas). Dados sintéticos no MESMO formato da leitura real: a leitura
 // real exige administrador e é testada no Rust (teste ignorado `leitura_real_como_administrador`).
 import { readFileSync } from "node:fs";
@@ -96,18 +96,18 @@ const logger: BitlockerLogger = {
   error: (m) => logs.push(`ERR ${m}`),
 };
 {
-  const r = await loadBitlocker(async () => ({ status: "ok", report: ok! }) as BitlockerResult, logger, "[C2]");
+  const r = await loadBitlocker(async () => ({ status: "ok", report: ok! }) as BitlockerResult, logger, "[A3]");
   check("consulta ok: estados no console, sem chaves", r.status === "ok" && logs.some((l) => l.startsWith("OK") && l.includes("C: Protegido") && l.includes("D: Desativado")) && logs.some((l) => l.includes("nenhuma chave de recuperação é lida")));
   logs.length = 0;
-  const a = await loadBitlocker(async () => ({ status: "error", code: "ELEVATION_REQUIRED", message: "Administrador" }), logger, "[C2]");
+  const a = await loadBitlocker(async () => ({ status: "error", code: "ELEVATION_REQUIRED", message: "Administrador" }), logger, "[A3]");
   check("sem administrador: aviso (não erro), estado guarda o código", a.status === "error" && a.code === "ELEVATION_REQUIRED" && logs.some((l) => l.startsWith("WARN") && l.includes("ELEVATION_REQUIRED")) && !logs.some((l) => l.startsWith("ERR")));
   logs.length = 0;
-  await loadBitlocker(async () => ({ status: "error", code: "NOT_SUPPORTED", message: "Home" }), logger, "[C2]");
+  await loadBitlocker(async () => ({ status: "error", code: "NOT_SUPPORTED", message: "Home" }), logger, "[A3]");
   check("edição sem BitLocker: aviso", logs.some((l) => l.startsWith("WARN") && l.includes("NOT_SUPPORTED")));
   logs.length = 0;
-  await loadBitlocker(async () => ({ status: "error", code: "TIMEOUT", message: "demorou" }), logger, "[C2]");
+  await loadBitlocker(async () => ({ status: "error", code: "TIMEOUT", message: "demorou" }), logger, "[A3]");
   check("falha real: erro no console", logs.some((l) => l.startsWith("ERR") && l.includes("TIMEOUT")));
-  const u = await loadBitlocker(async () => ({ status: "unavailable", message: "Disponível apenas no aplicativo desktop." }), logger, "[C2]");
+  const u = await loadBitlocker(async () => ({ status: "unavailable", message: "Disponível apenas no aplicativo desktop." }), logger, "[A3]");
   check("indisponível não é erro", u.status === "unavailable");
 }
 check("navegador: nada é lido", (await readBitlocker()).status === "unavailable");

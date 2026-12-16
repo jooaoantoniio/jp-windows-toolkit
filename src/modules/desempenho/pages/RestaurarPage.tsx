@@ -9,7 +9,7 @@ import { createRestorePoint, listRestorePoints, openSystemRestore, readHistory, 
 import { AdminNotice, DesktopOnly, ErrorNotice, useFeatureLog } from "../shared";
 import { KIND_LABEL } from "../view";
 
-/** F9 — Histórico das alterações do módulo, restauração seletiva, pontos de restauração e Restauração do Sistema. */
+/** C9 — Histórico das alterações do módulo, restauração seletiva, pontos de restauração e Restauração do Sistema. */
 export function RestaurarPage() {
   const { runtime } = useCurrentFeature();
   const desktop = runtime === "tauri";

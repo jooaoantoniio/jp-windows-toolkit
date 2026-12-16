@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { checkApp, launchApp, type AppLocation, type AppResult } from "../appkit/api";
 import { ConfirmDialog } from "../../../core/components/common/ConfirmDialog";
 import { Icon } from "../../../core/components/common/Icon";
 import { Badge } from "../../../core/components/feature/Badge";
@@ -8,54 +7,47 @@ import { useCurrentFeature } from "../../../core/components/feature/FeatureConte
 import { Notice } from "../../../core/components/feature/Notice";
 import { Panel } from "../../../core/components/feature/Panel";
 import { PendingAction } from "../../../core/components/feature/PendingAction";
-import { RulesPanels } from "../../../core/components/feature/RulesPanels";
-import { APP_CATALOG, validateAppLink } from "../data/appCatalog";
-import { PROGRAM_PAGES } from "../data/programPages";
-import { UTILITY_TOOLS } from "../../../core/catalog/utilityTools";
-import { installPack, type InstallResult } from "../packapps/api";
+import { APP_CATALOG, validateAppLink } from "../../../core/catalog/appCatalog";
+import { installPack, type InstallResult } from "../../../core/services/packapps/api";
+import { checkRufus, launchRufus, type RufusResult } from "../rufus/api";
 import { useSessionState } from "../../../core/lib/sessionState";
 import { useLog } from "../../../core/logging/LogProvider";
 import "../../../core/styles/pages/manutencao.css";
 import "../../../core/styles/pages/uteis.css";
 
-const LOCATION_TEXT: Record<AppLocation, string> = {
-  "program-files": "instalado (Arquivos de Programas)",
-  "app-downloads": "baixado pelo app (Downloads\\JP Windows Toolkit)",
-  downloads: "pasta Downloads",
-};
+const LOCATION_TEXT = { winget: "instalado pelo winget", "app-downloads": "baixado pelo app (Downloads\\JP Windows Toolkit)", downloads: "pasta Downloads" } as const;
 
-/** Tela comum dos programas de terceiros localizados e abertos pelo app (HWMonitor). */
-export function ProgramPage() {
-  const { feature } = useCurrentFeature();
-  const config = PROGRAM_PAGES[feature.id];
-  if (!config) return <p className="text-dim">Configuração deste programa não encontrada.</p>;
-  return <Program key={feature.id} />;
-}
+const STEPS = [
+  'No Rufus, confira o campo "Dispositivo": deve ser o mesmo pendrive revisado no passo 3 (modelo e tamanho). Ele será APAGADO. Se houver mais de um disco removível, desconecte os que não vão ser usados.',
+  'Clique em "SELECIONAR" e escolha a ISO. Confira o esquema de partição: GPT para computadores com UEFI, MBR para BIOS antiga.',
+  'Clique em "INICIAR" e confirme os avisos do próprio Rufus. Aguarde o fim e só então remova o pendrive.',
+];
 
-function Program() {
+/**
+ * Passo final do Pendrive Bootável (A5): localiza, instala (winget) e abre o Rufus. O app nunca grava o pendrive:
+ * a gravação é feita pelo técnico, dentro do Rufus.
+ */
+export function RufusPanel() {
   const logger = useLog();
   const { feature, runtime } = useCurrentFeature();
-  const config = PROGRAM_PAGES[feature.id];
-  const spec = UTILITY_TOOLS[feature.id];
-  const app = APP_CATALOG[config.appId];
+  const app = APP_CATALOG.rufus;
   const prefix = `[${feature.code}]`;
   const desktop = runtime === "tauri";
-  const key = (suffix: string) => `${feature.id}.${suffix}`;
-  const [found, setFound] = useSessionState<AppResult | { status: "never" }>(key("check"), { status: "never" });
-  const [opened, setOpened] = useSessionState<AppResult | { status: "never" }>(key("open"), { status: "never" });
-  const [installed, setInstalled] = useSessionState<InstallResult | { status: "never" }>(key("install"), { status: "never" });
+  const [found, setFound] = useSessionState<RufusResult | { status: "never" }>("d2.rufus.check", { status: "never" });
+  const [opened, setOpened] = useSessionState<RufusResult | { status: "never" }>("d2.rufus.open", { status: "never" });
+  const [installed, setInstalled] = useSessionState<InstallResult | { status: "never" }>("d2.rufus.install", { status: "never" });
   const [busy, setBusy] = useState<null | "check" | "open" | "install">(null);
   const [confirm, setConfirm] = useState<null | "open" | "install">(null);
 
   const check = async () => {
     setBusy("check");
     try {
-      const r = await checkApp(config.appId);
+      const r = await checkRufus();
       setFound(r);
       if (r.status === "ok") {
-        if (r.check.trusted) logger.success(`${prefix} ${config.name} encontrado${r.check.version ? ` (v${r.check.version})` : ""} com assinatura digital válida.`, { operation: feature.id });
-        else if (r.check.found) logger.warning(`${prefix} Arquivo do ${config.name} encontrado, mas não confiável: ${r.check.reason ?? "assinatura não confirmada"}`, { operation: feature.id });
-        else logger.info(`${prefix} ${config.name} não foi encontrado neste computador.`, { operation: feature.id });
+        if (r.check.trusted) logger.success(`${prefix} Rufus encontrado${r.check.version ? ` (v${r.check.version})` : ""} com assinatura válida de Akeo Consulting.`, { operation: feature.id });
+        else if (r.check.found) logger.warning(`${prefix} Arquivo do Rufus encontrado, mas não confiável: ${r.check.reason ?? "assinatura não confirmada"}`, { operation: feature.id });
+        else logger.info(`${prefix} O Rufus não foi encontrado neste computador.`, { operation: feature.id });
       } else if (r.status === "error") logger.error(`${prefix} ${r.message}`, { operation: feature.id });
       else logger.warning(`${prefix} ${r.message}`, { tag: "indisponivel" });
     } finally {
@@ -73,9 +65,9 @@ function Program() {
     setConfirm(null);
     setBusy("open");
     try {
-      const r = await launchApp(config.appId);
+      const r = await launchRufus();
       setOpened(r);
-      if (r.status === "ok") logger.info(`${prefix} ${config.name} aberto.`, { operation: feature.id });
+      if (r.status === "ok") logger.info(`${prefix} Rufus aberto. A escolha do pendrive é feita dentro do Rufus.`, { operation: feature.id });
       else if (r.status === "error") logger.error(`${prefix} ${r.message}`, { operation: feature.id });
       else logger.warning(`${prefix} ${r.message}`, { tag: "indisponivel" });
     } finally {
@@ -86,14 +78,14 @@ function Program() {
   const install = async () => {
     setConfirm(null);
     setBusy("install");
-    logger.info(`${prefix} Instalação do ${config.name} pelo winget iniciada.`, { operation: feature.id });
+    logger.info(`${prefix} Instalação do Rufus pelo winget iniciada.`, { operation: feature.id });
     try {
-      const r = await installPack([config.appId]);
+      const r = await installPack(["rufus"]);
       setInstalled(r);
       if (r.status === "error") logger.error(`${prefix} ${r.message}`, { operation: feature.id });
       else if (r.status === "unavailable") logger.warning(`${prefix} ${r.message}`, { tag: "indisponivel" });
-      else logger.info(`${prefix} Instalação do ${config.name}: ${r.result.apps[0]?.status ?? "sem resultado"}.`, { operation: feature.id });
-      setFound(await checkApp(config.appId));
+      else logger.info(`${prefix} Instalação do Rufus: ${r.result.apps[0]?.status ?? "sem resultado"}.`, { operation: feature.id });
+      setFound(await checkRufus());
     } finally {
       setBusy(null);
     }
@@ -104,23 +96,10 @@ function Program() {
   const installResult = installed.status === "ok" ? installed.result.apps[0] : null;
 
   return (
-    <div className="stack">
-      {config.danger && (
-        <Notice variant="warn" title={`O app só localiza e abre o ${config.name}.`}>
-          O arquivo é procurado só em locais fixos e só é aberto se tiver assinatura digital válida de "{config.signerName}". O app não lê, altera ou
-          reproduz as informações do programa e nunca altera o BCD: o que o programa mostra ou faz é responsabilidade dele.
-        </Notice>
-      )}
-
-      {spec.warnings.map((w) => (
-        <Notice key={w.title} variant={w.variant} title={w.title}>
-          {w.body}
-        </Notice>
-      ))}
-
+    <>
       <Panel
-        title={config.name}
-        icon={config.icon}
+        title="4. Gravar com o Rufus"
+        icon="usb"
         badge={ready ? <Badge kind="real">Pronto · assinatura válida</Badge> : c?.found ? <Badge kind="error">Arquivo não confiável</Badge> : c ? <Badge kind="ok">Não instalado</Badge> : <Badge kind="pending">{busy === "check" ? "Procurando…" : "Não verificado"}</Badge>}
         actions={
           desktop ? (
@@ -130,28 +109,27 @@ function Program() {
                 {busy === "check" ? "Procurando…" : "Procurar novamente"}
               </button>
               {ready ? (
-                <button type="button" className={`btn ${config.danger ? "btn-danger" : "btn-primary"} btn-sm`} onClick={() => setConfirm("open")} disabled={busy !== null}>
-                  <Icon name={config.icon} size={13} />
-                  {busy === "open" ? "Abrindo…" : `Abrir o ${config.name}`}
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setConfirm("open")} disabled={busy !== null}>
+                  <Icon name="usb" size={13} />
+                  {busy === "open" ? "Abrindo…" : "Abrir o Rufus"}
                 </button>
               ) : (
-                c?.found === false &&
-                config.wingetInstall && (
+                c?.found === false && (
                   <button type="button" className="btn btn-primary btn-sm" onClick={() => setConfirm("install")} disabled={busy !== null}>
                     <Icon name="download" size={13} />
-                    {busy === "install" ? "Instalando…" : `Instalar o ${config.name}`}
+                    {busy === "install" ? "Instalando…" : "Instalar o Rufus"}
                   </button>
                 )
               )}
             </>
           ) : (
-            <PendingAction size="sm" icon={config.icon} label={`Abrir o ${config.name}`} reason="disponível apenas no aplicativo desktop." />
+            <PendingAction size="sm" icon="usb" label="Abrir o Rufus" reason="disponível apenas no aplicativo desktop." />
           )
         }
       >
         <div className="stack">
           {found.status === "error" && (
-            <Notice variant="warn" title={`Não foi possível procurar o ${config.name}.`}>
+            <Notice variant="warn" title="Não foi possível procurar o Rufus.">
               {found.message}
             </Notice>
           )}
@@ -169,39 +147,36 @@ function Program() {
               <dt>Versão</dt>
               <dd>{c.version ?? "—"}</dd>
               <dt>Assinatura digital</dt>
-              <dd>{c.trusted ? <Badge kind="ok">Válida · {config.signerName}</Badge> : <Badge kind="error">Não confiável</Badge>}</dd>
+              <dd>{c.trusted ? <Badge kind="ok">Válida · Akeo Consulting</Badge> : <Badge kind="error">Não confiável</Badge>}</dd>
             </dl>
           )}
           {c?.found && !c.trusted && (
             <Notice variant="warn" title="Por segurança, este arquivo não será aberto.">
-              {c.reason} Reinstale o {config.name} a partir da página oficial.
+              {c.reason} Baixe o Rufus novamente na página oficial ou instale-o pelo winget.
             </Notice>
           )}
           {c && !c.found && (
-            <Notice variant="info" title={`O ${config.name} não foi encontrado neste computador.`}>
-              Procurei em: {config.searchedIn}.{" "}
-              {config.wingetInstall
-                ? `Use "Instalar o ${config.name}" (winget, com hash conferido) ou baixe na página oficial abaixo.`
-                : "Baixe e instale na página oficial abaixo (este programa não está no winget); depois use \"Procurar novamente\"."}
+            <Notice variant="info" title="O Rufus não foi encontrado neste computador.">
+              Procurei no winget, em Downloads\JP Windows Toolkit e em Downloads. Use "Instalar o Rufus" (winget, com hash conferido) ou baixe na página oficial abaixo.
             </Notice>
           )}
           {busy === "install" && (
-            <Notice variant="info" title={`Instalando o ${config.name}…`}>
+            <Notice variant="info" title="Instalando o Rufus…">
               O winget baixa e confere o instalador. Pode levar alguns minutos.
             </Notice>
           )}
           {installed.status === "error" && (
-            <Notice variant="warn" title={installed.code === "ELEVATION_REQUIRED" ? "Abra o app como administrador." : installed.code === "WINGET_MISSING" ? "O winget não foi encontrado." : `Não foi possível instalar o ${config.name}.`}>
+            <Notice variant="warn" title={installed.code === "ELEVATION_REQUIRED" ? "Abra o app como administrador." : installed.code === "WINGET_MISSING" ? "O winget não foi encontrado." : "Não foi possível instalar o Rufus."}>
               {installed.message}
             </Notice>
           )}
           {installResult?.status === "failed" && (
-            <Notice variant="warn" title={`A instalação do ${config.name} falhou.`}>
+            <Notice variant="warn" title="A instalação do Rufus falhou.">
               {installResult.message || "O winget não informou o motivo."}
             </Notice>
           )}
           {opened.status === "error" && (
-            <Notice variant="warn" title={opened.code === "UNTRUSTED" ? `O ${config.name} não foi aberto.` : `Não foi possível abrir o ${config.name}.`}>
+            <Notice variant="warn" title={opened.code === "UNTRUSTED" ? "O Rufus não foi aberto." : "Não foi possível abrir o Rufus."}>
               {opened.message}
             </Notice>
           )}
@@ -222,9 +197,9 @@ function Program() {
         </div>
       </Panel>
 
-      <Panel title={config.stepsTitle} icon="list">
+      <Panel title="Passo a passo no Rufus" icon="list" collapsible>
         <ol className="source-list">
-          {config.steps.map((s, i) => (
+          {STEPS.map((s, i) => (
             <li key={s}>
               <span className="source-list__num">{i + 1}</span>
               <div>
@@ -235,27 +210,25 @@ function Program() {
         </ol>
       </Panel>
 
-      <RulesPanels rules={spec.safetyRules} never={spec.neverDoes} />
-
       <ConfirmDialog
         open={confirm === "open"}
-        danger={config.danger}
-        icon={config.icon}
-        title={config.openTitle}
-        message={config.openMessage}
-        confirmLabel={`Abrir o ${config.name}`}
+        danger
+        icon="usb"
+        title="Abrir o Rufus?"
+        message="O Rufus abre em uma janela própria. Nele, o pendrive escolhido será APAGADO por completo quando você iniciar a gravação. O app não escolhe nem grava nada: confira o dispositivo dentro do Rufus."
+        confirmLabel="Abrir o Rufus"
         onConfirm={() => void open()}
         onCancel={() => setConfirm(null)}
       />
       <ConfirmDialog
         open={confirm === "install"}
         icon="download"
-        title={`Instalar o ${config.name}?`}
-        message={`O winget (Microsoft) vai baixar o ${config.name} do repositório oficial e conferir o hash do instalador. Exige o app aberto como administrador.`}
+        title="Instalar o Rufus?"
+        message="O winget (Microsoft) vai baixar o Rufus do repositório oficial e conferir o hash do instalador. Exige o app aberto como administrador."
         confirmLabel="Instalar"
         onConfirm={() => void install()}
         onCancel={() => setConfirm(null)}
       />
-    </div>
+    </>
   );
 }

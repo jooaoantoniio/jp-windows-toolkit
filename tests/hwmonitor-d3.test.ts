@@ -1,10 +1,10 @@
-// D3 (HWMonitor): validação da resposta do backend e garantias de segurança
+// B9 (HWMonitor): validação da resposta do backend e garantias de segurança
 // (abrir só com assinatura válida do fabricante; nunca alterar o BCD; sem argumentos).
 import { readFileSync } from "node:fs";
-import { parseAppCheck } from "../src/modules/uteis/appkit/api";
-import { APP_CATALOG } from "../src/modules/uteis/data/appCatalog";
-import { WINGET_PACKAGES } from "../src/modules/uteis/data/packApps";
-import { PROGRAM_PAGES } from "../src/modules/uteis/data/programPages";
+import { parseAppCheck } from "../src/modules/sistema/appkit/api";
+import { APP_CATALOG } from "../src/core/catalog/appCatalog";
+import { WINGET_PACKAGES } from "../src/core/services/packapps/packApps";
+import { PROGRAM_PAGES } from "../src/modules/sistema/data/programPages";
 import { SECTIONS } from "../src/core/registry";
 import { UTILITY_TOOLS } from "../src/core/catalog/utilityTools";
 
@@ -37,14 +37,14 @@ check("só abre com assinatura confiável", code.includes("if !check.trusted") &
 check("uma única chamada de processo, sem argumentos", (code.match(/Command::new/g) ?? []).length === 1 && !code.includes(".arg("));
 check("o app não altera arquivos nem o BCD", !/remove_file|remove_dir|fs::write|bcdedit|bcdboot/.test(code));
 check("comandos recebem só o id de uma lista fixa", /fn check_app\(id: String\)/.test(code) && /fn launch_app\(app: AppHandle, id: String\)/.test(code) && code.includes("spec_for(id)"));
-check("a interface envia só o id", /invoke<unknown>\(command, \{ id \}\)/.test(read("src/modules/uteis/appkit/api.ts")));
+check("a interface envia só o id", /invoke<unknown>\(command, \{ id \}\)/.test(read("src/modules/sistema/appkit/api.ts")));
 
 // Instalação (HWMonitor pelo winget com hash conferido)
 const pk = noComments(read("src-tauri/src/modules/uteis/packapps/mod.rs").split("#[cfg(test)]")[0]);
 check("HWMonitor está na tabela do winget (Rust e interface) e o CPU-Z saiu", pk.includes('("hwmonitor", "CPUID.HWMonitor")') && !pk.includes("cpuz") && WINGET_PACKAGES.some((p) => p.appId === "hwmonitor" && p.wingetId === "CPUID.HWMonitor") && !WINGET_PACKAGES.some((p) => p.appId === "cpuz"));
 
 // Telas e especificações
-const d = SECTIONS.find((s) => s.id === "uteis")!;
+const d = SECTIONS.find((s) => s.id === "sistema")!;
 for (const id of ["hwmonitor"]) {
   const cfg = PROGRAM_PAGES[id];
   const spec = UTILITY_TOOLS[id];
@@ -54,10 +54,10 @@ for (const id of ["hwmonitor"]) {
   check(`${id}: tem passos de orientação`, cfg.steps.length >= 4);
 }
 check("HWMonitor: o app não lê sensores", /não lê nem mostra temperaturas/.test(PROGRAM_PAGES.hwmonitor.openMessage));
-const page = read("src/modules/uteis/pages/ProgramPage.tsx");
+const page = read("src/modules/sistema/pages/ProgramPage.tsx");
 check("a tela pede confirmação para abrir e para instalar", page.includes('confirm === "open"') && page.includes('confirm === "install"'));
 check("abrir só fica disponível com assinatura válida", /const ready = c\?\.found === true && c\.trusted/.test(page) && /ready \? \(/.test(page));
 check("instalar só aparece para programas do winget", page.includes("config.wingetInstall"));
-check("HWMonitor usa a tela comum; CPU-Z não tem mais cartão nem configuração", /hwmonitor: ProgramPage/.test(read("src/modules/uteis/module.ts")) && !d.features.some((f) => f.id === "cpuz") && !PROGRAM_PAGES.cpuz && !UTILITY_TOOLS.cpuz && !APP_CATALOG.cpuz);
+check("HWMonitor usa a tela comum; CPU-Z não tem mais cartão nem configuração", /hwmonitor: ProgramPage/.test(read("src/modules/sistema/module.ts")) && !d.features.some((f) => f.id === "cpuz") && !PROGRAM_PAGES.cpuz && !UTILITY_TOOLS.cpuz && !APP_CATALOG.cpuz);
 
 process.exit(fail ? 1 : 0);

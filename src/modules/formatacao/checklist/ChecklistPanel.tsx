@@ -7,7 +7,7 @@ import { useSummary } from "../../../core/summary/SummaryContext";
 import { saveReport } from "../../../core/services/system/reportApi";
 import { saveEquipmentReport } from "../userbackup/api";
 import { buildEquipmentReport, equipmentFileName } from "./report";
-import { computeItems, progress, toggleChecklist, useChecklistState, type ItemView } from "../../../core/checklist/store";
+import { CHECKLIST_GROUPS, computeItems, progress, toggleChecklist, useChecklistState, type ChecklistGroup, type ItemView } from "../../../core/checklist/store";
 import "./ChecklistPanel.css";
 
 const STATUS_LABEL = { done: "Concluído", pending: "Pendente", na: "Não se aplica" } as const;
@@ -17,7 +17,7 @@ interface Props {
   onOpenTool: (cardId: string) => void;
 }
 
-/** Painel lateral "Checklist pré-formatação" da aba Formatação. */
+/** Painel lateral "Checklist da formatação": um item por ferramenta da aba, nos mesmos grupos dos cartões. */
 export function ChecklistPanel({ onOpenTool }: Props) {
   const logger = useLog();
   const summary = useSummary();
@@ -82,7 +82,7 @@ export function ChecklistPanel({ onOpenTool }: Props) {
     <aside className="checklist" aria-labelledby="checklist-title">
       <header className="checklist__head">
         <h2 id="checklist-title" className="checklist__title">
-          Checklist pré-formatação
+          Checklist da formatação
         </h2>
         <span className="checklist__count" aria-live="polite">
           {done} de {total}
@@ -93,11 +93,20 @@ export function ChecklistPanel({ onOpenTool }: Props) {
         <span className="checklist__bar-fill" style={{ width: `${pct}%` }} />
       </div>
 
-      <ul className="checklist__list">
-        {items.map((item) => (
-          <ChecklistRow key={item.def.id} item={item} onOpenTool={onOpenTool} />
-        ))}
-      </ul>
+      {(Object.keys(CHECKLIST_GROUPS) as ChecklistGroup[]).map((group) => (
+        <section key={group} className="checklist__group" aria-labelledby={`checklist-group-${group}`}>
+          <h3 id={`checklist-group-${group}`} className="checklist__group-title">
+            {CHECKLIST_GROUPS[group]}
+          </h3>
+          <ul className="checklist__list">
+            {items
+              .filter((item) => item.def.group === group)
+              .map((item) => (
+                <ChecklistRow key={item.def.id} item={item} onOpenTool={onOpenTool} />
+              ))}
+          </ul>
+        </section>
+      ))}
 
       <button type="button" className="btn btn-ghost btn-sm checklist__export" onClick={() => void exportReport()} disabled={busy || !summary} aria-busy={busy}>
         <Icon name="report" size={14} />

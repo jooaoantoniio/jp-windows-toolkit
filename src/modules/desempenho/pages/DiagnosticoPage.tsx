@@ -14,14 +14,14 @@ import { bytesText, formatUptime, LEVEL_BADGE, LEVEL_LABEL, pctText, RATING_BADG
 export const DIAG_KEY = "desempenho:diagnostico";
 
 const TOOL_LABEL: Record<string, string> = {
-  "desempenho-limpeza": "Limpeza de Sistema (F4)",
-  "desempenho-inicializacao": "Inicialização (F5)",
-  "desempenho-otimizacao": "Otimização Automática (F2)",
+  "desempenho-limpeza": "Limpeza de Sistema (C4)",
+  "desempenho-inicializacao": "Inicialização (C5)",
+  "desempenho-otimizacao": "Otimização Automática (C2)",
   "saude-hd": "Saúde do HD (B7)",
-  "limpeza-turbo": "Limpeza Completa (C1)",
+  "limpeza-turbo": "Limpeza Completa (C10)",
 };
 
-/** F1 — Diagnóstico completo (somente leitura) com nota, problemas e recomendações. */
+/** C1 — Diagnóstico completo (somente leitura) com nota, problemas e recomendações. */
 export function DiagnosticoPage() {
   const { runtime } = useCurrentFeature();
   const desktop = runtime === "tauri";
@@ -272,7 +272,7 @@ export function DiagnosticoPage() {
             </dl>
           </Panel>
           <Notice variant="safe" title="Somente leitura.">
-            Para agir, use a Otimização Automática (F2), a Limpeza (F4) ou a Inicialização (F5). O Relatório (F8) usa este diagnóstico.
+            Para agir, use a Otimização Automática (C2), a Limpeza (C4) ou a Inicialização (C5). O Relatório (C8) usa este diagnóstico.
           </Notice>
         </>
       )}

@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-REM | SCRIPT DE ELIMINACAO DE ARQUIVOS TEMPORARIOS V4.2 (C1 - Limpeza Completa)
+REM | SCRIPT DE ELIMINACAO DE ARQUIVOS TEMPORARIOS V4.2 (C10 - Limpeza Completa)
 REM | - Sub-rotinas por tipo de limpeza; os perfis de usuario sao percorridos uma unica vez.
 REM | - Caminhos do Windows por variaveis de ambiente (%SystemRoot%, %ProgramData%...).
 REM | - Perfis de navegadores detectados dinamicamente (Default, Guest Profile, Profile N).

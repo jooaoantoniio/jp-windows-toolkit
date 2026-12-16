@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { markChecklistDone } from "../../../core/checklist/store";
 import { ConfirmDialog } from "../../../core/components/common/ConfirmDialog";
 import { Icon } from "../../../core/components/common/Icon";
 import { Badge } from "../../../core/components/feature/Badge";
@@ -8,8 +9,8 @@ import { Notice } from "../../../core/components/feature/Notice";
 import { Panel } from "../../../core/components/feature/Panel";
 import { PendingAction } from "../../../core/components/feature/PendingAction";
 import { RulesPanels } from "../../../core/components/feature/RulesPanels";
-import { APP_CATALOG, validateAppLink } from "../data/appCatalog";
-import { findInstalled, PACK_APPS, PACK_INSTALLER_SIGNERS } from "../data/packApps";
+import { APP_CATALOG, validateAppLink } from "../../../core/catalog/appCatalog";
+import { findInstalled, PACK_APPS, PACK_INSTALLER_SIGNERS } from "../../../core/services/packapps/packApps";
 import { UTILITY_TOOLS } from "../../../core/catalog/utilityTools";
 import { formatBytes } from "../../../core/lib/format";
 import {
@@ -21,7 +22,7 @@ import {
   type InstallStatus,
   type PackDownloadResult,
   type PackRunResult,
-} from "../packapps/api";
+} from "../../../core/services/packapps/api";
 import { listPrograms } from "../../../core/services/programs/api";
 import { loadPrograms, type ProgramReadState } from "../../../core/services/programs/inventory";
 import { useSessionState } from "../../../core/lib/sessionState";
@@ -89,6 +90,8 @@ export function PackAppsPage() {
       else {
         const ok = r.result.apps.filter((a) => a.status === "installed").length;
         logger.success(`${prefix} Instalação ${r.result.cancelled ? "cancelada" : "concluída"}: ${ok} de ${r.result.apps.length} programa(s) instalado(s).`, { operation: feature.id });
+        // Checklist da formatação: só quando TODOS os programas escolhidos foram instalados.
+        if (!r.result.cancelled && r.result.apps.length > 0 && ok === r.result.apps.length) markChecklistDone("instalar-programas");
       }
       setPrograms(await loadPrograms(listPrograms, logger, prefix));
     } finally {

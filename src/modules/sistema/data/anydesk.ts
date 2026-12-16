@@ -2,7 +2,7 @@ import { validateHttpsUrl } from "../../../core/lib/validation/officialSource";
 import type { ValidationResult } from "../../../core/lib/validation/types";
 
 /**
- * C3 — AnyDesk. Página oficial de download (alternativa ao botão "Baixar") e textos de orientação.
+ * B10 — AnyDesk. Página oficial de download (alternativa ao botão "Baixar") e textos de orientação.
  * O `id` é o identificador da lista fixa do backend (`src-tauri/src/official_links.rs`).
  */
 export const ANYDESK_PAGE = {
@@ -19,7 +19,7 @@ export function validateAnydeskLink(url: string): ValidationResult {
 /** Nome do assinante digital que o app exige no instalador baixado (igual a `SIGNER` no Rust). */
 export const ANYDESK_SIGNER = "AnyDesk Software GmbH";
 
-/** Passo a passo da instalação (tela C3). `lines` são as opções que o técnico confere na tela do instalador. */
+/** Passo a passo da instalação (tela B10). `lines` são as opções que o técnico confere na tela do instalador. */
 export const INSTALL_STEPS: { title: string; lines?: string[] }[] = [
   { title: "Abra o instalador do AnyDesk." },
   { title: "Em Criar atalhos no menu, deixe marcado ✅" },

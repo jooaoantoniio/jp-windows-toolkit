@@ -16,7 +16,7 @@
 # Versoes leves (usadas nos .exe de modulo):
 #   -OnlineWebView2      em vez do instalador completo do WebView2 (~205 MB, offline), leva o instalador pequeno
 #                        oficial da Microsoft (Evergreen Bootstrapper, ~2 MB), que BAIXA o runtime se o PC nao tiver.
-#   -NoEmbeddedPrograms  compila o app sem o AnyDesk e o 3DP Chip incluidos (~14 MB; so a Manutencao usa).
+#   -NoEmbeddedPrograms  compila o app sem o AnyDesk e o 3DP Chip incluidos (~14 MB; so Formatacao e Sistema usam).
 param([switch]$X64Only, [string]$Edition = '', [string]$EditionName = '', [string]$OutName = '',
   [switch]$OnlineWebView2, [switch]$NoEmbeddedPrograms)
 if ($Edition) { $X64Only = $true }

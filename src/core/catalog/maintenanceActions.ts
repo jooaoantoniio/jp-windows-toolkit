@@ -40,13 +40,13 @@ export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
   "limpeza-turbo": {
     id: "limpeza-turbo",
     objective:
-      "Limpeza completa por script (limpeza.bat embutido): temporários, caches e logs do Windows e de TODOS os perfis de usuário, de uma vez. A limpeza medida por categoria e o TRIM/desfragmentação ficam na F4 (Limpeza de Sistema, aba Desempenho).",
+      "Limpeza completa por script (limpeza.bat embutido): temporários, caches e logs do Windows e de TODOS os perfis de usuário, de uma vez. A limpeza medida por categoria e o TRIM/desfragmentação ficam na C4 (Limpeza de Sistema, aba Desempenho).",
     functionState:
       "Implementada no desktop: executa o script em uma janela de console própria, com confirmação. Sem administrador o script avisa e limpa só o que o usuário atual pode apagar.",
     prerequisites: [
       "Salvar o trabalho: o script fecha Edge, Chrome, Firefox, Vivaldi, Brave e OneDrive.",
       "Administrador para a Lixeira, o Temp do Windows, o Prefetch, a hibernação e os perfis de outros usuários.",
-      "Para limpar só algumas categorias, com o tamanho medido antes, usar a F4 (Limpeza de Sistema).",
+      "Para limpar só algumas categorias, com o tamanho medido antes, usar a C4 (Limpeza de Sistema).",
     ],
     safetyRules: [
       "Pedir confirmação descrevendo tudo o que o script altera antes de executar.",
@@ -56,7 +56,7 @@ export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
     neverDoes: [
       "Excluir Documentos, Área de Trabalho, Downloads, Imagens, Vídeos ou Músicas.",
       "Apagar favoritos, senhas ou o histórico dos navegadores.",
-      "Desfragmentar unidades (isso é feito pela F4, conforme o tipo do disco).",
+      "Desfragmentar unidades (isso é feito pela C4, conforme o tipo do disco).",
       "Remover pontos de restauração.",
     ],
     actions: [

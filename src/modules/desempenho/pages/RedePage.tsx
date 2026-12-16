@@ -21,7 +21,7 @@ const TOOLS: { id: NetTool; label: string; icon: IconName; needsTarget: boolean;
   { id: "testnet", label: "Test-NetConnection", icon: "checkCircle", needsTarget: true, hint: "DNS, ping e porta 443 (HTTPS) do alvo." },
 ];
 
-/** F7 — Rede: ferramentas individuais e teste de qualidade. Nada altera DNS, IP, gateway, proxy ou adaptadores. */
+/** C7 — Rede: ferramentas individuais e teste de qualidade. Nada altera DNS, IP, gateway, proxy ou adaptadores. */
 export function RedePage() {
   const { runtime } = useCurrentFeature();
   const desktop = runtime === "tauri";

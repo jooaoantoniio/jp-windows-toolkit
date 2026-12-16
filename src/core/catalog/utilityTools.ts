@@ -27,7 +27,7 @@ export interface UtilityToolSpec {
   description: string;
   requirements: string[];
   warnings: UtilityWarning[];
-  /** Programas do catálogo (modules/uteis/data/appCatalog.ts) envolvidos. Vazio para recursos do Windows. */
+  /** Programas do catálogo (core/catalog/appCatalog.ts) envolvidos. Vazio para recursos do Windows. */
   apps: string[];
   safetyRules: string[];
   neverDoes: string[];

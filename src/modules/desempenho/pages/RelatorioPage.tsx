@@ -15,7 +15,7 @@ import { STARTUP_KEY } from "./InicializacaoPage";
 import { LAST_OPTIMIZE_KEY } from "./OptimizeRunner";
 import { NET_KEY } from "./RedePage";
 
-/** F8 — Relatório de desempenho em TXT e HTML, com o diagnóstico, a inicialização, a última otimização e o histórico. */
+/** C8 — Relatório de desempenho em TXT e HTML, com o diagnóstico, a inicialização, a última otimização e o histórico. */
 export function RelatorioPage() {
   const { runtime } = useCurrentFeature();
   const desktop = runtime === "tauri";
@@ -77,7 +77,7 @@ export function RelatorioPage() {
         <div className="stack">
           <p className="text-dim">
             Gera dois arquivos (TXT e HTML) com a classificação, problemas e recomendações, hardware, discos, segurança, processos, serviços, programas de inicialização, a última
-            otimização e o teste de rede desta sessão, e o histórico de alterações. {diag ? "Usa o diagnóstico já feito (F1)." : "Como ainda não há diagnóstico, ele é executado antes (somente leitura)."}
+            otimização e o teste de rede desta sessão, e o histórico de alterações. {diag ? "Usa o diagnóstico já feito (C1)." : "Como ainda não há diagnóstico, ele é executado antes (somente leitura)."}
           </p>
           <DestinationField value={dest.value} onChange={dest.setValue} onPick={() => void dest.pick()} picking={dest.picking} />
           {dest.checkError && <ErrorNotice message={dest.checkError} title="Pasta de destino" />}

@@ -21,7 +21,7 @@ const CLEAN_STATUS = {
   cancelled: { label: "Cancelado", kind: "neutral" },
 } as const;
 
-/** F4 — Limpeza de sistema avançada: mede, mostra, pede confirmação e só então limpa. */
+/** C4 — Limpeza de sistema avançada: mede, mostra, pede confirmação e só então limpa. */
 export function LimpezaPage() {
   const { runtime } = useCurrentFeature();
   const desktop = runtime === "tauri";

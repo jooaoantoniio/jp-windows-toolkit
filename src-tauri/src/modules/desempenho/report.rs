@@ -1,4 +1,4 @@
-//! F8 — grava o relatório de desempenho (TXT e HTML) numa pasta escolhida pelo técnico.
+//! C8 — grava o relatório de desempenho (TXT e HTML) numa pasta escolhida pelo técnico.
 //!
 //! O conteúdo é montado pela interface a partir de leituras reais (diagnóstico, otimização e histórico).
 //! Aqui: a pasta é conferida (existência, pastas do sistema), os nomes são gerados pelo backend e nenhum

@@ -1,4 +1,4 @@
-//! F1 — diagnóstico completo (somente leitura).
+//! C1 — diagnóstico completo (somente leitura).
 //!
 //! Um script fixo lê: Windows, processador, memória, discos físicos (SSD/HDD/NVMe e saúde), volumes,
 //! processos que mais usam CPU (amostra de 1 s) e memória, aplicativos em segundo plano, serviços,
@@ -253,13 +253,13 @@ pub(crate) fn run() -> Result<Diagnosis, OpError> {
 /// Diagnóstico completo (somente leitura; ~10–40 s).
 #[tauri::command]
 pub async fn perf_diagnose(app: AppHandle) -> Result<Diagnosis, OpError> {
-    let _ = emit_log(&app, LogLevel::Info, "[F1] Diagnóstico completo iniciado (somente leitura).", Some(OP_DIAG));
+    let _ = emit_log(&app, LogLevel::Info, "[C1] Diagnóstico completo iniciado (somente leitura).", Some(OP_DIAG));
     let d = blocking(run).await?;
     let level = match d.assessment.rating {
         "excelente" | "bom" => LogLevel::Success,
         _ => LogLevel::Warning,
     };
-    let _ = emit_log(&app, level, format!("[F1] Classificação: {} ({} de 100), {} ponto(s) de atenção.", d.assessment.label, d.assessment.score, d.assessment.findings.iter().filter(|f| f.level != "ok").count()), Some(OP_DIAG));
+    let _ = emit_log(&app, level, format!("[C1] Classificação: {} ({} de 100), {} ponto(s) de atenção.", d.assessment.label, d.assessment.score, d.assessment.findings.iter().filter(|f| f.level != "ok").count()), Some(OP_DIAG));
     Ok(d)
 }
 

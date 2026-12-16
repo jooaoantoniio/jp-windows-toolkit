@@ -111,7 +111,7 @@ pub async fn perf_temperatures() -> Result<Temperatures, OpError> {
         let cpu = super::num(&v["cpu"]);
         let gpu = super::num(&v["gpu"]);
         let note = match (cpu, gpu) {
-            (None, None) => "Este computador não informa temperaturas ao Windows (ou exige administrador). Use o HWMonitor (D3) para ler os sensores.",
+            (None, None) => "Este computador não informa temperaturas ao Windows (ou exige administrador). Use o HWMonitor (B9) para ler os sensores.",
             (None, Some(_)) => "CPU: o Windows não informa a temperatura (use o HWMonitor). GPU: leitura do driver NVIDIA.",
             (Some(_), _) => "CPU: zona térmica ACPI informada pela placa-mãe (pode diferir do sensor do processador).",
         };

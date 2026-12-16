@@ -10,7 +10,7 @@ import { cancelOptimize, listenProgress, runOptimize, type OptimizeResult, type 
 import { Bar, ErrorNotice, useFeatureLog } from "../shared";
 import { STEP_STATUS, stepLabel } from "../view";
 
-/** Última otimização da sessão (usada também pelo Relatório, F8). */
+/** Última otimização da sessão (usada também pelo Relatório, C8). */
 export const LAST_OPTIMIZE_KEY = "desempenho:ultima-otimizacao";
 
 interface Props {
@@ -143,7 +143,7 @@ export function OptimizeRunner({ profile, steps, authorizeRecycle, blocked, titl
       <ConfirmDialog
         open={confirm}
         title={`Executar: ${title}?`}
-        message={`Serão executados ${steps.length} passo(s): ${steps.map(stepLabel).join("; ")}.${authorizeRecycle ? " A Lixeira será esvaziada (os arquivos não voltam)." : ""} Nada desliga Defender, Firewall, Windows Update ou serviços, e nenhum arquivo pessoal é apagado. Cada alteração fica no histórico (F9) para restaurar.`}
+        message={`Serão executados ${steps.length} passo(s): ${steps.map(stepLabel).join("; ")}.${authorizeRecycle ? " A Lixeira será esvaziada (os arquivos não voltam)." : ""} Nada desliga Defender, Firewall, Windows Update ou serviços, e nenhum arquivo pessoal é apagado. Cada alteração fica no histórico (C9) para restaurar.`}
         confirmLabel="Executar"
         icon="rocket"
         danger={authorizeRecycle}

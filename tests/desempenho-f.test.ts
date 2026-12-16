@@ -27,8 +27,8 @@ check("passo desconhecido é recusado", checkCustomSteps(["formatar-c"]) !== nul
 check("passos válidos passam", checkCustomSteps(["limpar-temp-usuario", "trim-ssd"]) === null);
 
 // --- Módulo ---
-check("módulo F com 9 telas, uma por cartão", moduleDef.key === "F" && moduleDef.features.length === 9 && moduleDef.features.every((f) => moduleDef.pages[f.id]));
-check("códigos F1–F9 em sequência", moduleDef.features.map((f) => f.code).join() === "F1,F2,F3,F4,F5,F6,F7,F8,F9");
+check("módulo C (Desempenho) com 10 telas, uma por cartão", moduleDef.key === "C" && moduleDef.features.length === 10 && moduleDef.features.every((f) => moduleDef.pages[f.id]));
+check("códigos C1–C10 em sequência (C10 = Limpeza Completa por script)", moduleDef.features.map((f) => f.code).join() === "C1,C2,C3,C4,C5,C6,C7,C8,C9,C10" && moduleDef.features[9].id === "limpeza-turbo");
 check("rótulo curto no menu", moduleDef.label === "Desempenho" && moduleDef.subtitle.includes("Professional Performance Optimizer"));
 check("painel em tempo real no módulo", typeof moduleDef.aside === "function");
 

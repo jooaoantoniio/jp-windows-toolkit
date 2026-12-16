@@ -8,20 +8,16 @@ const check = (n: string, c: boolean) => {
   console.log(`${c ? "PASS" : "FAIL"}  ${n}`);
 };
 
-const c = ALL_SECTIONS.find((s) => s.id === "manutencao")!;
-const cFull = SECTIONS.find((s) => s.id === "manutencao")!;
 const specs = Object.values(MAINTENANCE_TOOL_SPECS);
 const allActions = specs.flatMap((s) => s.actions.map((a) => ({ tool: s.id, ...a })));
+const home = (id: string) => ALL_SECTIONS.find((s) => s.features.some((f) => f.id === id && !f.opens));
 
-console.log("--- Cartões da aba C ---");
-check(`6 cartões definidos (tem ${c.features.length}), 3 atalhos só para o Manutencao.exe`, c.features.length === 6 && c.features.filter((f) => f.opens).length === 3);
-const expected = ["Limpeza Completa (Script)", "Acesso Remoto (AnyDesk)", "Buscar Drivers", "BitLocker Check", "Licença e Ativação", "Limpeza de Sistema"];
-check("títulos e ordem", JSON.stringify(c.features.map((f) => f.title)) === JSON.stringify(expected));
-check("app completo: C1, C2 e C3 (sem atalhos duplicados)", JSON.stringify(cFull.features.map((f) => f.code)) === '["C1","C2","C3"]');
-check("o atalho F4 abre a Limpeza de Sistema do Desempenho", c.features.find((f) => f.code === "F4")?.opens === "desempenho-limpeza");
-for (const f of c.features.filter((x) => !x.opens)) {
-  check(`${f.code} "${f.id}" tem especificação`, Boolean(MAINTENANCE_TOOL_SPECS[f.id]));
-}
+console.log("--- Ferramentas da antiga aba Manutenção ---");
+check("a aba Manutenção não existe mais", !ALL_SECTIONS.some((s) => s.id === "manutencao"));
+check("Limpeza Completa (C10) em Desempenho, AnyDesk (B10) em Sistema, Buscar Drivers (A6) em Formatação", home("limpeza-turbo")?.id === "desempenho" && home("anydesk")?.id === "sistema" && home("buscar-drivers")?.id === "formatacao");
+check("códigos novos C10, B10 e A6", ["limpeza-turbo:C10", "anydesk:B10", "buscar-drivers:A6"].every((x) => { const [id, code] = x.split(":"); return home(id)?.features.find((f) => f.id === id)?.code === code; }));
+for (const id of ["limpeza-turbo", "anydesk", "buscar-drivers"]) check(`"${id}" tem especificação`, Boolean(MAINTENANCE_TOOL_SPECS[id]));
+check("nenhum cartão-atalho sobrou para BitLocker, Licença ou Limpeza", !ALL_SECTIONS.flatMap((s) => s.features).some((f) => f.opens !== undefined && ["bitlocker", "licenca", "desempenho-limpeza"].includes(f.opens)));
 const ids = SECTIONS.flatMap((s) => s.features.map((f) => f.id));
 check("ids de cartão únicos no app", new Set(ids).size === ids.length);
 
@@ -46,14 +42,14 @@ check("Ativação: proíbe explicitamente ferramentas não oficiais", MAINTENANC
 check("Drivers: nenhuma ação instala sem confirmação", MAINTENANCE_TOOL_SPECS["buscar-drivers"].actions.filter((a) => a.kind === "instalacao").every((a) => a.requiresConfirmation));
 check("Drivers: prioridade começa pelo Windows Update", /Windows Update/.test(MAINTENANCE_TOOL_SPECS["buscar-drivers"].safetyRules[0]));
 
-console.log("--- Limpeza (C1 script; categorias na F4) ---");
+console.log("--- Limpeza (C10 script; categorias na C4) ---");
 const c1 = MAINTENANCE_TOOL_SPECS["limpeza-turbo"];
-check("C1: uma única ação (o script), com confirmação", c1.actions.length === 1 && c1.actions[0].id === "script" && c1.actions[0].requiresConfirmation);
-check("C1: aponta para a F4 para limpeza por categoria e TRIM/desfragmentação", /F4/.test(c1.objective) && c1.neverDoes.some((n) => /F4/.test(n)));
-check("C1: nunca apaga favoritos, senhas ou histórico", c1.neverDoes.some((n) => /favoritos/.test(n)));
+check("C10: uma única ação (o script), com confirmação", c1.actions.length === 1 && c1.actions[0].id === "script" && c1.actions[0].requiresConfirmation);
+check("C10: aponta para a C4 para limpeza por categoria e TRIM/desfragmentação", /C4/.test(c1.objective) && c1.neverDoes.some((n) => /C4/.test(n)));
+check("C10: nunca apaga favoritos, senhas ou histórico", c1.neverDoes.some((n) => /favoritos/.test(n)));
 const personal = /(documents|documentos|desktop|área de trabalho|downloads|pictures|imagens|videos|vídeos|music|músicas|\\users\\)/i;
-for (const cat of CLEAN_CATEGORIES) check(`F4: categoria "${cat.label}" não toca pastas pessoais`, !personal.test(cat.location));
-check("F4: a Lixeira exige autorização explícita", CLEAN_CATEGORIES.find((c) => c.id === "lixeira")?.needsAuthorization === true);
+for (const cat of CLEAN_CATEGORIES) check(`C4: categoria "${cat.label}" não toca pastas pessoais`, !personal.test(cat.location));
+check("C4: a Lixeira exige autorização explícita", CLEAN_CATEGORIES.find((c) => c.id === "lixeira")?.needsAuthorization === true);
 
 console.log(fail === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${fail} FALHA(S)`);
 process.exit(fail ? 1 : 0);

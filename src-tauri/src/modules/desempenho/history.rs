@@ -1,4 +1,4 @@
-//! F9 — histórico de operações e restauração.
+//! C9 — histórico de operações e restauração.
 //!
 //! Arquivo: `%ProgramData%\ToolkitTecnico\Desempenho\historico.json`. Cada alteração é gravada ANTES de ser
 //! aplicada (com o valor anterior exato) e pode ser revertida: inicialização (StartupApproved), tipo de
@@ -137,17 +137,17 @@ pub async fn perf_history_revert(app: AppHandle, ids: Vec<String>) -> Result<Vec
             match revert_one(c) {
                 Ok(msg) => {
                     c.reverted = true;
-                    let _ = emit_log(&app, LogLevel::Success, format!("[F9] {msg}"), Some(OP_RESTORE));
+                    let _ = emit_log(&app, LogLevel::Success, format!("[C9] {msg}"), Some(OP_RESTORE));
                 }
                 Err(e) => {
                     failed += 1;
-                    let _ = emit_log(&app, LogLevel::Error, format!("[F9] {}: {}", c.label, e.message), Some(OP_RESTORE));
+                    let _ = emit_log(&app, LogLevel::Error, format!("[C9] {}: {}", c.label, e.message), Some(OP_RESTORE));
                 }
             }
         }
         save_unlocked(&list)?;
         if failed > 0 {
-            let _ = emit_log(&app, LogLevel::Warning, format!("[F9] {failed} item(ns) não foram restaurados. Veja os detalhes acima."), Some(OP_RESTORE));
+            let _ = emit_log(&app, LogLevel::Warning, format!("[C9] {failed} item(ns) não foram restaurados. Veja os detalhes acima."), Some(OP_RESTORE));
         }
         Ok(list)
     })
@@ -200,7 +200,7 @@ pub fn create_restore_point(desc: &str) -> Result<RestorePointResult, OpError> {
 pub async fn perf_restore_point(app: AppHandle) -> Result<RestorePointResult, OpError> {
     let r = blocking(|| create_restore_point("Toolkit Tecnico - Desempenho")).await?;
     let level = if r.status == "created" { LogLevel::Success } else { LogLevel::Warning };
-    let _ = emit_log(&app, level, format!("[F9] {}", r.message), Some(OP_RESTORE));
+    let _ = emit_log(&app, level, format!("[C9] {}", r.message), Some(OP_RESTORE));
     Ok(r)
 }
 

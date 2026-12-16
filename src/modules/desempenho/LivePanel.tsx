@@ -44,7 +44,7 @@ export function LivePanel({ onOpenTool }: { onOpenTool: (id: string) => void }) 
     };
     void tick();
     void temp();
-    // A lista de inicialização confere assinaturas (alguns segundos): lida uma vez por sessão; F5 atualiza.
+    // A lista de inicialização confere assinaturas (alguns segundos): lida uma vez por sessão; C5 atualiza.
     if (readSessionState<number | null>(STARTUP_COUNT_KEY, null) === null)
       void listStartup().then((r) => {
         if (r.status !== "ok") return;
@@ -104,7 +104,7 @@ export function LivePanel({ onOpenTool }: { onOpenTool: (id: string) => void }) 
         <dd>{live?.processes ?? "—"}</dd>
         <dt>Inicialização</dt>
         <dd>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => onOpenTool("desempenho-inicializacao")} title="Abrir a Otimização de Inicialização (F5)">
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => onOpenTool("desempenho-inicializacao")} title="Abrir a Otimização de Inicialização (C5)">
             {startup === null ? "—" : `${startup} ativos`}
           </button>
         </dd>

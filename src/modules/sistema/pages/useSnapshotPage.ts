@@ -5,7 +5,7 @@ import { defaultProviderId, PROVIDERS, type ProviderId } from "../../../core/ser
 import { useSystemSnapshot } from "../../../core/services/system/useSystemSnapshot";
 
 /**
- * Estado comum às telas que exibem dados do sistema (B1, C1, D8): provedor, demonstração e coleta.
+ * Estado comum às telas que exibem dados do sistema (B1): provedor, demonstração e coleta.
  * `subject` nomeia a leitura nas mensagens do console.
  */
 export function useSnapshotPage(subject?: string) {

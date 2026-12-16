@@ -1,9 +1,9 @@
-//! F6 — análise dos serviços do Windows.
+//! C6 — análise dos serviços do Windows.
 //!
 //! Cada serviço recebe uma categoria por um catálogo FIXO (essenciais, segurança, rede, corporativos,
 //! opcionais e outros). Só os da categoria "opcionais" podem ter o tipo de inicialização alterado, um por
 //! vez, com confirmação na interface; nada é desativado automaticamente. O tipo anterior vai para o
-//! histórico antes da alteração (restauração pela tela F9). Serviços de terceiros (fora da pasta do
+//! histórico antes da alteração (restauração pela tela C9). Serviços de terceiros (fora da pasta do
 //! Windows) ficam em "corporativos": podem ser ERP, VPN, impressão ou suporte remoto e não são alterados.
 
 use super::history::{self, Change};
@@ -232,7 +232,7 @@ pub async fn perf_service_set(app: AppHandle, name: String, start: String) -> Re
         c.revertable = true;
         history::record(c)?;
         apply_start(&s.name, start)?;
-        let _ = emit_log(&app, LogLevel::Success, format!("[F6] {}: {} → {} (vale a partir da próxima inicialização).", s.display_name, start_label(s.start), start_label(start)), Some(OP_SERVICES));
+        let _ = emit_log(&app, LogLevel::Success, format!("[C6] {}: {} → {} (vale a partir da próxima inicialização).", s.display_name, start_label(s.start), start_label(start)), Some(OP_SERVICES));
         scan()
     })
     .await

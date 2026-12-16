@@ -1,4 +1,4 @@
-//! C1 — Limpeza de arquivos por script (`limpeza.bat`, embutido no app).
+//! C10 — Limpeza de arquivos por script (`limpeza.bat`, embutido no app).
 //!
 //! O script é fixo (nenhum dado da interface entra nele): é gravado em um arquivo temporário e executado em
 //! uma janela de console própria, para o usuário acompanhar o progresso. O app espera o script terminar.
@@ -37,13 +37,13 @@ fn run_script() -> Result<i32, String> {
 /// Executa o script de limpeza e espera o fim (o usuário fecha a janela com uma tecla).
 #[tauri::command]
 pub async fn run_cleanup_script(app: AppHandle) -> Result<(), OpError> {
-    let _ = emit_log(&app, LogLevel::Info, "[C1] Script de limpeza iniciado.".to_string(), Some(OPERATION));
+    let _ = emit_log(&app, LogLevel::Info, "[C10] Script de limpeza iniciado.".to_string(), Some(OPERATION));
     let code = tauri::async_runtime::spawn_blocking(run_script)
         .await
         .map_err(|e| op_error("FAILED", format!("Falha ao executar o script: {e}")))?
         .map_err(|m| op_error("FAILED", m))?;
     let level = if code == 0 { LogLevel::Success } else { LogLevel::Warning };
-    let _ = emit_log(&app, level, format!("[C1] Script de limpeza finalizado (código {code})."), Some(OPERATION));
+    let _ = emit_log(&app, level, format!("[C10] Script de limpeza finalizado (código {code})."), Some(OPERATION));
     Ok(())
 }
 

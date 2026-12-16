@@ -110,7 +110,7 @@ export const parseTemperatures = guard((v): Temperatures => {
 export const readLive = () => call("perf_live", undefined, parseLive, "a leitura do painel");
 export const readTemperatures = () => call("perf_temperatures", undefined, parseTemperatures, "a leitura de temperatura");
 
-/* ---------- F1 Diagnóstico ---------- */
+/* ---------- C1 Diagnóstico ---------- */
 
 export type Rating = "excelente" | "bom" | "atencao" | "critico";
 export type FindingLevel = "ok" | "atencao" | "critico";
@@ -283,7 +283,7 @@ export const parsePendingUpdates = guard((v): PendingUpdates => {
 export const runDiagnosis = () => call("perf_diagnose", undefined, parseDiagnosis, "o diagnóstico");
 export const readPendingUpdates = () => call("perf_pending_updates", undefined, parsePendingUpdates, "a lista de atualizações");
 
-/* ---------- F2/F3 Otimização ---------- */
+/* ---------- C2/C3 Otimização ---------- */
 
 export type StepStatus = "ok" | "aviso" | "ignorado" | "erro" | "cancelado";
 export type Profile = "equilibrado" | "alto-desempenho" | "personalizado";
@@ -347,7 +347,7 @@ export async function listenProgress(onProgress: (p: Progress) => void): Promise
   });
 }
 
-/* ---------- F4 Limpeza e armazenamento ---------- */
+/* ---------- C4 Limpeza e armazenamento ---------- */
 
 export type CategoryStatus = "ok" | "missing" | "denied" | "partial";
 export type CleanStatus = "ok" | "missing" | "admin-required" | "service-error" | "cancelled";
@@ -459,7 +459,7 @@ export const parseDrives = guard((v): DriveOptimization[] => {
 export const listDrives = () => call("list_optimization", undefined, parseDrives, "a leitura das unidades");
 export const optimizeDrives = (drives: string[]) => call("run_optimization", { drives }, parseDrives, "o resultado da otimização das unidades");
 
-/* ---------- F5 Inicialização ---------- */
+/* ---------- C5 Inicialização ---------- */
 
 export type Impact = "alto" | "medio" | "baixo" | "nenhum";
 
@@ -525,7 +525,7 @@ export const listStartup = () => call("perf_startup_list", undefined, parseStart
 export const setStartup = (id: string, enabled: boolean) => call("perf_startup_set", { id, enabled }, parseStartup, "a lista de inicialização");
 export const openStartupLocation = (id: string) => call("perf_startup_open", { id }, guard(str), "o caminho aberto");
 
-/* ---------- F6 Serviços ---------- */
+/* ---------- C6 Serviços ---------- */
 
 export type ServiceCategory = "essenciais" | "seguranca" | "rede" | "corporativos" | "opcionais" | "outros";
 export type StartType = "auto" | "delayed-auto" | "demand" | "disabled" | "unknown";
@@ -569,7 +569,7 @@ export const parseServices = guard((v): ServiceInfo[] =>
 export const listServices = () => call("perf_services_list", undefined, parseServices, "a lista de serviços");
 export const setServiceStart = (name: string, start: Exclude<StartType, "unknown">) => call("perf_service_set", { name, start }, parseServices, "a lista de serviços");
 
-/* ---------- F7 Rede ---------- */
+/* ---------- C7 Rede ---------- */
 
 export type NetTool = "ipconfig" | "flushdns" | "ping" | "tracert" | "pathping" | "nslookup" | "testnet";
 export const NET_TOOLS: readonly NetTool[] = ["ipconfig", "flushdns", "ping", "tracert", "pathping", "nslookup", "testnet"];
@@ -658,7 +658,7 @@ export const runNetTool = (tool: NetTool, target: string | null) => call("perf_n
 export const cancelNetTool = () => fire("perf_net_cancel");
 export const testQuality = () => call("perf_net_quality", undefined, parseQuality, "o teste de conexão");
 
-/* ---------- F9 Histórico e restauração ---------- */
+/* ---------- C9 Histórico e restauração ---------- */
 
 export interface Change {
   id: string;
@@ -732,7 +732,7 @@ export const listRestorePoints = () =>
   );
 export const openSystemRestore = () => call("perf_open_system_restore", undefined, () => true, "a abertura da Restauração do Sistema");
 
-/* ---------- F8 Relatório ---------- */
+/* ---------- C8 Relatório ---------- */
 
 export interface SavedReport {
   txtPath: string;

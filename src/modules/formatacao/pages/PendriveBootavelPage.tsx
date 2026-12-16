@@ -52,7 +52,7 @@ type ListState =
 type TrackingNotice = { level: "info" | "warn"; text: string } | null;
 
 /**
- * D2 — Pendrive Bootável: o app identifica a ISO e o pendrive (somente leitura) e abre o Rufus para a gravação.
+ * A5 — Pendrive Bootável: o app identifica a ISO e o pendrive (somente leitura) e abre o Rufus para a gravação.
  * O app nunca formata nem grava dispositivos: quem grava é o técnico, dentro do Rufus.
  */
 export function PendriveBootavelPage() {

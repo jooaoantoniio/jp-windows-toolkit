@@ -1,4 +1,4 @@
-/** C2 — formatos recebidos do backend (ver `src-tauri/src/bitlocker/mod.rs`). Nunca há senhas nem chaves. */
+/** A3 — formatos recebidos do backend (ver `src-tauri/src/bitlocker/mod.rs`). Nunca há senhas nem chaves. */
 
 export type Protection = "on" | "off" | "unknown";
 export type Conversion = "decrypted" | "encrypted" | "encrypting" | "decrypting" | "encrypting-paused" | "decrypting-paused" | "unknown";

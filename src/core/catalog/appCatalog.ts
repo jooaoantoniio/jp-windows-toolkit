@@ -1,5 +1,5 @@
-import { validateHttpsUrl } from "../../../core/lib/validation/officialSource";
-import type { ValidationResult } from "../../../core/lib/validation/types";
+import { validateHttpsUrl } from "../lib/validation/officialSource";
+import type { ValidationResult } from "../lib/validation/types";
 
 /** Programa de terceiros. O JP Windows Toolkit só aponta para a página oficial; não hospeda nem baixa nada. */
 export interface ThirdPartyApp {

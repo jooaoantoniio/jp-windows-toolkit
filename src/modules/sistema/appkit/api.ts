@@ -1,4 +1,4 @@
-/** D3 — chamadas ao backend (localizar e abrir o HWMonitor). No navegador, nada é executado. */
+/** B9 — chamadas ao backend (localizar e abrir o HWMonitor). No navegador, nada é executado. */
 import { detectRuntime } from "../../../core/lib/runtime";
 
 export type AppLocation = "program-files" | "app-downloads" | "downloads";

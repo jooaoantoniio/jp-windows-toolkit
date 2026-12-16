@@ -8,7 +8,7 @@ import type { ApiResult } from "./api";
 import { usageTone } from "./view";
 import "./desempenho.css";
 
-/** Quantidade de programas ativos na inicialização (painel lateral), atualizada pela tela F5. */
+/** Quantidade de programas ativos na inicialização (painel lateral), atualizada pela tela C5. */
 export const STARTUP_COUNT_KEY = "desempenho:startup-count";
 
 /** Elevação do app (lida pelo resumo do sistema): "admin" | "user" | "checking" | "unknown". */

@@ -1,8 +1,8 @@
-//! F2/F3 — otimização por perfil (Equilibrado, Alto Desempenho) ou personalizada (passos escolhidos).
+//! C2/C3 — otimização por perfil (Equilibrado, Alto Desempenho) ou personalizada (passos escolhidos).
 //!
 //! Só passos SEGUROS, de uma lista fixa:
 //! - ponto de restauração (se a Restauração do Sistema estiver desligada, avisa e segue);
-//! - limpezas (as mesmas da C1: temporários, miniaturas, shaders, relatórios de erro, logs com mais de 30 dias);
+//! - limpezas (as mesmas da C4: temporários, miniaturas, shaders, relatórios de erro, logs com mais de 30 dias);
 //! - Lixeira SÓ com autorização explícita (`authorize_recycle`);
 //! - plano de energia (o anterior vai para o histórico; Alto Desempenho só em computador sem bateria);
 //! - TRIM em SSD (nunca desfragmentação em SSD); desfragmentação de HD só no modo personalizado;
@@ -387,7 +387,7 @@ pub async fn perf_optimize(app: AppHandle, profile: String, steps: Vec<String>, 
     let result = blocking(move || {
         let st = handle.state::<OptimizeState>();
         let started = super::now_ms();
-        let _ = emit_log(&handle, LogLevel::Info, format!("[F2] Otimização '{}' iniciada: {} passo(s).", profile2, ids.len()), Some(OP_OPTIMIZE));
+        let _ = emit_log(&handle, LogLevel::Info, format!("[C2] Otimização '{}' iniciada: {} passo(s).", profile2, ids.len()), Some(OP_OPTIMIZE));
         let mut out = Vec::new();
         for (i, &id) in ids.iter().enumerate() {
             if st.cancel.load(Ordering::SeqCst) {
@@ -395,16 +395,16 @@ pub async fn perf_optimize(app: AppHandle, profile: String, steps: Vec<String>, 
                 continue;
             }
             let _ = handle.emit(PROGRESS_EVENT, Progress { percent: (i * 100 / ids.len()) as u32, stage: label(id).to_string() });
-            let _ = emit_log(&handle, LogLevel::Info, format!("[F2] {}…", label(id)), Some(OP_OPTIMIZE));
+            let _ = emit_log(&handle, LogLevel::Info, format!("[C2] {}…", label(id)), Some(OP_OPTIMIZE));
             let r = run_step(&handle, id, &st.cancel);
             let level = match r.status {
                 "ok" => LogLevel::Success,
                 "erro" => LogLevel::Error,
                 _ => LogLevel::Warning,
             };
-            let _ = emit_log(&handle, level, format!("[F2] {}: {}", r.label, r.message), Some(OP_OPTIMIZE));
+            let _ = emit_log(&handle, level, format!("[C2] {}: {}", r.label, r.message), Some(OP_OPTIMIZE));
             for d in r.details.iter().take(10) {
-                let _ = emit_log(&handle, LogLevel::Info, format!("[F2]   {d}"), Some(OP_OPTIMIZE));
+                let _ = emit_log(&handle, LogLevel::Info, format!("[C2]   {d}"), Some(OP_OPTIMIZE));
             }
             out.push(r);
         }
@@ -420,7 +420,7 @@ pub async fn perf_optimize(app: AppHandle, profile: String, steps: Vec<String>, 
     app.state::<CleanupState>().running.store(false, Ordering::SeqCst);
     app.state::<OptimizeState>().running.store(false, Ordering::SeqCst);
     let r = result?;
-    let _ = emit_log(&app, if r.cancelled { LogLevel::Warning } else { LogLevel::Success }, format!("[F2] Otimização {}: {} liberado(s).", if r.cancelled { "cancelada" } else { "concluída" }, fmt_bytes(r.freed_bytes)), Some(OP_OPTIMIZE));
+    let _ = emit_log(&app, if r.cancelled { LogLevel::Warning } else { LogLevel::Success }, format!("[C2] Otimização {}: {} liberado(s).", if r.cancelled { "cancelada" } else { "concluída" }, fmt_bytes(r.freed_bytes)), Some(OP_OPTIMIZE));
     Ok(r)
 }
 

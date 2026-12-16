@@ -1,7 +1,7 @@
-// C3 — AnyDesk: validação da resposta do download, link oficial e garantias de segurança do código.
+// B10 — AnyDesk: validação da resposta do download, link oficial e garantias de segurança do código.
 import { readFileSync } from "node:fs";
-import { parseDownload } from "../src/modules/manutencao/anydesk/api";
-import { ANYDESK_PAGE, ANYDESK_SIGNER, INSTALL_STEPS, validateAnydeskLink } from "../src/modules/manutencao/data/anydesk";
+import { parseDownload } from "../src/modules/sistema/anydesk/api";
+import { ANYDESK_PAGE, ANYDESK_SIGNER, INSTALL_STEPS, validateAnydeskLink } from "../src/modules/sistema/data/anydesk";
 import { MAINTENANCE_TOOL_SPECS } from "../src/core/catalog/maintenanceActions";
 
 let fail = 0;
@@ -39,10 +39,10 @@ check("arquivo inválido é descartado (remove o temporário)", shared.includes(
 check("comandos não recebem endereço nem caminho da interface", /fn download_anydesk\(app: AppHandle, state/.test(code) && /fn open_anydesk_folder\(app: AppHandle\)/.test(code));
 check("o destino vem do perfil do usuário (Downloads)", shared.includes("USERPROFILE") && shared.includes('"Downloads"'));
 check("não toca em senhas nem configuração do AnyDesk", !/password|senha|system\.conf|AppData|ad\.anynet/i.test(code));
-check("a interface só chama o download e abrir pasta", /invoke<unknown>\("download_anydesk"\)/.test(read("src/modules/manutencao/anydesk/api.ts")) && /invoke<unknown>\("open_anydesk_folder"\)/.test(read("src/modules/manutencao/anydesk/api.ts")));
+check("a interface só chama o download e abrir pasta", /invoke<unknown>\("download_anydesk"\)/.test(read("src/modules/sistema/anydesk/api.ts")) && /invoke<unknown>\("open_anydesk_folder"\)/.test(read("src/modules/sistema/anydesk/api.ts")));
 
 // Interface e especificação
-const page = read("src/modules/manutencao/pages/AnydeskPage.tsx");
+const page = read("src/modules/sistema/pages/AnydeskPage.tsx");
 check("não há campo para digitar senha", !/<input/i.test(page));
 check("painel \"Como instalar e usar\" com o passo a passo do instalador", page.includes("INSTALL_STEPS") && INSTALL_STEPS.length === 8 && INSTALL_STEPS[0].title === "Abra o instalador do AnyDesk." && INSTALL_STEPS[7].title === "Clique em Aceitar & Instalar.");
 check("atualizações automáticas desabilitadas e impressora/beta desmarcadas", INSTALL_STEPS[4].lines?.includes("✅ Desabilitar as atualizações automáticas") === true && INSTALL_STEPS.some((s) => /impressora AnyDesk, deixe desmarcado/.test(s.title)) && INSTALL_STEPS.some((s) => /Versão beta, deixe desmarcado/.test(s.title)));

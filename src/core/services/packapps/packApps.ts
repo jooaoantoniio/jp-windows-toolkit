@@ -1,7 +1,7 @@
-import type { ProgramInfo } from "../../../core/services/programs/types";
+import type { ProgramInfo } from "../programs/types";
 
 /**
- * D1 — Pack Apps: programa do catálogo (`appCatalog.ts`) → pacote do winget. A lista é fixa e igual à do backend
+ * A7 — Pack Apps: programa do catálogo (`appCatalog.ts`) → pacote do winget. A lista é fixa e igual à do backend
  * (`PACKAGES` em `src-tauri/src/packapps/mod.rs`, conferida por `tests/pack-apps-d1.test.ts`).
  */
 export const PACK_APPS: { appId: string; wingetId: string }[] = [
@@ -12,7 +12,7 @@ export const PACK_APPS: { appId: string; wingetId: string }[] = [
 ];
 
 /**
- * Todos os pacotes que o backend aceita instalar pelo winget: os 4 do D1, o Rufus (tela do D2, Pendrive Bootável) e o HWMonitor (tela do D3), instalados só pelas telas deles.
+ * Todos os pacotes que o backend aceita instalar pelo winget: os 4 do A7, o Rufus (tela do A5, Pendrive Bootável) e o HWMonitor (tela do B9), instalados só pelas telas deles.
  * Igual a `PACKAGES` em `src-tauri/src/packapps/mod.rs`.
  */
 export const WINGET_PACKAGES: { appId: string; wingetId: string }[] = [...PACK_APPS, { appId: "rufus", wingetId: "Rufus.Rufus" },

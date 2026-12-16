@@ -1,7 +1,7 @@
 // Regressão das correções P1–P7 do relatório de testes manuais.
 import { installStateLabel } from "../src/core/services/apps/labels";
 import { isTextEntry } from "../src/core/lib/dom";
-import { APP_CATALOG, validateAppLink } from "../src/modules/uteis/data/appCatalog";
+import { APP_CATALOG, validateAppLink } from "../src/core/catalog/appCatalog";
 import { readFileSync, existsSync } from "node:fs";
 
 let fail = 0;

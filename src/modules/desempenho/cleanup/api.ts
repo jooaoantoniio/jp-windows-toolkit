@@ -1,6 +1,6 @@
 /**
- * C1 — chamada ao backend: só o script de limpeza (`limpeza.bat`). No navegador, nada é executado.
- * A limpeza por categoria e a otimização das unidades são da F4 (ver `src/modules/desempenho/api.ts`).
+ * C10 — chamada ao backend: só o script de limpeza (`limpeza.bat`). No navegador, nada é executado.
+ * A limpeza por categoria e a otimização das unidades são da C4 (ver `src/modules/desempenho/api.ts`).
  */
 import { detectRuntime } from "../../../core/lib/runtime";
 

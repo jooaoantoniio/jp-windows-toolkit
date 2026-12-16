@@ -6,7 +6,7 @@
 //! - `get_system_snapshot`: leitura do computador para a aba B (leitura);
 //! - `open_official_link`: abre no navegador padrão a página oficial de um
 //!   programa da aba D, a partir de um identificador da lista fixa;
-//! - `select_iso` / `clear_iso` / `list_media_candidates`: D2 (Pendrive Bootável),
+//! - `select_iso` / `clear_iso` / `list_media_candidates`: A5 (Pendrive Bootável),
 //!   identifica a ISO e os discos (somente leitura; a gravação é feita no Rufus);
 //! - `check_driver_backup` / `pick_backup_folder` / `export_drivers` /
 //!   `open_driver_backup_folder`: A2, exportação dos drivers de terceiros com
@@ -14,11 +14,11 @@
 //! - `list_devices`: B2, inventário PnP de dispositivos e drivers (leitura);
 //! - `open_activation_settings` / `try_online_activation`: B4 (Licença e Ativação), ativação SOMENTE oficial
 //!   (Configurações > Ativação e `slmgr /ato`; nunca instala chave nem usa KMS);
-//! - `download_anydesk` / `open_anydesk_folder`: C2, baixa o instalador OFICIAL do AnyDesk e confere a
+//! - `download_anydesk` / `open_anydesk_folder`: B10, baixa o instalador OFICIAL do AnyDesk e confere a
 //!   assinatura (não executa nem instala nada);
 //! - `open_embedded_program`: AnyDesk e 3DP Chip INCLUÍDOS no app (sem download nem pasta): grava a cópia,
 //!   confere a assinatura digital e abre o programa;
-//! - `install_pack` / `cancel_pack_install`: D1, instala programas fixos pelo winget (administrador,
+//! - `install_pack` / `cancel_pack_install`: A7, instala programas fixos pelo winget (administrador,
 //!   confirmação e um por vez); `download_pack_installer` / `run_pack_installer`: instalador oficial do
 //!   fabricante (só CCleaner) com assinatura conferida, quando o winget recusa por hash;
 //! - `restart_pc` / `cancel_restart`: botão Reiniciar PC, agenda o reinício em 30 s (shutdown /r, sem /f) e
@@ -27,11 +27,11 @@
 //! - `generate_battery_report`: B8, relatório oficial de bateria do Windows (powercfg) na pasta escolhida;
 //! - `list_network_drivers` / `export_network_drivers`: A2 (modo só rede), copia o driver de rede (pnputil /export-driver,
 //!   administrador) para uma subpasta nova do destino; nada é removido ou instalado;
-//! - `check_app` / `launch_app`: D3 (HWMonitor), localiza o programa, confere a
+//! - `check_app` / `launch_app`: B9 (HWMonitor), localiza o programa, confere a
 //!   assinatura do fabricante e o abre (sem argumentos);
-//! - `check_rufus` / `launch_rufus`: D2 (Pendrive Bootável), localiza o Rufus, confere a assinatura de "Akeo Consulting" e o
+//! - `check_rufus` / `launch_rufus`: A5 (Pendrive Bootável), localiza o Rufus, confere a assinatura de "Akeo Consulting" e o
 //!   abre (o app nunca grava nem formata pendrives);
-//! - `analyze_cleanup`: C1, tamanho das categorias de limpeza (somente leitura;
+//! - `analyze_cleanup`: C4, tamanho das categorias de limpeza (somente leitura;
 //!   nenhum arquivo é apagado);
 //! - `scan_user_folders` / `check_user_backup` / `export_user_backup` /
 //!   `cancel_user_backup` / `open_user_backup_folder`: A1, CÓPIA das pastas do

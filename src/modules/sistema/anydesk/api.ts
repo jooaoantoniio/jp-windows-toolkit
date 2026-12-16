@@ -1,4 +1,4 @@
-/** C3 — chamadas ao backend (download do instalador oficial do AnyDesk). No navegador, nada é executado. */
+/** B10 — chamadas ao backend (download do instalador oficial do AnyDesk). No navegador, nada é executado. */
 import { ANYDESK_SIGNER } from "../data/anydesk";
 import { detectRuntime } from "../../../core/lib/runtime";
 

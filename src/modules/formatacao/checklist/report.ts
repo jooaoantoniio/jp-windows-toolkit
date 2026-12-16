@@ -28,7 +28,7 @@ export function buildEquipmentReport(r: ReportInput): string {
   for (const c of r.chips) lines.push(`- ${c.label}: ${chipText(c)}`);
 
   const done = r.items.filter((i) => i.status !== "pending").length;
-  lines.push("", `CHECKLIST PRÉ-FORMATAÇÃO (${done} de ${r.items.length})`);
+  lines.push("", `CHECKLIST DA FORMATAÇÃO (${done} de ${r.items.length})`);
   for (const i of r.items) lines.push(`[${i.status === "pending" ? " " : "x"}] ${i.def.label} — ${STATUS_TEXT[i.status]}`);
 
   lines.push("", "PROGRAMAS INSTALADOS");

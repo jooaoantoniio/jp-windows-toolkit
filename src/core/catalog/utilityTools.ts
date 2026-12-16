@@ -27,7 +27,7 @@ export interface UtilityToolSpec {
   description: string;
   requirements: string[];
   warnings: UtilityWarning[];
-  /** Programas do catálogo (modules/uteis/data/appCatalog.ts) envolvidos. Vazio para recursos do Windows. */
+  /** Programas do catálogo (core/catalog/appCatalog.ts) envolvidos. Vazio para recursos do Windows. */
   apps: string[];
   safetyRules: string[];
   neverDoes: string[];
@@ -63,7 +63,7 @@ export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
     id: "pendrive-bootavel",
     kind: "programa",
     description: "Criar pendrive bootável a partir de uma imagem ISO oficial. O app identifica a ISO e o pendrive e abre o Rufus; a gravação é feita por você, dentro dele.",
-    requirements: ["Pendrive de 8 GB ou mais.", "Imagem ISO oficial (ver A1 Baixar ISOs).", "Backup do conteúdo do pendrive.", "App aberto como administrador para instalar o Rufus pelo winget (abrir já é permitido)."],
+    requirements: ["Pendrive de 8 GB ou mais.", "Imagem ISO oficial (ver A4 Baixar ISOs).", "Backup do conteúdo do pendrive.", "App aberto como administrador para instalar o Rufus pelo winget (abrir já é permitido)."],
     warnings: [],
     apps: ["rufus"],
     safetyRules: [
@@ -136,7 +136,7 @@ export const UTILITY_TOOLS: Record<string, UtilityToolSpec> = {
     requirements: [
       "Pendrive ou disco externo como destino (não use a unidade que será formatada).",
       "Administrador para exportar pacotes de driver.",
-      "Para o backup de todos os drivers, use A4 Backup Drivers.",
+      "Para o backup de todos os drivers, use A2 Backup Drivers.",
     ],
     warnings: [
       {

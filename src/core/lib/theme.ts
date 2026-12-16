@@ -1,4 +1,7 @@
-/** Tema claro/escuro: guardado no navegador do app e aplicado como data-theme no <html>. */
+/**
+ * Tema claro/escuro: guardado no navegador do app e aplicado como data-theme no <html>.
+ * Padrão: escuro (Dark Professional). O claro vale só quando o usuário o escolheu no botão da barra superior.
+ */
 import { useCallback, useState } from "react";
 
 export type Theme = "light" | "dark";
@@ -7,9 +10,9 @@ const KEY = "jp-theme";
 
 export function readTheme(): Theme {
   try {
-    return localStorage.getItem(KEY) === "dark" ? "dark" : "light";
+    return localStorage.getItem(KEY) === "light" ? "light" : "dark";
   } catch {
-    return "light";
+    return "dark";
   }
 }
 
@@ -18,7 +21,7 @@ export function applyTheme(theme: Theme) {
 }
 
 export function useTheme(): [Theme, () => void] {
-  const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme === "dark" ? "dark" : "light"));
+  const [theme, setTheme] = useState<Theme>(() => (typeof document !== "undefined" && document.documentElement.dataset.theme === "light" ? "light" : "dark"));
   const toggle = useCallback(() => {
     const next: Theme = theme === "dark" ? "light" : "dark";
     applyTheme(next);

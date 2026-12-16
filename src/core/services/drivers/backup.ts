@@ -34,7 +34,7 @@ export function driverBackupOperation(
 ): OperationDefinition<ExportResult> {
   return {
     id: "backup-drivers",
-    code: "A4",
+    code: "A2",
     title: "Backup de Drivers",
     requiresAdmin: "sim",
     // Interromper o DISM deixaria um backup incompleto: sem cancelamento, e a exportação

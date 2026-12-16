@@ -1,8 +1,8 @@
 // Abertura de links no desktop (plugin opener via comando Rust com lista fixa).
 import { readFileSync } from "node:fs";
-import { APP_CATALOG, validateAppLink } from "../src/modules/uteis/data/appCatalog";
-import { ANYDESK_PAGE, validateAnydeskLink } from "../src/modules/manutencao/data/anydesk";
-import { DRIVER_VENDORS, validateDriverLink } from "../src/modules/manutencao/data/driverSources";
+import { APP_CATALOG, validateAppLink } from "../src/core/catalog/appCatalog";
+import { ANYDESK_PAGE, validateAnydeskLink } from "../src/modules/sistema/data/anydesk";
+import { DRIVER_VENDORS, validateDriverLink } from "../src/modules/formatacao/data/driverSources";
 import { SECTIONS } from "../src/core/registry";
 import { UTILITY_TOOLS } from "../src/core/catalog/utilityTools";
 import { WINDOWS_ISO_SOURCES } from "../src/modules/formatacao/data/windowsIsos";
@@ -60,10 +60,10 @@ check("Rust abre sempre no navegador padrão (with = None)", /open_url\(url, Non
 console.log("--- Escopo: aba D e A1 ---");
 const isos = read("src/modules/formatacao/pages/BaixarIsosPage.tsx");
 check("A1 usa desktopLinkId = id da fonte (habilitado nesta etapa)", /desktopLinkId=\{source\.id\}/.test(isos));
-for (const f of ["uteis/pages/PendriveBootavelPage", "formatacao/pages/BackupDriversPage", "formatacao/pages/BackupUsuarioPage", "sistema/pages/SaudeHdPage"]) {
+for (const f of ["formatacao/pages/PendriveBootavelPage", "formatacao/pages/BackupDriversPage", "formatacao/pages/BackupUsuarioPage", "sistema/pages/SaudeHdPage"]) {
   check(`${f} não abre links externos`, !read(`src/modules/${f}.tsx`).includes("ExternalLinkActions"));
 }
-check("telas da aba D (Pack Apps, Rufus do Pendrive Bootável e programas) usam desktopLinkId", ["PackAppsPage", "RufusPanel", "ProgramPage"].every((f) => read(`src/modules/uteis/pages/${f}.tsx`).includes("desktopLinkId={app.id}")));
+check("telas de programas (Pack Apps, Rufus do Pendrive Bootável e HWMonitor) usam desktopLinkId", ["formatacao/pages/PackAppsPage", "formatacao/pages/RufusPanel", "sistema/pages/ProgramPage"].every((f) => read(`src/modules/${f}.tsx`).includes("desktopLinkId={app.id}")));
 check("interface envia só o identificador ao comando", /invoke<string>\("open_official_link", \{ id: desktopLinkId \}\)/.test(read("src/core/launchers/externalLinks.ts")));
 
 console.log("--- Disponibilidade do botão ---");
@@ -79,8 +79,7 @@ for (const bad of ["file:///C:/Windows/System32/cmd.exe", "javascript:alert(1)",
   check(`recusado antes do backend: ${bad}`, !r.ok && r.code === "INVALID_TARGET");
 }
 
-const d = SECTIONS.find((s) => s.id === "uteis")!;
-check("aba D tem 4 cartões (o CCleaner fica dentro do Pack Apps)", d.features.length === 4 && !d.features.some((f) => f.id === "ccleaner"));
+check("o CCleaner não tem cartão próprio (fica dentro do Pack Apps)", !SECTIONS.some((s) => s.features.some((f) => f.id === "ccleaner")));
 
 console.log(fail === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${fail} FALHA(S)`);
 process.exit(fail ? 1 : 0);

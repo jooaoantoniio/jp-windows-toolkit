@@ -8,7 +8,6 @@ import { TopBar } from "./components/layout/TopBar";
 import { useOnline } from "./lib/online";
 import { privilegeState } from "./summary/privilege";
 import { findFeature, resolveFeature } from "./registry/shortcuts";
-import { MachineSummaryBar } from "./summary/MachineSummaryBar";
 import { SummaryContext } from "./summary/SummaryContext";
 import { useMachineSummary } from "./summary/useMachineSummary";
 import { ALL_SECTIONS, EDITION, FEATURE_PAGES, MODULES, SECTIONS } from "./registry";
@@ -250,15 +249,13 @@ export default function App() {
           activeId={activeId}
           privilege={privilegeState(summary.sources.snapshot)}
           online={online}
-          version={APP_VERSION}
-          edition={EDITION}
           onSelect={(id) => selectSection(id, "menu")}
           onRestartClick={() => void handleRestart()}
           restartSeconds={restartLeft}
+          machine={summary.sources}
         />
       }
-      topbar={<TopBar section={activeSection} feature={openFeature} sections={SECTIONS} onPickTool={pickTool} />}
-      summary={<MachineSummaryBar sources={summary.sources} onReload={summary.reload} />}
+      topbar={<TopBar sections={SECTIONS} onPickTool={pickTool} edition={EDITION} />}
       overlay={
         <>
           <Toast toast={toast} onClose={closeToast} />

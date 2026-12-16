@@ -1,4 +1,4 @@
-//! D2 (Pendrive Bootável) — Rufus: localiza o Rufus, confere a assinatura digital e o abre. O app NÃO grava pendrives.
+//! A5 (Pendrive Bootável) — Rufus: localiza o Rufus, confere a assinatura digital e o abre. O app NÃO grava pendrives.
 //!
 //! - O Rufus é procurado só em locais fixos (pacote do winget, a pasta de downloads do app e a pasta
 //!   Downloads do usuário); a interface não envia caminho nenhum.
@@ -6,7 +6,7 @@
 //!   Rufus). Um arquivo com outro nome, sem assinatura ou adulterado nunca é aberto.
 //! - Escolher o pendrive e gravar é feito pelo técnico, dentro do próprio Rufus: o app nunca escolhe,
 //!   formata ou grava dispositivos.
-//! - Para instalar o Rufus (quando não existe), a interface usa o mesmo caminho do D1 (winget).
+//! - Para instalar o Rufus (quando não existe), a interface usa o mesmo caminho do A7 (winget).
 
 use crate::drivers::OpError;
 use crate::logging::{emit_log, LogLevel};
@@ -122,7 +122,7 @@ pub async fn launch_rufus(app: AppHandle) -> Result<RufusCheck, OpError> {
         cmd.current_dir(dir);
     }
     cmd.spawn().map_err(|e| op_error("LAUNCH_FAILED", format!("Não foi possível abrir o Rufus: {e}"), true))?;
-    let _ = emit_log(&app, LogLevel::Info, format!("[D2] Rufus aberto ({}). A escolha do pendrive é feita dentro do Rufus.", check.version.as_deref().unwrap_or("versão não informada")), Some("rufus"));
+    let _ = emit_log(&app, LogLevel::Info, format!("[A5] Rufus aberto ({}). A escolha do pendrive é feita dentro do Rufus.", check.version.as_deref().unwrap_or("versão não informada")), Some("rufus"));
     Ok(check)
 }
 

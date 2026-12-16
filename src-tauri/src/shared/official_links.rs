@@ -33,7 +33,7 @@ pub const OFFICIAL_LINKS: &[(&str, &str)] = &[
     ("drv-hp", "https://support.hp.com/br-pt/drivers"),
     ("drv-lenovo", "https://support.lenovo.com/br/pt"),
     ("drv-asus", "https://www.asus.com/br/support/download-center/"),
-    // C3 — página oficial de download do AnyDesk (alternativa ao download feito pelo app).
+    // B10 — página oficial de download do AnyDesk (alternativa ao download feito pelo app).
     ("anydesk-site", "https://anydesk.com/pt/downloads/windows"),
 ];
 

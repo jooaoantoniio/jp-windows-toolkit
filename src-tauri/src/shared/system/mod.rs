@@ -8,7 +8,7 @@
 
 // `disks`, `parse`, `volumes` e `win` também são usados pela A2 (crate::media).
 pub(crate) mod disks;
-mod hardware;
+pub(crate) mod hardware;
 pub(crate) mod identity;
 mod network;
 pub(crate) mod parse;

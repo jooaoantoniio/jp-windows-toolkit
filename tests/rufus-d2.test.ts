@@ -1,8 +1,8 @@
-// D2 — Pendrive Bootável (Rufus): validação da resposta do backend e garantias de segurança (abrir só com assinatura válida; nunca gravar dispositivos).
+// A5 — Pendrive Bootável (Rufus): validação da resposta do backend e garantias de segurança (abrir só com assinatura válida; nunca gravar dispositivos).
 import { readFileSync } from "node:fs";
-import { APP_CATALOG } from "../src/modules/uteis/data/appCatalog";
+import { APP_CATALOG } from "../src/core/catalog/appCatalog";
 import { UTILITY_TOOLS } from "../src/core/catalog/utilityTools";
-import { parseRufusCheck } from "../src/modules/uteis/rufus/api";
+import { parseRufusCheck } from "../src/modules/formatacao/rufus/api";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -29,9 +29,9 @@ check("só abre com assinatura confiável", code.includes("if !check.trusted") &
 check("uma única chamada de processo (abrir o Rufus)", (code.match(/Command::new/g) ?? []).length === 1);
 check("o app não formata nem grava dispositivos", !/Format-Volume|diskpart|Clear-Disk|DeviceIoControl|PhysicalDrive|fs::write|remove_file/.test(code));
 check("comandos não recebem caminho da interface", /fn check_rufus\(\)/.test(code) && /fn launch_rufus\(app: AppHandle\)/.test(code));
-check("a interface não envia argumentos ao backend", /invoke<unknown>\(command\)/.test(read("src/modules/uteis/rufus/api.ts")));
+check("a interface não envia argumentos ao backend", /invoke<unknown>\(command\)/.test(read("src/modules/formatacao/rufus/api.ts")));
 
-const page = read("src/modules/uteis/pages/RufusPanel.tsx");
+const page = read("src/modules/formatacao/pages/RufusPanel.tsx");
 check("abrir pede confirmação", page.includes('confirm === "open"') && page.includes('setConfirm("open")'));
 check("instalar pede confirmação", page.includes('confirm === "install"') && page.includes('setConfirm("install")'));
 check("a tela avisa que a gravação apaga o pendrive", /APAGA/.test(page) || /APAGADO/.test(page));

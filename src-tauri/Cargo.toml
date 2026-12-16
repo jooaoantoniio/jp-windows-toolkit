@@ -64,4 +64,7 @@ windows-sys = { version = "0.61", features = [
   "Win32_NetworkManagement_IpHelper",
   "Win32_NetworkManagement_Ndis",
   "Win32_Networking_WinSock",
+  # F: painel ao vivo do Desempenho (contadores de CPU e disco pelo PDH; contagem de processos).
+  "Win32_System_Performance",
+  "Win32_System_ProcessStatus",
 ] }

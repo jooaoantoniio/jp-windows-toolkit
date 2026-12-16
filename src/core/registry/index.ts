@@ -32,8 +32,29 @@ export function selectModules(all: ModuleDefinition[], list: string | undefined)
   return all.filter((m) => ids.includes(m.id));
 }
 
-/** Módulos exibidos no menu desta edição. */
-export const MODULES: ModuleDefinition[] = selectModules(ALL_MODULES, import.meta.env?.VITE_TOOLKIT_MODULES);
+/**
+ * Cada função aparece uma única vez no menu: um cartão-atalho (`opens`) só é exibido quando o módulo da
+ * ferramenta de origem NÃO está no menu desta edição (ex.: no Formatacao.exe, o atalho para Programas
+ * Instalados, que é de Sistema). No app completo os atalhos somem e fica só o cartão original.
+ */
+export function hideRedundantShortcuts(visible: ModuleDefinition[], all: ModuleDefinition[]): ModuleDefinition[] {
+  const visibleIds = new Set(visible.map((m) => m.id));
+  const homeOf = (featureId: string) => all.find((m) => m.features.some((f) => f.id === featureId && !f.opens))?.id;
+  return visible.map((m) => ({
+    ...m,
+    features: m.features.filter((f) => {
+      if (!f.opens) return true;
+      const home = homeOf(f.opens);
+      return home === undefined || !visibleIds.has(home);
+    }),
+  }));
+}
+
+/** Módulos exibidos no menu desta edição (sem atalhos para ferramentas que já estão no menu). */
+export const MODULES: ModuleDefinition[] = hideRedundantShortcuts(
+  selectModules(ALL_MODULES, import.meta.env?.VITE_TOOLKIT_MODULES),
+  ALL_MODULES,
+);
 
 /** `null` no app completo; nos .exe de um módulo, o nome do(s) módulo(s) (ex.: "Formatação"). */
 export const EDITION: string | null = MODULES.length === ALL_MODULES.length ? null : MODULES.map((m) => m.label).join(" + ");

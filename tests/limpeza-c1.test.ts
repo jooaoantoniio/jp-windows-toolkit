@@ -1,7 +1,8 @@
-// C1 — Limpeza / Otimização (fase de análise): validação da resposta do backend e garantias de somente leitura.
+// Limpeza por categoria e otimização das unidades (backend em manutencao/cleanup, tela C4 — Limpeza de Sistema)
+// e C10 — Limpeza Completa (só o script): validação das respostas, garantias do backend e fim da duplicação.
 import { readFileSync } from "node:fs";
-import { parseCleanupAnalysis } from "../src/modules/manutencao/cleanup/api";
-import { CLEANUP_CATEGORIES } from "../src/modules/manutencao/data/cleanupPlan";
+import { parseAnalysis, parseCleanup, parseDrives } from "../src/modules/desempenho/api";
+import { CLEAN_CATEGORIES } from "../src/modules/desempenho/view";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -9,7 +10,13 @@ const check = (n: string, c: boolean) => {
   console.log(`${c ? "PASS" : "FAIL"}  ${n}`);
 };
 
-const ids = CLEANUP_CATEGORIES.map((c) => c.id);
+const ids = CLEAN_CATEGORIES.map((c) => c.id);
+const parseCleanupAnalysis = (v: unknown, known: readonly string[]) => {
+  const r = parseAnalysis(known)(v);
+  return r ? { categories: r } : null;
+};
+const parseCleanupResult = (v: unknown, known: readonly string[]) => parseCleanup(known)(v);
+const parseOptimization = parseDrives;
 const cat = (id: string, over: object = {}) => ({ id, status: "ok", bytes: 10, files: 2, unreadable: 0, ...over });
 const good = { readAtMs: 1, categories: ids.map((id) => cat(id)) };
 
@@ -24,7 +31,7 @@ check("não-objeto é descartado", parseCleanupAnalysis(null, ids) === null && p
 // O backend lista exatamente as mesmas categorias da interface e nunca altera arquivos.
 const rust = readFileSync("src-tauri/src/modules/manutencao/cleanup/mod.rs", "utf8");
 const code = rust.split("#[cfg(test)]")[0];
-check("backend e interface têm as mesmas categorias", ids.every((id) => code.includes(`"${id}"`)));
+check("backend tem todas as categorias da interface", ids.every((id) => code.includes(`"${id}"`)));
 check("backend não apaga nem altera arquivos", !/remove_file|remove_dir|fs::write|fs::rename|File::create|set_permissions|Command::new/.test(code));
 check("backend não segue links nem junções", code.includes("symlink_metadata") && code.includes("0x400"));
 check("pastas pessoais nunca aparecem na lista", !/Documents|Desktop|Downloads|Pictures|Videos|Music/i.test(code));
@@ -32,7 +39,7 @@ check("pastas pessoais nunca aparecem na lista", !/Documents|Desktop|Downloads|P
 
 // Remoção: só a lista fixa, só o conteúdo, sem seguir links; interface envia apenas ids.
 const clean = readFileSync("src-tauri/src/modules/manutencao/cleanup/clean.rs", "utf8").split("#[cfg(test)]")[0];
-check("remoção valida ids contra a lista fixa", clean.includes("normalize_ids") && clean.includes("CATEGORY_IDS"));
+check("remoção valida ids contra a lista fixa", clean.includes("normalize_ids") && clean.includes("ALL_IDS"));
 check("remoção não segue links nem junções", clean.includes("is_reparse_point") && clean.includes("symlink_metadata"));
 check("remoção não usa remove_dir_all nem comandos externos além do sc.exe", !clean.includes("remove_dir_all") && (clean.match(/Command::new/g) ?? []).length === 1 && clean.includes("sc.exe"));
 check("cache do Windows Update exige administrador", clean.includes("admin-required") && clean.includes("is_elevated"));
@@ -44,7 +51,6 @@ check("otimização valida letras de unidade", opt.includes("normalize_letters")
 check("otimização exige administrador", opt.includes("ELEVATION_REQUIRED") && opt.includes("is_elevated"));
 check("só duas chamadas ao Optimize-Volume (TRIM e defrag)", (opt.match(/Optimize-Volume -DriveLetter/g) ?? []).length === 2);
 
-import { parseOptimization, parseCleanupResult } from "../src/modules/manutencao/cleanup/api";
 const drive = (over: object = {}) => ({ drive: "C:", media: "ssd", fileSystem: "NTFS", action: "trim", done: null, error: null, ...over });
 check("otimização válida é aceita", parseOptimization([drive(), drive({ drive: "D:", media: "hdd", action: "defrag" })])?.length === 2);
 check("defrag em SSD é recusado", parseOptimization([drive({ action: "defrag" })]) === null);
@@ -63,7 +69,20 @@ check("motivo inválido é recusado", parseCleanupResult(withFail(1, [{ path: "x
 check("mais detalhes do que falhas é recusado", parseCleanupResult(withFail(0, [{ path: "x", reason: "other" }]), ids) === null);
 check("resposta sem a lista de detalhes é recusada", parseCleanupResult(withFail(0, undefined), ids) === null);
 
-const limpezaPage = readFileSync("src/modules/manutencao/pages/LimpezaTurboPage.tsx", "utf8");
-check("Pré-requisitos e Nunca incluídos recolhíveis (começam recolhidos)", /<Panel title="Pré-requisitos" icon="checkCircle" collapsible>/.test(limpezaPage) && /<Panel title="Nunca incluídos" icon="lock" collapsible>/.test(limpezaPage));
+console.log("--- Sem duplicação: C10 só executa o script; categorias e unidades ficam na C4 ---");
+const limpezaPage = readFileSync("src/modules/desempenho/pages/LimpezaTurboPage.tsx", "utf8");
+const c1api = readFileSync("src/modules/desempenho/cleanup/api.ts", "utf8");
+check("C10 chama só o script", c1api.includes('"run_cleanup_script"') && !/"(analyze_cleanup|run_cleanup|list_optimization|run_optimization)"/.test(c1api));
+check("C10 não tem mais painéis de categoria nem de unidades", !/Limpeza por categoria"|Otimização das unidades"/.test(limpezaPage) && !limpezaPage.includes("runOptimization"));
+check("C10 leva à C4 (Limpeza de Sistema)", limpezaPage.includes('openTool("desempenho-limpeza")'));
+check("Pré-requisitos recolhível", /<Panel title="Pré-requisitos" icon="checkCircle" collapsible>/.test(limpezaPage));
+const f4 = readFileSync("src/modules/desempenho/pages/LimpezaPage.tsx", "utf8");
+check("C4 mostra os arquivos não removidos (recurso que antes só a C10 tinha)", f4.includes("failedSamples") && f4.includes("FAIL_TEXT"));
+const logs = ["clean.rs", "optimize.rs"].map((f) => readFileSync(`src-tauri/src/modules/manutencao/cleanup/${f}`, "utf8")).join("\n");
+check("logs da limpeza/otimização saem como C4 (não mais C10)", !logs.includes("[C10]") && logs.includes("[C4]"));
+const bat = readFileSync("src-tauri/src/modules/manutencao/cleanup/limpeza.bat", "utf8");
+check("script: cache do Firefox percorrido por perfil (sem curinga no meio do caminho)", bat.includes(":Clean_Firefox") && !/Profiles\\\*\.default/.test(bat));
+check("script: *.log de AppData\\Local\\Microsoft só na raiz (preserva o LevelDB do Edge)", !/del \/f \/s \/q "%user_path%\\AppData\\Local\\Microsoft\\\*\.log"/.test(bat));
+check("script: avisa quando não há administrador", bat.includes("net session"));
 
 process.exit(fail ? 1 : 0);

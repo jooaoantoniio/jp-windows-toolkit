@@ -296,7 +296,7 @@ struct UiReporter<'a> {
 
 impl Reporter for UiReporter<'_> {
     fn log(&self, level: LogLevel, message: String) {
-        let _ = emit_log(self.app, level, format!("[A4] {message}"), Some(OPERATION));
+        let _ = emit_log(self.app, level, format!("[A2] {message}"), Some(OPERATION));
     }
     fn progress(&self, percent: Option<f64>, stage: String) {
         let _ = self.app.emit(OP_PROGRESS_EVENT, ProgressEvent { run_id: self.run_id, percent, stage });

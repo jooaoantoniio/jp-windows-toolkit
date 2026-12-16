@@ -1,5 +1,5 @@
 /**
- * C2 — validação da resposta do backend. O objeto é reconstruído só com os campos conhecidos: qualquer
+ * A3 — validação da resposta do backend. O objeto é reconstruído só com os campos conhecidos: qualquer
  * campo extra (ex.: uma senha ou chave de recuperação enviada por engano) nunca chega à interface.
  * Formato incoerente descarta a leitura inteira.
  */

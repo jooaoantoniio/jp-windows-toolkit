@@ -88,7 +88,7 @@ export function DispositivosDriversPage() {
                   <div style={{ marginTop: 8 }}>
                     <button type="button" className="btn btn-sm" onClick={() => openTool("buscar-drivers")}>
                       <Icon name="chip" size={13} />
-                      Buscar Drivers (C5)
+                      Buscar Drivers (A6)
                     </button>
                   </div>
                 </Notice>

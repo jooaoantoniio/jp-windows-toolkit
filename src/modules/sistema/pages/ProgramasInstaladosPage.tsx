@@ -7,7 +7,6 @@ import { Notice } from "../../../core/components/feature/Notice";
 import { Panel } from "../../../core/components/feature/Panel";
 import { PendingAction } from "../../../core/components/feature/PendingAction";
 import { formatBytes } from "../../../core/lib/format";
-import { markChecklistDone } from "../../../core/checklist/store";
 import { useSessionState } from "../../../core/lib/sessionState";
 import { useLog } from "../../../core/logging/LogProvider";
 import { listPrograms } from "../../../core/services/programs/api";
@@ -79,7 +78,6 @@ export function ProgramasInstaladosPage() {
     setSaving(false);
     if (r.status === "saved") {
       logger.success(`${prefix} Lista salva em: ${r.path}`, { operation: feature.id });
-      markChecklistDone("programas");
     }
     else if (r.status === "cancelled") logger.info(`${prefix} Salvamento cancelado.`, { operation: feature.id });
     else if (r.status === "error") logger.error(`${prefix} Não foi possível salvar a lista: ${r.message}`, { operation: feature.id });

@@ -1,4 +1,4 @@
-//! C1 — Otimização das unidades: TRIM em SSD e desfragmentação em HD, pelo `Optimize-Volume` do Windows.
+//! Otimização das unidades (C4 — Limpeza de Sistema, e perfis C2/C3): TRIM em SSD e desfragmentação em HD, pelo `Optimize-Volume` do Windows.
 //!
 //! O tipo de cada unidade é identificado pelo próprio script (Get-PhysicalDisk) e é ele que decide a
 //! ação: SSD recebe apenas TRIM (nunca desfragmentação); HD recebe desfragmentação; tipo não
@@ -99,13 +99,13 @@ pub(super) fn normalize_letters(requested: &[String]) -> Result<Vec<char>, Strin
     Ok(out)
 }
 
-fn script_for(letters: &[char]) -> String {
+pub(crate) fn script_for(letters: &[char]) -> String {
     let list = letters.iter().map(|c| format!("'{c}'")).collect::<Vec<_>>().join(",");
     SCRIPT.replace("__LETTERS__", &list)
 }
 
 /// Interpreta o JSON do script. Ação incoerente com o tipo (ex.: defrag em SSD) descarta a leitura.
-pub(super) fn parse_rows(json: &str) -> Result<Vec<DriveOptimization>, String> {
+pub(crate) fn parse_rows(json: &str) -> Result<Vec<DriveOptimization>, String> {
     let v: Value = serde_json::from_str(json.trim().trim_start_matches('\u{feff}')).map_err(|_| "Resposta inesperada do Windows.".to_string())?;
     let arr = v.as_array().ok_or("Resposta inesperada do Windows.")?;
     let mut rows = Vec::new();
@@ -137,7 +137,7 @@ pub(super) fn parse_rows(json: &str) -> Result<Vec<DriveOptimization>, String> {
     Ok(rows)
 }
 
-fn run_script(script: &str, timeout: Duration) -> Result<String, OpError> {
+pub(crate) fn run_script(script: &str, timeout: Duration) -> Result<String, OpError> {
     use std::process::{Command, Stdio};
     let win_dir = crate::system_drive::read_system_drive()
         .map(|i| i.windows_dir)
@@ -215,7 +215,7 @@ pub async fn run_optimization(app: AppHandle, state: tauri::State<'_, CleanupSta
     if state.running.swap(true, Ordering::SeqCst) {
         return Err(op_error("BUSY", "Já existe uma limpeza ou otimização em andamento.", true));
     }
-    let _ = emit_log(&app, LogLevel::Info, format!("[C1] Otimizando unidades: {}…", letters.iter().map(|c| format!("{c}:")).collect::<Vec<_>>().join(", ")), Some("limpeza-turbo"));
+    let _ = emit_log(&app, LogLevel::Info, format!("[C4] Otimizando unidades: {}…", letters.iter().map(|c| format!("{c}:")).collect::<Vec<_>>().join(", ")), Some("desempenho-limpeza"));
     let result = tauri::async_runtime::spawn_blocking(move || {
         let out = run_script(&script_for(&letters), RUN_TIMEOUT)?;
         parse_rows(&out).map_err(|m| op_error("READ_FAILED", m, true))
@@ -229,7 +229,7 @@ pub async fn run_optimization(app: AppHandle, state: tauri::State<'_, CleanupSta
             (a, Some(true)) => (LogLevel::Success, format!("{} concluído", if a == "trim" { "TRIM" } else { "desfragmentação" })),
             (_, _) => (LogLevel::Error, format!("falhou: {}", r.error.clone().unwrap_or_default())),
         };
-        let _ = emit_log(&app, level, format!("[C1] {}: {msg}.", r.drive), Some("limpeza-turbo"));
+        let _ = emit_log(&app, level, format!("[C4] {}: {msg}.", r.drive), Some("desempenho-limpeza"));
     }
     Ok(rows)
 }

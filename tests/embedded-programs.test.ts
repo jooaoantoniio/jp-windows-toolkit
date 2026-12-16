@@ -32,6 +32,6 @@ check("comando registrado no backend", read("src-tauri/src/lib.rs").includes("em
 check("a interface só chama open_embedded_program", /invoke<unknown>\("open_embedded_program", \{ id \}\)/.test(read("src/core/embedded/api.ts")));
 
 // Telas
-check("AnyDesk e 3DP Chip usam o painel dos programas incluídos", read("src/modules/manutencao/pages/AnydeskPage.tsx").includes('<EmbeddedProgramPanel id="anydesk"') && read("src/modules/manutencao/pages/BuscarDriversPage.tsx").includes('<EmbeddedProgramPanel id="3dp-chip"'));
+check("AnyDesk e 3DP Chip usam o painel dos programas incluídos", read("src/modules/sistema/pages/AnydeskPage.tsx").includes('<EmbeddedProgramPanel id="anydesk"') && read("src/modules/formatacao/pages/BuscarDriversPage.tsx").includes('<EmbeddedProgramPanel id="3dp-chip"'));
 
 process.exit(fail ? 1 : 0);

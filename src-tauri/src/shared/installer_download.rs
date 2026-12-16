@@ -1,4 +1,4 @@
-//! Download de instaladores OFICIAIS com conferência de assinatura digital (comum ao AnyDesk, C3, e ao CCleaner, D3).
+//! Download de instaladores OFICIAIS com conferência de assinatura digital (comum ao AnyDesk, B10, e ao CCleaner, A7).
 //!
 //! - O endereço, o assinante esperado e o destino vêm de uma `Spec` fixa no backend; a interface não envia
 //!   endereço, caminho nem opção.

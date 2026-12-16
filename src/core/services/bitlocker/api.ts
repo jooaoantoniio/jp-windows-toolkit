@@ -1,4 +1,4 @@
-/** C2 — chamada ao backend (BitLocker, somente leitura). No navegador, nada é lido. */
+/** A3 — chamada ao backend (BitLocker, somente leitura). No navegador, nada é lido. */
 import { detectRuntime } from "../../lib/runtime";
 import type { BitlockerReport } from "./types";
 import { parseBitlockerReport } from "./validate";

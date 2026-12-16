@@ -1,4 +1,4 @@
-//! C2 — funções puras (sem acesso ao sistema): codificação do script, interpretação da saída (JSON) e
+//! A3 — funções puras (sem acesso ao sistema): codificação do script, interpretação da saída (JSON) e
 //! tradução dos códigos do BitLocker.
 
 use serde_json::Value;

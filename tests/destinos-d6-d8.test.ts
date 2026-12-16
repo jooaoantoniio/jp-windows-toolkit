@@ -30,7 +30,7 @@ const c = show(eBackup);
 check(`${eBackup}: aceito sem aviso`, c.valid && c.checks.every((x) => x.status === "ok"));
 
 const root = "src";
-const prev = ["uteis/pages/BateriaInfoPage", "formatacao/pages/DriverRedeOffPanel"].map((f) => readFileSync(`${root}/modules/${f}.tsx`, "utf8")).join(" ");
+const prev = ["sistema/pages/BateriaInfoPage", "formatacao/pages/DriverRedeOffPanel"].map((f) => readFileSync(`${root}/modules/${f}.tsx`, "utf8")).join(" ");
 const field = readFileSync(`${root}/core/components/feature/DestinationField.tsx`, "utf8");
 check("D6 e D8 renderizam DestinationField", (prev.match(/<DestinationField/g) ?? []).length === 2);
 check("DestinationField chama validateDestinationPath com a unidade lida", /validateDestinationPath\(value, \{ systemDrive \}\)/.test(field));

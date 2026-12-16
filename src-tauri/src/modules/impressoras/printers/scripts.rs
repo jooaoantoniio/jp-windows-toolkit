@@ -196,7 +196,10 @@ pub fn set_online() -> String {
   foreach ($p in $targets) {
     if ($p.WorkOffline) {
       Set-CimInstance -InputObject $p -Property @{ WorkOffline = $false }
-      Step 'success' "'$($p.Name)' saiu do modo offline."
+      $n = [string]$p.Name
+      $check = @(Get-CimInstance -ClassName Win32_Printer | Where-Object { $_.Name -eq $n })
+      if ($check.Count -gt 0 -and $check[0].WorkOffline) { Step 'warning' "O Windows não tirou '$n' do modo offline. Desmarque 'Usar impressora offline' na fila dela."; continue }
+      Step 'success' "'$n' saiu do modo offline (conferido)."
       $count++
     } elseif (-not $all) { Step 'info' "'$($p.Name)' já não estava no modo offline." }
   }
@@ -216,7 +219,9 @@ pub fn disable_snmp() -> String {
   if (-not $port[0].SNMPEnabled) { Step 'info' "O SNMP já estava desativado na porta '$($p.PortName)'." }
   else {
     Set-CimInstance -InputObject $port[0] -Property @{ SNMPEnabled = $false }
-    Step 'success' "Status SNMP desativado na porta '$($p.PortName)'."
+    $check = @(Get-CimInstance -ClassName Win32_TCPIPPrinterPort | Where-Object { $_.Name -eq $p.PortName })
+    if ($check.Count -gt 0 -and $check[0].SNMPEnabled) { throw "O Windows não desativou o SNMP da porta '$($p.PortName)'." }
+    Step 'success' "Status SNMP desativado na porta '$($p.PortName)' (conferido)."
     Stop-Spooler
     Start-Spooler
   }
@@ -224,24 +229,72 @@ pub fn disable_snmp() -> String {
     )
 }
 
+/// Página de teste pelo mesmo caminho do botão do Windows (printui.dll /k), na sessão do usuário.
+/// O `PrintTestPage` do WMI NÃO é usado: ele roda no WmiPrvSE (sessão 0), devolve 0 sem nada entrar na
+/// fila e trava em impressoras que pedem arquivo (PDF/XPS). O sucesso só é dado quando um trabalho novo
+/// aparece na fila (ou o contador de trabalhos impressos da fila sobe).
 pub fn test_page() -> String {
     wrap(
         r#"
-  $p = Find-CimPrinter
-  $r = Invoke-CimMethod -InputObject $p -MethodName PrintTestPage
-  if ($r.ReturnValue -ne 0) { throw "O Windows não enviou a página de teste (código $($r.ReturnValue))." }
-  Step 'success' "Página de teste enviada para '$($p.Name)'."
+  $p = Find-Printer
+  $name = [string]$p.Name
+  if ($name.Contains('"')) { throw 'O nome desta impressora tem aspas: imprima a página de teste por Dispositivos e Impressoras.' }
+  $toFile = [string]$p.PortName -match '^(PORTPROMPT|FILE):$'
+  function Printed-Count {
+    $q = @(Get-CimInstance -ClassName Win32_PerfRawData_Spooler_PrintQueue -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq $name })
+    if ($q.Count -gt 0) { return [long]$q[0].TotalJobsPrinted } else { return $null }
+  }
+  $before = @(Get-PrintJob -PrinterObject $p -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+  $printed = Printed-Count
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName = Join-Path $env:SystemRoot 'System32\rundll32.exe'
+  $psi.Arguments = "printui.dll,PrintUIEntry /k /n `"$name`""
+  $psi.UseShellExecute = $true
+  $proc = [System.Diagnostics.Process]::Start($psi)
+  Step 'info' "Página de teste do Windows solicitada para '$name'."
+  $job = $null
+  $counted = $false
+  $sw = [Diagnostics.Stopwatch]::StartNew()
+  while ($sw.Elapsed.TotalSeconds -lt 25) {
+    $job = @(Get-PrintJob -PrinterObject $p -ErrorAction SilentlyContinue | Where-Object { $before -notcontains $_.Id }) | Select-Object -First 1
+    if ($job) { break }
+    $now = Printed-Count
+    if ($null -ne $printed -and $null -ne $now -and $now -gt $printed) { $counted = $true; break }
+    if ($proc.HasExited -and $sw.Elapsed.TotalSeconds -gt 5) { break }
+    Start-Sleep -Milliseconds 250
+  }
+  if ($job) {
+    Step 'success' "A página de teste entrou na fila de '$name' (trabalho $($job.Id), situação: $($job.JobStatus)). Confira se saiu no papel."
+  } elseif ($counted) {
+    Step 'success' "A página de teste foi enviada para '$name'. Confira se saiu no papel."
+  } elseif ($toFile) {
+    Step 'success' "'$name' imprime em arquivo: o Windows abriu a janela para escolher onde salvar a página de teste."
+  } elseif (-not $proc.HasExited) {
+    Step 'warning' "O Windows ainda está preparando a página de teste para '$name' (janela do Windows aberta?). Se não sair, confira o driver e a fila."
+  } else {
+    throw "O Windows não colocou a página de teste na fila de '$name'. Confira o driver, se a impressora não está pausada e o Spooler."
+  }
 "#,
     )
 }
 
+/// Define a impressora padrão e confere. Se "Deixar o Windows gerenciar minha impressora padrão" estiver
+/// ligado, ele é desligado (configuração do próprio usuário), senão o Windows troca a padrão de volta sozinho.
 pub fn set_default() -> String {
     wrap(
         r#"
   $p = Find-CimPrinter
+  $key = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Windows'
+  $legacy = (Get-ItemProperty -Path $key -Name LegacyDefaultPrinterMode -ErrorAction SilentlyContinue).LegacyDefaultPrinterMode
+  if ($legacy -ne 1) {
+    Set-ItemProperty -Path $key -Name LegacyDefaultPrinterMode -Value 1 -Type DWord
+    Step 'warning' "'Deixar o Windows gerenciar minha impressora padrão' foi desligado, para o Windows não trocar a padrão sozinho."
+  }
   $r = Invoke-CimMethod -InputObject $p -MethodName SetDefaultPrinter
   if ($r.ReturnValue -ne 0) { throw "O Windows não definiu a impressora padrão (código $($r.ReturnValue))." }
-  Step 'success' "'$($p.Name)' agora é a impressora padrão."
+  $now = @(Get-CimInstance -ClassName Win32_Printer | Where-Object { $_.Default } | ForEach-Object { [string]$_.Name })
+  if ($now -notcontains [string]$p.Name) { throw "O Windows aceitou o pedido, mas a padrão continua sendo '$($now -join ', ')'." }
+  Step 'success' "'$($p.Name)' agora é a impressora padrão (conferido)."
 "#,
     )
 }
@@ -398,6 +451,32 @@ mod tests {
         for (n, s) in all().into_iter().skip(2) {
             assert!(s.contains("} catch {\n  Step 'error'"), "{n}");
             assert!(s.contains("ConvertTo-Json -InputObject ([pscustomobject]$out)"), "{n}");
+        }
+    }
+
+    #[test]
+    fn pagina_de_teste_pelo_printui_e_conferida_na_fila() {
+        let s = test_page();
+        assert!(!s.contains("PrintTestPage"), "o PrintTestPage do WMI devolve 0 sem imprimir (sessão 0)");
+        assert!(s.contains("printui.dll,PrintUIEntry /k /n"));
+        assert!(s.contains("Get-PrintJob -PrinterObject $p") && s.contains("$before -notcontains $_.Id"), "só dá sucesso com trabalho novo na fila");
+    }
+
+    #[test]
+    fn acoes_conferem_o_resultado() {
+        assert!(set_default().contains("(conferido)") && set_default().contains("LegacyDefaultPrinterMode"));
+        assert!(set_online().contains("(conferido)"));
+        assert!(disable_snmp().contains("(conferido)"));
+    }
+
+    /// Sintaxe de todos os scripts no parser do PowerShell: `cargo test --lib scripts_sem_erro_de_sintaxe -- --ignored`
+    #[test]
+    #[ignore]
+    fn scripts_sem_erro_de_sintaxe() {
+        for (n, s) in all() {
+            let check = "$e = $null; [void][System.Management.Automation.Language.Parser]::ParseInput($env:JP_SCRIPT, [ref]$null, [ref]$e); if ($e.Count) { $e | ForEach-Object { $_.Message } } else { 'OK' }";
+            let out = crate::ps::run_powershell(check, std::time::Duration::from_secs(60), &[("JP_SCRIPT", s.as_str())]).unwrap();
+            assert_eq!(out.trim(), "OK", "{n}: {out}");
         }
     }
 

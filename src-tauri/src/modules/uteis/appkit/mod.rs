@@ -1,11 +1,11 @@
-//! D3 (HWMonitor): localiza o programa, confere a assinatura digital e o abre.
+//! B9 (HWMonitor): localiza o programa, confere a assinatura digital e o abre.
 //! O app só abre o programa: as informações e as alterações ficam por conta do próprio programa.
 //!
 //! - O programa é procurado só em locais fixos (pastas de instalação padrão, Downloads\JP Windows Toolkit e
 //!   Downloads); a interface envia apenas o `id` de uma lista fixa, nunca caminho nem argumentos.
 //! - Antes de abrir, o arquivo precisa ter assinatura digital VÁLIDA do fabricante. Um arquivo sem assinatura,
 //!   adulterado ou de outro nome nunca é aberto.
-//! - Para instalar, a interface usa o mesmo caminho do D1 (winget).
+//! - Para instalar, a interface usa o mesmo caminho do A7 (winget).
 
 use crate::drivers::OpError;
 use crate::logging::{emit_log, LogLevel};

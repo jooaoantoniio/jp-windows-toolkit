@@ -9,7 +9,7 @@ import type { Section } from "../types";
 export interface ModuleDefinition extends Section {
   /**
    * Telas das ferramentas que o MÓDULO implementa, pelo `id` do cartão. Um cartão pode estar em outro módulo
-   * (ex.: o cartão "bitlocker" fica em Formatação, mas a tela é a C2 de Manutenção); o registro junta tudo.
+   * (ex.: o atalho "programas-atalho" fica em Formatação, mas a tela é a B3 de Sistema); o registro junta tudo.
    */
   pages: Partial<Record<string, ComponentType>>;
   /** Painel opcional ao lado dos cartões do módulo (ex.: checklist da Formatação). */

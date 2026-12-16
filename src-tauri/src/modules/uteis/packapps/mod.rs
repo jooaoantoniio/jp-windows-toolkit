@@ -1,7 +1,7 @@
-//! D1 — Pack Apps: instala programas comuns pelo `winget` (gerenciador de pacotes da Microsoft).
+//! A7 — Pack Apps: instala programas comuns pelo `winget` (gerenciador de pacotes da Microsoft).
 //!
 //! Segurança:
-//! - a interface envia só `id`s de uma lista fixa de programas (os 4 do D1, o Rufus do D2 e o HWMonitor do D3); cada um tem um identificador de
+//! - a interface envia só `id`s de uma lista fixa de programas (os 4 do A7, o Rufus do A5 e o HWMonitor do B9); cada um tem um identificador de
 //!   pacote do winget fixo aqui (nada vindo da interface entra na linha de comando);
 //! - o winget baixa o instalador do fabricante e confere o hash dele antes de executar;
 //! - exige administrador, um programa por vez, com cancelamento entre um e outro;
@@ -37,9 +37,9 @@ pub(crate) const PACKAGES: [(&str, &str); 6] = [
     ("firefox", "Mozilla.Firefox"),
     ("foxit", "Foxit.FoxitReader"),
     ("ccleaner", "Piriform.CCleaner"),
-    // D2 — o Rufus (autor: Pete Batard / Akeo); instalado só quando o técnico pede, na tela do D2 (Pendrive Bootável).
+    // A5 — o Rufus (autor: Pete Batard / Akeo); instalado só quando o técnico pede, na tela do A5 (Pendrive Bootável).
     ("rufus", "Rufus.Rufus"),
-    // D3 — HWMonitor (CPUID), instalado só quando o técnico pede, na tela dele.
+    // B9 — HWMonitor (CPUID), instalado só quando o técnico pede, na tela dele.
     ("hwmonitor", "CPUID.HWMonitor"),
 ];
 
@@ -106,16 +106,16 @@ pub async fn download_pack_installer(app: AppHandle, state: tauri::State<'_, Dow
     if state.running.swap(true, Ordering::SeqCst) {
         return Err(op_error("BUSY", "Já existe um download em andamento.", true));
     }
-    let _ = emit_log(&app, LogLevel::Info, format!("[D1] Baixando o instalador oficial de {id} (download.ccleaner.com)…"), Some(OPERATION));
+    let _ = emit_log(&app, LogLevel::Info, format!("[A7] Baixando o instalador oficial de {id} (download.ccleaner.com)…"), Some(OPERATION));
     let result = tauri::async_runtime::spawn_blocking(move || installer_download::download(spec)).await;
     app.state::<DownloadState>().running.store(false, Ordering::SeqCst);
     let result = result.map_err(|e| op_error("FAILED", format!("Falha ao baixar o instalador: {e}"), true))?;
     match &result {
         Ok(d) => {
-            let _ = emit_log(&app, LogLevel::Success, format!("[D1] Instalador de {id} baixado e assinatura válida ({}). Salvo em: {}", d.signer, d.path), Some(OPERATION));
+            let _ = emit_log(&app, LogLevel::Success, format!("[A7] Instalador de {id} baixado e assinatura válida ({}). Salvo em: {}", d.signer, d.path), Some(OPERATION));
         }
         Err(e) => {
-            let _ = emit_log(&app, LogLevel::Error, format!("[D1] {}", e.message), Some(OPERATION));
+            let _ = emit_log(&app, LogLevel::Error, format!("[A7] {}", e.message), Some(OPERATION));
         }
     }
     result
@@ -144,7 +144,7 @@ pub async fn run_pack_installer(app: AppHandle, id: String) -> Result<InstallerS
         return Err(op_error("UNTRUSTED", verdict.reason.unwrap_or_else(|| "A assinatura do instalador não pôde ser confirmada.".into()) + " Por segurança, o instalador não foi executado.", false));
     }
     std::process::Command::new(&path).spawn().map_err(|e| op_error("LAUNCH_FAILED", format!("Não foi possível abrir o instalador: {e}"), true))?;
-    let _ = emit_log(&app, LogLevel::Info, format!("[D1] Instalador de {id} aberto (assinatura conferida). Conclua a instalação na janela dele e use \"Verificar instalados\"."), Some(OPERATION));
+    let _ = emit_log(&app, LogLevel::Info, format!("[A7] Instalador de {id} aberto (assinatura conferida). Conclua a instalação na janela dele e use \"Verificar instalados\"."), Some(OPERATION));
     Ok(InstallerStarted { started: true, path: path.to_string_lossy().into_owned() })
 }
 
@@ -272,7 +272,7 @@ fn install(app: &AppHandle, list: &[(&'static str, &'static str)], cancel: &Atom
             apps.push(AppResult { id, status: "cancelled", exit_code: None, message: String::new() });
             continue;
         }
-        let _ = emit_log(app, LogLevel::Info, format!("[D1] Instalando {id} pelo winget ({winget_id})…"), Some(OPERATION));
+        let _ = emit_log(app, LogLevel::Info, format!("[A7] Instalando {id} pelo winget ({winget_id})…"), Some(OPERATION));
         let (code, raw_message, started) = run_winget(&winget, &install_args(winget_id), cancel);
         let message = friendly_message(code, raw_message);
         let status = if started { status_of(code) } else { "failed" };
@@ -282,7 +282,7 @@ fn install(app: &AppHandle, list: &[(&'static str, &'static str)], cancel: &Atom
             _ => LogLevel::Error,
         };
         let detail = if status == "failed" && !message.is_empty() { format!(" {message}") } else { String::new() };
-        let _ = emit_log(app, level, format!("[D1] {id}: {status}{}{detail}", code.map(|c| format!(" (código {c})")).unwrap_or_default()), Some(OPERATION));
+        let _ = emit_log(app, level, format!("[A7] {id}: {status}{}{detail}", code.map(|c| format!(" (código {c})")).unwrap_or_default()), Some(OPERATION));
         apps.push(AppResult { id, status, exit_code: code, message: if status == "failed" { message } else { String::new() } });
     }
     Ok(PackResult {

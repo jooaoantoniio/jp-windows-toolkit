@@ -2,7 +2,7 @@
  * Abertura de LINKS EXTERNOS (páginas web oficiais).
  *
  * - Navegador: abre uma nova aba (`window.open`), após validar o domínio.
- * - Desktop: só para links com `desktopLinkId` (aba D). A interface envia apenas
+ * - Desktop: só para links com `desktopLinkId` (telas de programas e Baixar ISOs). A interface envia apenas
  *   o identificador ao comando `open_official_link`; o endereço vem da tabela
  *   fixa no Rust, que o revalida e abre no navegador padrão (plugin opener).
  *   Links sem identificador (ex.: A1) continuam bloqueados no desktop.

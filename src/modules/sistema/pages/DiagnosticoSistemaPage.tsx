@@ -33,7 +33,7 @@ export function DiagnosticoSistemaPage() {
           O diagnóstico lê apenas informações técnicas, sem alterar nenhuma configuração. <strong>Não são coletados:</strong>{" "}
           senhas, chave de produto do Windows, nome de usuário, números de série, endereços MAC nem arquivos pessoais.
           O diagnóstico não exige administrador. A temperatura não é lida: o Windows não a informa de forma
-          confiável sem administrador ou driver próprio (use o HWMonitor, na aba Úteis).
+          confiável sem administrador ou driver próprio (use o HWMonitor, B9, nesta aba).
         </p>
       </Panel>
     </div>

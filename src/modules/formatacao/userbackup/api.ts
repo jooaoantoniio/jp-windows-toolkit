@@ -1,17 +1,22 @@
 /**
- * A5 — chamadas ao backend. No navegador, nada é executado.
- * O backup só COPIA as pastas do usuário; os originais nunca são alterados ou apagados.
+ * A1 — chamadas ao backend. No navegador, nada é executado.
+ * O backup só COPIA as pastas do usuário e os favoritos dos navegadores; os originais nunca são alterados ou apagados.
  */
 import { detectRuntime } from "../../../core/lib/runtime";
 import { OP_PROGRESS_EVENT, type OperationProgressEvent } from "../../../core/operations/backendContract";
 import type { OperationError, OperationProgress } from "../../../core/operations/types";
-import type { BackupResult, FolderScan, UserBackupCheck, UserFolderId } from "./types";
-import { parseBackupResult, parseFolderScans, parseUserBackupCheck } from "./validate";
+import type { BackupResult, BrowserId, BrowserScan, FolderScan, UserBackupCheck, UserFolderId } from "./types";
+import { parseBackupResult, parseBrowserScans, parseFolderScans, parseUserBackupCheck } from "./validate";
 
 const BROWSER = "Disponível apenas no aplicativo desktop.";
 
 export type ScanResult =
   | { status: "ok"; folders: FolderScan[] }
+  | { status: "error"; message: string }
+  | { status: "unavailable"; message: string };
+
+export type BrowserScanResult =
+  | { status: "ok"; browsers: BrowserScan[] }
   | { status: "error"; message: string }
   | { status: "unavailable"; message: string };
 
@@ -37,6 +42,17 @@ export async function scanUserFolders(): Promise<ScanResult> {
   }
 }
 
+/** Navegadores, perfis e arquivos de favoritos encontrados (somente leitura). */
+export async function scanBrowserBookmarks(): Promise<BrowserScanResult> {
+  if (detectRuntime() !== "tauri") return { status: "unavailable", message: BROWSER };
+  try {
+    const browsers = parseBrowserScans(await invoke<unknown>("scan_browser_bookmarks"));
+    return browsers ? { status: "ok", browsers } : { status: "error", message: "Resposta inválida do backend para a leitura dos navegadores." };
+  } catch (err) {
+    return { status: "error", message: String(err) };
+  }
+}
+
 export async function checkUserBackup(destination: string | null, folders: UserFolderId[]): Promise<CheckResult> {
   if (detectRuntime() !== "tauri") return { status: "unavailable", message: BROWSER };
   try {
@@ -56,6 +72,7 @@ const newRunId = () => `a5-${Date.now()}-${Math.random().toString(36).slice(2, 1
 export async function exportUserBackup(
   destination: string,
   folders: UserFolderId[],
+  browsers: BrowserId[],
   onProgress: (p: Partial<OperationProgress>) => void,
 ): Promise<BackupResult> {
   if (detectRuntime() !== "tauri") throw { code: "UNAVAILABLE", message: BROWSER, recoverable: false } satisfies OperationError;
@@ -70,7 +87,7 @@ export async function exportUserBackup(
     });
   });
   try {
-    const result = parseBackupResult(await invoke<unknown>("export_user_backup", { destination, folders, runId }));
+    const result = parseBackupResult(await invoke<unknown>("export_user_backup", { destination, folders, browsers, runId }));
     if (!result) throw { code: "INVALID_RESPONSE", message: "Resposta inválida do backend: o backup não foi confirmado.", recoverable: false } satisfies OperationError;
     return result;
   } finally {

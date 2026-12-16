@@ -1,6 +1,25 @@
-/* Colunas automáticas: largura mínima de 260px (3 colunas em tela cheia). */
+/*
+ * Colunas pela largura REAL da área dos cartões (não da janela): com o painel lateral aberto a área é menor.
+ *   >= 900px: três colunas; >= 540px: duas; abaixo: uma.
+ */
+.feature-grid-wrap {
+  container-type: inline-size;
+}
+
 .feature-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+}
+
+@container (min-width: 540px) {
+  .feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 900px) {
+  .feature-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

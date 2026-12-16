@@ -13,9 +13,11 @@ import { knownDrive, useSystemDrive } from "../../../core/lib/systemDrive";
 import { validateDestinationPath } from "../../../core/lib/validation/destinationPath";
 import { useLog } from "../../../core/logging/LogProvider";
 import { useOperation } from "../../../core/operations/useOperation";
-import { cancelUserBackup, checkUserBackup, exportUserBackup, openUserBackupFolder, scanUserFolders } from "../userbackup/api";
-import { requiredBytes, selectedTotals, startBlockReason, userBackupOperation } from "../userbackup/backup";
-import type { BackupResult, FolderScan, UserBackupCheck, UserFolderId } from "../userbackup/types";
+import { cancelUserBackup, checkUserBackup, exportUserBackup, openUserBackupFolder, scanBrowserBookmarks, scanUserFolders } from "../userbackup/api";
+import { browserTotals, requiredBytes, selectedBrowsers, selectedTotals, startBlockReason, userBackupOperation } from "../userbackup/backup";
+import type { BackupResult, BrowserCopyStatus, BrowserId, BrowserScan, FolderScan, ProfileInfo, UserBackupCheck, UserFolderId } from "../userbackup/types";
+import { BROWSER_IDS } from "../userbackup/validate";
+import type { BadgeKind } from "../../../core/components/feature/Badge";
 import { OperationView } from "../../../core/components/feature/OperationView";
 import "../../../core/styles/pages/manutencao.css";
 import "../../../core/styles/pages/formatacao.css";
@@ -32,6 +34,17 @@ const FOLDERS: { id: UserFolderId; label: string; path: string; icon: IconName }
 
 const count = (n: number) => n.toLocaleString("pt-BR");
 
+/** "Default (Pessoa 1)" ou só "Default" quando o nome exibido é o da pasta. */
+const profileLabel = (p: ProfileInfo) => (p.name && p.name !== p.dir ? `${p.dir} (${p.name})` : p.dir);
+
+const COPY_STATUS: Record<BrowserCopyStatus, { label: string; kind: BadgeKind }> = {
+  copied: { label: "Copiado e conferido", kind: "ok" },
+  partial: { label: "Copiado em parte", kind: "warn" },
+  failed: { label: "Falhou", kind: "error" },
+  "no-bookmarks": { label: "Sem favoritos", kind: "neutral" },
+  "not-installed": { label: "Não instalado", kind: "neutral" },
+};
+
 export function BackupUsuarioPage() {
   const logger = useLog();
   const { feature, runtime } = useCurrentFeature();
@@ -40,6 +53,11 @@ export function BackupUsuarioPage() {
   const systemDrive = knownDrive(useSystemDrive());
 
   const [selectedIds, setSelectedIds] = useSessionState<UserFolderId[]>("a5.selected", FOLDERS.map((f) => f.id));
+  const [browserIds, setBrowserIds] = useSessionState<BrowserId[]>("a1.browsers", [...BROWSER_IDS]);
+  const [browserScans, setBrowserScans] = useState<BrowserScan[] | null>(null);
+  const [browserScanning, setBrowserScanning] = useState(false);
+  const [browserError, setBrowserError] = useState<string | null>(null);
+  const browserSeq = useRef(0);
   const [destination, setDestination] = useSessionState("a5.destination", "");
   const [last, setLast] = useSessionState<BackupResult | null>(LAST_KEY, null);
   const [scans, setScans] = useState<FolderScan[] | null>(null);
@@ -61,6 +79,12 @@ export function BackupUsuarioPage() {
   const scanOf = (id: UserFolderId) => scans?.find((s) => s.id === id) ?? null;
 
   const toggle = (id: UserFolderId) => setSelectedIds(selected.has(id) ? selectedIds.filter((x) => x !== id) : [...selectedIds, id]);
+  const browserSelected = useMemo(() => new Set(browserIds), [browserIds]);
+  const toggleBrowser = (id: BrowserId) => setBrowserIds(browserSelected.has(id) ? browserIds.filter((x) => x !== id) : [...browserIds, id]);
+  // Só entram no backup os navegadores marcados que têm favoritos.
+  const browsersToCopy = useMemo(() => selectedBrowsers(browserScans, browserSelected).map((b) => b.id), [browserScans, browserSelected]);
+  const browsersFound = (browserScans ?? []).filter((b) => b.status === "found");
+  const allBrowsersSelected = browsersFound.length > 0 && browsersFound.every((b) => browserSelected.has(b.id));
 
   /** Leitura do tamanho das pastas (somente leitura). Respostas antigas são descartadas. */
   const runScan = useCallback(async () => {
@@ -82,6 +106,33 @@ export function BackupUsuarioPage() {
   useEffect(() => {
     if (desktop) void runScan();
   }, [desktop, runScan]);
+
+  /** Navegadores, perfis e favoritos (somente leitura). Informa no console o que foi e o que não foi encontrado. */
+  const runBrowserScan = useCallback(async () => {
+    const id = ++browserSeq.current;
+    setBrowserScanning(true);
+    const r = await scanBrowserBookmarks();
+    if (id !== browserSeq.current) return;
+    setBrowserScanning(false);
+    if (r.status !== "ok") {
+      setBrowserScans(null);
+      setBrowserError(r.message);
+      if (r.status === "error") logger.error(`${prefix} Falha ao procurar os favoritos dos navegadores: ${r.message}`, { operation: feature.id });
+      return;
+    }
+    setBrowserScans(r.browsers);
+    setBrowserError(null);
+    const by = (s: BrowserScan["status"]) => r.browsers.filter((b) => b.status === s);
+    const found = by("found").map((b) => `${b.label} (${b.profiles.length} perfil(is))`);
+    const parts = [found.length ? `com favoritos: ${found.join(", ")}` : "nenhum navegador com favoritos"];
+    if (by("no-bookmarks").length) parts.push(`sem favoritos: ${by("no-bookmarks").map((b) => b.label).join(", ")}`);
+    if (by("not-installed").length) parts.push(`não instalados: ${by("not-installed").map((b) => b.label).join(", ")}`);
+    logger.info(`${prefix} Navegadores — ${parts.join("; ")}.`, { operation: feature.id });
+  }, [logger, prefix, feature.id]);
+
+  useEffect(() => {
+    if (desktop) void runBrowserScan();
+  }, [desktop, runBrowserScan]);
 
   /** Verificação do destino no backend (somente leitura). */
   const runCheck = useCallback(async () => {
@@ -108,27 +159,29 @@ export function BackupUsuarioPage() {
 
   const definition = useMemo(
     () =>
-      userBackupOperation(destination, selectedIds, exportUserBackup, cancelUserBackup, (r) => {
+      userBackupOperation(destination, selectedIds, browsersToCopy, exportUserBackup, cancelUserBackup, (r) => {
         // Gravado direto na sessão: vale mesmo se a tela tiver sido fechada durante a cópia.
         writeSessionState(LAST_KEY, r);
         setLast(r);
         // Checklist: só conta como concluído quando nenhum arquivo falhou.
         if (r.failed === 0) markChecklistDone("backup-usuario");
       }),
-    [destination, selectedIds, setLast],
+    [destination, selectedIds, browsersToCopy, setLast],
   );
   const op = useOperation(definition);
   const status = op.state.status;
   const running = status === "running" || status === "cancelling";
-  const blockReason = startBlockReason(scans, selected, check, destination, textValid);
+  // Falha na leitura dos navegadores não bloqueia o backup das pastas (só os favoritos ficam de fora).
+  const blockReason = startBlockReason(scans, selected, check, destination, textValid, { scans: browserError ? [] : browserScans, selected: browserSelected });
 
   // Ao terminar, lê tudo de novo (o espaço livre e o conteúdo das pastas mudaram).
-  const refreshRef = useRef({ runCheck, runScan });
-  refreshRef.current = { runCheck, runScan };
+  const refreshRef = useRef({ runCheck, runScan, runBrowserScan });
+  refreshRef.current = { runCheck, runScan, runBrowserScan };
   useEffect(() => {
     if (status === "succeeded" || status === "failed" || status === "cancelled") {
       void refreshRef.current.runCheck();
       void refreshRef.current.runScan();
+      void refreshRef.current.runBrowserScan();
     }
   }, [status]);
 
@@ -152,7 +205,9 @@ export function BackupUsuarioPage() {
     else logger.error(`${prefix} Não foi possível abrir a pasta do backup: ${r.message}`, { operation: feature.id });
   };
 
-  const totals = scans ? selectedTotals(scans, selected) : null;
+  const folderTotals = scans ? selectedTotals(scans, selected) : null;
+  const fav = browserTotals(browserScans, browserSelected);
+  const totals = folderTotals ? { files: folderTotals.files + fav.files, bytes: folderTotals.bytes + fav.bytes } : null;
   const dest = check?.destination ?? null;
   const need = totals ? requiredBytes(totals.bytes) : null;
   const enough = dest?.status === "ok" && dest.freeBytes !== null && need !== null ? dest.freeBytes >= need : null;
@@ -222,6 +277,88 @@ export function BackupUsuarioPage() {
         </div>
       </Panel>
 
+      <Panel
+        title="Favoritos dos navegadores"
+        icon="star"
+        badge={!desktop ? <Badge kind="pending">Apenas no desktop</Badge> : browserScanning ? <Badge kind="pending">Procurando…</Badge> : undefined}
+        actions={
+          <>
+            {desktop && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void runBrowserScan()} disabled={browserScanning || running}>
+                <Icon name="refresh" size={13} />
+                {browserScanning ? "Procurando…" : "Procurar de novo"}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setBrowserIds(allBrowsersSelected ? browserIds.filter((id) => !browsersFound.some((b) => b.id === id)) : [...new Set([...browserIds, ...browsersFound.map((b) => b.id)])])}
+              disabled={running || browsersFound.length === 0}
+            >
+              {allBrowsersSelected ? "Desmarcar todos" : "Marcar todos"}
+            </button>
+          </>
+        }
+      >
+        <div className="stack">
+          <p className="text-dim text-small" style={{ margin: 0 }}>
+            Copia só os arquivos de favoritos de cada perfil (Chrome, Edge, Brave, Vivaldi e Opera: Bookmarks; Firefox: places.sqlite,
+            favicons.sqlite e as cópias automáticas) para <span className="mono">Favoritos_Navegadores\&lt;navegador&gt;\&lt;perfil&gt;</span>,
+            com um LEIA-ME de como restaurar. Senhas, cookies e caches não são copiados.
+          </p>
+          {!browserScans ? (
+            <p className="text-dim text-small" style={{ margin: 0 }}>
+              {desktop ? (browserScanning ? "Procurando navegadores e perfis…" : "Navegadores não verificados.") : "A busca pelos navegadores só funciona no aplicativo desktop."}
+            </p>
+          ) : (
+            <ul className="cleanup-list">
+              {browserScans.map((b) => {
+                const usable = b.status === "found";
+                return (
+                  <li key={b.id}>
+                    <label className="cleanup-item">
+                      <input
+                        type="checkbox"
+                        className="checkbox"
+                        checked={usable && browserSelected.has(b.id)}
+                        onChange={() => toggleBrowser(b.id)}
+                        disabled={!usable || running}
+                        aria-label={`Incluir os favoritos do ${b.label}`}
+                      />
+                      <span className="cleanup-item__text">
+                        <span className="cleanup-item__label">
+                          {b.label}{" "}
+                          {b.status === "not-installed" && <Badge kind="neutral">Não instalado</Badge>}
+                          {b.status === "no-bookmarks" && <Badge kind="neutral">Sem favoritos</Badge>}
+                        </span>
+                        {usable && (
+                          <span className="cleanup-item__path">
+                            {b.profiles.length} perfil(is): {b.profiles.map(profileLabel).join(", ")}
+                            {b.emptyProfiles > 0 ? ` · ${b.emptyProfiles} sem favoritos` : ""}
+                          </span>
+                        )}
+                        {b.path && <span className="cleanup-item__path mono">{b.path}</span>}
+                      </span>
+                      <span className="cleanup-item__size">{usable ? `${formatBytes(b.bytes)} · ${count(b.files)} arquivo(s)` : "—"}</span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {browsersFound.length > 0 && (
+            <Notice variant="info" title="Feche os navegadores antes de iniciar.">
+              Com o navegador aberto, os favoritos mais recentes podem ainda não estar gravados no arquivo, e o Firefox pode impedir a cópia.
+            </Notice>
+          )}
+          {browserError && desktop && (
+            <Notice variant="warn" title="Não foi possível procurar os navegadores.">
+              {browserError}
+            </Notice>
+          )}
+        </div>
+      </Panel>
+
       <div className="grid-2">
         <Panel title="2. Destino" icon="folder">
           <DestinationField
@@ -247,6 +384,10 @@ export function BackupUsuarioPage() {
             <dt>Pastas</dt>
             <dd>
               {selected.size} de {FOLDERS.length} selecionadas
+            </dd>
+            <dt>Favoritos</dt>
+            <dd>
+              {fav.browsers > 0 ? `${fav.browsers} navegador(es), ${formatBytes(fav.bytes)}` : <span className="text-dim">Nenhum navegador</span>}
             </dd>
             <dt>Tamanho total</dt>
             <dd>
@@ -277,7 +418,7 @@ export function BackupUsuarioPage() {
               {enough === false && <Badge kind="error">Insuficiente</Badge>}
             </dd>
             <dt>Subpasta</dt>
-            <dd>Usuario_&lt;computador&gt;_&lt;data e hora&gt; (sempre nova)</dd>
+            <dd>Usuario_&lt;computador&gt;_&lt;data e hora&gt; (sempre nova: backups anteriores nunca são substituídos)</dd>
           </dl>
           {checkError && desktop && (
             <Notice variant="warn" title="Não foi possível concluir a verificação.">
@@ -325,6 +466,9 @@ export function BackupUsuarioPage() {
               </dd>
               {last.folders.map((f) => (
                 <FolderLine key={f.id} label={f.label} files={f.files} bytes={f.bytes} />
+              ))}
+              {(last.browsers ?? []).map((b) => (
+                <BrowserLine key={b.id} result={b} />
               ))}
               <dt>Duração</dt>
               <dd>{Math.max(1, Math.round(last.durationMs / 1000))} s</dd>
@@ -374,6 +518,20 @@ function FolderLine({ label, files, bytes }: { label: string; files: number; byt
       <dt className="text-dim">— {label}</dt>
       <dd>
         {count(files)} arquivo(s), {formatBytes(bytes)}
+      </dd>
+    </>
+  );
+}
+
+function BrowserLine({ result }: { result: BackupResult["browsers"][number] }) {
+  const s = COPY_STATUS[result.status];
+  return (
+    <>
+      <dt className="text-dim">— Favoritos {result.label}</dt>
+      <dd>
+        <Badge kind={s.kind}>{s.label}</Badge>{" "}
+        {result.files > 0 && `${count(result.files)} arquivo(s), ${formatBytes(result.bytes)} · ${result.profiles.map(profileLabel).join(", ")}`}
+        {result.detail && <div className="text-dim text-small">{result.detail}</div>}
       </dd>
     </>
   );

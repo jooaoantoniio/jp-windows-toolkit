@@ -11,6 +11,7 @@ import { analyzeCleanup, cancelCleanup, listDrives, optimizeDrives, runCleanup, 
 import { AdminNotice, DesktopOnly, ErrorNotice, useFeatureLog } from "../shared";
 import { CLEAN_CATEGORIES, CLEAN_IDS } from "../view";
 
+const FAIL_TEXT = { "in-use": "em uso por outro programa", denied: "sem permissão", other: "erro do Windows" } as const;
 const ANALYSIS_STATUS = { ok: "Lido", missing: "Não existe", denied: "Sem acesso", partial: "Parcial" } as const;
 const CLEAN_STATUS = {
   ok: { label: "Limpo", kind: "ok" },
@@ -156,6 +157,31 @@ export function LimpezaPage() {
                 <span className="perf-step__hint">Sem esta autorização a Lixeira não é tocada, mesmo marcada acima.</span>
               </span>
             </label>
+          )}
+
+          {result && result.categories.some((c) => c.failedSamples.length > 0) && (
+            <Notice variant="warn" title="Alguns arquivos ficaram (em uso ou sem permissão).">
+              <p className="text-small" style={{ margin: 0 }}>
+                Arquivos "em uso" pertencem a programas abertos (por exemplo, o navegador). Feche esses programas e limpe novamente para removê-los.
+              </p>
+              {result.categories
+                .filter((c) => c.failedSamples.length > 0)
+                .map((c) => (
+                  <details key={c.id}>
+                    <summary>
+                      {CLEAN_CATEGORIES.find((x) => x.id === c.id)!.label}: {c.failedFiles} não removido(s)
+                      {c.failedFiles > c.failedSamples.length ? ` (primeiros ${c.failedSamples.length})` : ""}
+                    </summary>
+                    <ul className="doc-list">
+                      {c.failedSamples.map((f) => (
+                        <li key={f.path}>
+                          <span className="mono">{f.path}</span> <span className="text-dim">— {FAIL_TEXT[f.reason]}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ))}
+            </Notice>
           )}
 
           <div className="toolbar">

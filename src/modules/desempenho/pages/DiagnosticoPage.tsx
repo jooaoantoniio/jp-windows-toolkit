@@ -18,7 +18,7 @@ const TOOL_LABEL: Record<string, string> = {
   "desempenho-inicializacao": "Inicialização (F5)",
   "desempenho-otimizacao": "Otimização Automática (F2)",
   "saude-hd": "Saúde do HD (B7)",
-  "limpeza-turbo": "Limpeza / Otimização (C1)",
+  "limpeza-turbo": "Limpeza Completa (C1)",
 };
 
 /** F1 — Diagnóstico completo (somente leitura) com nota, problemas e recomendações. */

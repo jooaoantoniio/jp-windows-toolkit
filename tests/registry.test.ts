@@ -1,6 +1,6 @@
 // Registro de módulos e telas: cada módulo de src/modules entra sozinho no menu; cada tela pertence a
 // exatamente um cartão; todo cartão "interface"/"disponivel" tem tela; módulos não dependem uns dos outros.
-import { ALL_MODULES, ALL_SECTIONS, EDITION, FEATURE_PAGES, MODULES, SECTIONS, selectModules } from "../src/core/registry";
+import { ALL_MODULES, ALL_SECTIONS, EDITION, FEATURE_PAGES, MODULES, SECTIONS, hideRedundantShortcuts, selectModules } from "../src/core/registry";
 import { findFeature, resolveFeature } from "../src/core/registry/shortcuts";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -13,12 +13,28 @@ check(`todas as pastas de src/modules estão no menu (${folders.join(",")})`, JS
 check("id do módulo = nome da pasta", folders.every((d) => MODULES.some((m) => m.id === d)));
 check("menu em ordem A, B, C, D, E, F", MODULES.map((m) => m.key).join("") === "ABCDEF");
 check("tecla de atalho única por módulo", new Set(MODULES.map((m) => m.key.toLowerCase())).size === MODULES.length);
-const expected: Record<string, [string, number]> = { A: ["Formatação", 7], B: ["Sistema", 9], C: ["Manutenção", 5], D: ["Úteis", 3], E: ["Impressoras", 3], F: ["Desempenho", 9] };
+// App completo: só os cartões próprios de cada módulo (os atalhos para ferramentas que já estão no menu somem).
+const expected: Record<string, [string, number]> = { A: ["Formatação", 4], B: ["Sistema", 8], C: ["Manutenção", 3], D: ["Úteis", 3], E: ["Impressoras", 3], F: ["Desempenho", 9] };
 for (const m of MODULES) {
   const [label, n] = expected[m.key] ?? ["?", -1];
   check(`[${m.key}] ${m.label}: ${m.features.length} ferramentas (esperado ${label}, ${n})`, m.label === label && m.features.length === n);
 }
 check("SECTIONS é a lista de módulos", SECTIONS === MODULES);
+
+// --- Sem duplicação: cada ferramenta aparece uma única vez no app completo ---
+const visible = SECTIONS.flatMap((s) => s.features);
+check("app completo: nenhum cartão-atalho visível", visible.every((f) => !f.opens));
+const resolved = visible.map((f) => resolveFeature(ALL_SECTIONS, f).id);
+check("app completo: nenhuma ferramenta aparece em dois cartões", new Set(resolved).size === resolved.length);
+const allShortcuts = ALL_SECTIONS.flatMap((s) => s.features.filter((f) => f.opens).map((f) => ({ module: s.id, f })));
+check(`atalhos existem só para as edições de um módulo (${allShortcuts.length})`, allShortcuts.length === 7);
+const edition = (id: string) => hideRedundantShortcuts(selectModules(ALL_MODULES, id), ALL_MODULES)[0].features.filter((f) => f.opens).map((f) => f.id).join(",");
+check("Formatacao.exe mostra os atalhos de Programas, Pendrive e Buscar Drivers", edition("formatacao") === "programas-atalho,pendrive-instalacao,buscar-drivers-formatacao");
+check("Manutencao.exe mostra os atalhos de BitLocker, Licença e Limpeza de Sistema (F4)", edition("manutencao") === "bitlocker-manutencao,ativacao,limpeza-sistema-manutencao");
+check("Sistema.exe mostra o atalho do HWMonitor", edition("sistema") === "hwmonitor-sistema");
+check("edições sem atalhos: Úteis, Impressoras e Desempenho", ["uteis", "impressoras", "desempenho"].every((id) => edition(id) === ""));
+check("edição de dois módulos esconde o atalho cujo destino está no menu", !hideRedundantShortcuts(selectModules(ALL_MODULES, "formatacao,sistema"), ALL_MODULES)[0].features.some((f) => f.id === "programas-atalho"));
+check("ALL_SECTIONS mantém os atalhos (resolução e checklist)", findFeature(ALL_SECTIONS, "bitlocker-manutencao") !== null);
 
 // --- Telas ---
 const keys = Object.keys(FEATURE_PAGES);
@@ -32,7 +48,7 @@ for (const k of keys) {
   check(`tela "${k}" pertence a exatamente 1 cartão (${owners.map((o) => o.code).join(",") || "nenhum"})`, owners.length === 1);
 }
 for (const f of cards.filter((f) => f.status !== "planejado" && !f.opens)) check(`${f.code} (${f.status}) tem tela registrada`, keys.includes(f.id));
-for (const f of cards.filter((f) => f.opens)) check(`atalho "${f.id}" aponta para uma tela registrada`, keys.includes(f.opens!));
+for (const { f } of allShortcuts) check(`atalho "${f.id}" aponta para uma tela registrada`, keys.includes(f.opens!));
 check("B1 marcado como integrado", cards.find((f) => f.code === "B1")?.status === "disponivel");
 
 // --- Isolamento: um módulo não importa outro; o core só conhece os módulos pelo registro ---

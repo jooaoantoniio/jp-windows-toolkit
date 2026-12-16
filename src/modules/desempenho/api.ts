@@ -360,12 +360,21 @@ export interface CategorySize {
   unreadable: number;
 }
 
+export type FailReason = "in-use" | "denied" | "other";
+
+/** Arquivo que ficou (amostra; caminho relativo à pasta da categoria). */
+export interface FailedFile {
+  path: string;
+  reason: FailReason;
+}
+
 export interface CategoryResult {
   id: string;
   status: CleanStatus;
   freedBytes: number;
   removedFiles: number;
   failedFiles: number;
+  failedSamples: FailedFile[];
 }
 
 export interface CleanupResult {
@@ -397,12 +406,20 @@ export const parseCleanup = (known: readonly string[]) =>
       categories: unique(
         arr(o.categories, (x) => {
           const c = obj(x);
+          const failedFiles = uint(c.failedFiles);
+          const failedSamples = arr(c.failedSamples, (f) => {
+            const s = obj(f);
+            return { path: str(s.path), reason: oneOf(s.reason, ["in-use", "denied", "other"] as const) };
+          });
+          // Mais amostras do que falhas contadas = resposta incoerente.
+          if (failedSamples.length > failedFiles) fail();
           return {
             id: oneOf(c.id, known),
             status: oneOf(c.status, ["ok", "missing", "admin-required", "service-error", "cancelled"] as const),
             freedBytes: uint(c.freedBytes),
             removedFiles: uint(c.removedFiles),
-            failedFiles: uint(c.failedFiles),
+            failedFiles,
+            failedSamples,
           };
         }),
       ),

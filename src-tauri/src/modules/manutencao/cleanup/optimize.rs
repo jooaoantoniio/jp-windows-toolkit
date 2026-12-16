@@ -1,4 +1,4 @@
-//! C1 — Otimização das unidades: TRIM em SSD e desfragmentação em HD, pelo `Optimize-Volume` do Windows.
+//! Otimização das unidades (F4 — Limpeza de Sistema, e perfis F2/F3): TRIM em SSD e desfragmentação em HD, pelo `Optimize-Volume` do Windows.
 //!
 //! O tipo de cada unidade é identificado pelo próprio script (Get-PhysicalDisk) e é ele que decide a
 //! ação: SSD recebe apenas TRIM (nunca desfragmentação); HD recebe desfragmentação; tipo não
@@ -215,7 +215,7 @@ pub async fn run_optimization(app: AppHandle, state: tauri::State<'_, CleanupSta
     if state.running.swap(true, Ordering::SeqCst) {
         return Err(op_error("BUSY", "Já existe uma limpeza ou otimização em andamento.", true));
     }
-    let _ = emit_log(&app, LogLevel::Info, format!("[C1] Otimizando unidades: {}…", letters.iter().map(|c| format!("{c}:")).collect::<Vec<_>>().join(", ")), Some("limpeza-turbo"));
+    let _ = emit_log(&app, LogLevel::Info, format!("[F4] Otimizando unidades: {}…", letters.iter().map(|c| format!("{c}:")).collect::<Vec<_>>().join(", ")), Some("desempenho-limpeza"));
     let result = tauri::async_runtime::spawn_blocking(move || {
         let out = run_script(&script_for(&letters), RUN_TIMEOUT)?;
         parse_rows(&out).map_err(|m| op_error("READ_FAILED", m, true))
@@ -229,7 +229,7 @@ pub async fn run_optimization(app: AppHandle, state: tauri::State<'_, CleanupSta
             (a, Some(true)) => (LogLevel::Success, format!("{} concluído", if a == "trim" { "TRIM" } else { "desfragmentação" })),
             (_, _) => (LogLevel::Error, format!("falhou: {}", r.error.clone().unwrap_or_default())),
         };
-        let _ = emit_log(&app, level, format!("[C1] {}: {msg}.", r.drive), Some("limpeza-turbo"));
+        let _ = emit_log(&app, level, format!("[F4] {}: {msg}.", r.drive), Some("desempenho-limpeza"));
     }
     Ok(rows)
 }

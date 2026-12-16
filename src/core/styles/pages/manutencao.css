@@ -72,7 +72,7 @@
   flex: none;
 }
 
-/* ---------- Limpeza / Otimização ---------- */
+/* ---------- Listas com seleção (Backup Usuário: favoritos dos navegadores) ---------- */
 .cleanup-list {
   display: grid;
   gap: 6px;

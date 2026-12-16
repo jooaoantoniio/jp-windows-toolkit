@@ -1,5 +1,6 @@
-//! A5 — Backup do Usuário: CÓPIA das pastas pessoais (Área de Trabalho, Documentos, Downloads,
-//! Imagens e Vídeos) para uma pasta nova dentro do destino escolhido.
+//! A1 — Backup do Usuário: CÓPIA das pastas pessoais (Área de Trabalho, Documentos, Downloads,
+//! Imagens e Vídeos) e, opcionalmente, dos FAVORITOS dos navegadores (ver `browsers`) para uma pasta
+//! nova dentro do destino escolhido. Um navegador com erro não interrompe o backup.
 //!
 //! Os arquivos originais nunca são alterados, movidos ou apagados: não existe modo "mover".
 //! A interface envia apenas ids de uma lista fixa; os caminhos de origem vêm do Windows (pastas
@@ -11,9 +12,11 @@
 //! pasta de destino forem iguais aos copiados. Arquivos que não puderam ser lidos (em uso, sem
 //! permissão) são listados no resultado e no console, nunca omitidos.
 
+pub(crate) mod browsers;
 pub(crate) mod parse;
 mod win;
 
+use browsers::{BrowserEnv, BrowserPlan, BrowserScan, FAVORITES_DIR};
 use crate::drivers::{win as dwin, DestinationCheck, OpError};
 use crate::logging::{emit_log, LogLevel};
 use parse::{backup_folder_name, folder_def, is_inside, normalize_ids, required_bytes};
@@ -77,10 +80,36 @@ pub struct FolderResult {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct ProfileResult {
+    /// Pasta original do perfil (preservada no backup).
+    pub dir: String,
+    pub name: String,
+    pub files: u64,
+    pub bytes: u64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BrowserResult {
+    pub id: String,
+    pub label: String,
+    /// `copied`, `partial` (algum arquivo falhou), `failed`, `no-bookmarks` ou `not-installed`.
+    pub status: &'static str,
+    pub profiles: Vec<ProfileResult>,
+    pub files: u64,
+    pub bytes: u64,
+    pub detail: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct BackupResult {
     /// Pasta criada para este backup.
     pub folder: String,
     pub folders: Vec<FolderResult>,
+    /// Favoritos dos navegadores escolhidos (inclusive os não instalados ou sem favoritos, para informar).
+    pub browsers: Vec<BrowserResult>,
+    /// Totais: pastas + favoritos.
     pub files: u64,
     pub bytes: u64,
     /// Arquivos que NÃO foram copiados (em uso, sem permissão, alterados durante a cópia).
@@ -205,6 +234,21 @@ pub async fn scan_user_folders() -> Result<Vec<FolderScan>, String> {
     .map_err(|e| format!("Falha na leitura das pastas: {e}"))
 }
 
+fn browser_env() -> BrowserEnv<'static> {
+    BrowserEnv { base: &win::app_data, installed: &win::app_installed }
+}
+
+/// Navegadores, perfis e tamanho dos arquivos de favoritos (somente leitura).
+#[tauri::command]
+pub async fn scan_browser_bookmarks() -> Result<Vec<BrowserScan>, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let env = browser_env();
+        browsers::BROWSERS.iter().map(|b| browsers::scan(&browsers::plan_browser(b, &env))).collect()
+    })
+    .await
+    .map_err(|e| format!("Falha na leitura dos navegadores: {e}"))
+}
+
 /// Verificação do destino (somente leitura).
 #[tauri::command]
 pub async fn check_user_backup(
@@ -312,8 +356,15 @@ impl Drop for RunGuard<'_> {
 
 /// Copia as pastas escolhidas. Executa em uma thread de bloqueio: a interface não trava.
 #[tauri::command]
-pub async fn export_user_backup(app: AppHandle, destination: String, folders: Vec<String>, run_id: String) -> Result<BackupResult, OpError> {
+pub async fn export_user_backup(
+    app: AppHandle,
+    destination: String,
+    folders: Vec<String>,
+    browsers: Option<Vec<String>>,
+    run_id: String,
+) -> Result<BackupResult, OpError> {
     let ids = normalize_ids(&folders).map_err(|m| op_error("INVALID_FOLDERS", m, false))?;
+    let browser_ids = browsers::normalize_browser_ids(&browsers.unwrap_or_default()).map_err(|m| op_error("INVALID_BROWSERS", m, false))?;
     tauri::async_runtime::spawn_blocking(move || {
         use tauri::Manager;
         let state = app.state::<UserBackupState>();
@@ -324,8 +375,9 @@ pub async fn export_user_backup(app: AppHandle, destination: String, folders: Ve
         state.cancel.store(false, Ordering::SeqCst);
         let reporter = UiReporter { app: &app, run_id: &run_id };
         let computer = crate::system::identity::read_computer_name().ok();
-        let env = Env { resolve: &win::known_folder, windows_dir: windows_dir(), computer, time: dwin::local_time() };
-        let result = run_backup(&reporter, &env, &destination, &ids, &state.cancel);
+        let benv = browser_env();
+        let env = Env { resolve: &win::known_folder, browsers: &benv, windows_dir: windows_dir(), computer, time: dwin::local_time() };
+        let result = run_backup(&reporter, &env, &destination, &ids, &browser_ids, &state.cancel);
         match &result {
             Ok(r) => {
                 if let Ok(mut last) = state.last_backup.lock() {
@@ -378,6 +430,7 @@ fn progress(r: &dyn Reporter, percent: Option<f64>, stage: impl Into<String>) {
 /// Dados do ambiente (injetáveis nos testes).
 struct Env<'a> {
     resolve: &'a dyn Fn(&str) -> Option<PathBuf>,
+    browsers: &'a BrowserEnv<'a>,
     windows_dir: Option<String>,
     computer: Option<String>,
     time: (u16, u16, u16, u16, u16),
@@ -511,13 +564,13 @@ fn create_backup_folder(parent: &Path, base: &str) -> Result<PathBuf, OpError> {
     Err(op_error("DESTINATION_ERROR", "Já existem pastas de backup demais com o mesmo nome neste destino.", true))
 }
 
-fn run_backup(rep: &dyn Reporter, env: &Env, destination: &str, ids: &[String], cancel: &AtomicBool) -> Result<BackupResult, OpError> {
+fn run_backup(rep: &dyn Reporter, env: &Env, destination: &str, ids: &[String], browser_ids: &[String], cancel: &AtomicBool) -> Result<BackupResult, OpError> {
     let started = Instant::now();
     let cancelled = || op_error("CANCELLED", "Backup cancelado. O que já foi copiado permanece na pasta do backup; nada foi apagado dos originais.", true);
     progress(rep, None, "Verificando destino e pastas…");
 
-    if ids.is_empty() {
-        return Err(op_error("NO_FOLDERS", "Selecione ao menos uma pasta para copiar.", true));
+    if ids.is_empty() && browser_ids.is_empty() {
+        return Err(op_error("NO_FOLDERS", "Selecione ao menos uma pasta ou um navegador para copiar.", true));
     }
 
     // 1. Destino (revalidado aqui: a verificação da interface pode estar desatualizada).
@@ -546,10 +599,31 @@ fn run_backup(rep: &dyn Reporter, env: &Env, destination: &str, ids: &[String], 
         log(rep, LogLevel::Info, format!("{label}: {} arquivo(s), {:.1} MiB.", scan.files, mib(scan.bytes)));
         plan.push((id_static, scan));
     }
-    let total_files: u64 = plan.iter().map(|p| p.1.files).sum();
-    let total_bytes: u64 = plan.iter().map(|p| p.1.bytes).sum();
+    // 2b. Favoritos dos navegadores escolhidos (somente leitura; ausência não é erro, só é informada).
+    let mut browser_plans: Vec<BrowserPlan> = Vec::new();
+    for id in browser_ids {
+        let Some(def) = browsers::browser_def(id) else { continue };
+        progress(rep, None, format!("Procurando os favoritos do {}…", def.label));
+        let bp = browsers::plan_browser(def, env.browsers);
+        match bp.status() {
+            "found" => {
+                let empty = if bp.empty_profiles > 0 { format!("; {} perfil(is) sem favoritos", bp.empty_profiles) } else { String::new() };
+                log(rep, LogLevel::Info, format!("{}: {} perfil(is) com favoritos, {} arquivo(s), {:.1} MiB{empty}.", def.label, bp.profiles.len(), bp.files(), mib(bp.bytes())));
+            }
+            "no-bookmarks" => log(rep, LogLevel::Warning, format!("{}: instalado, mas nenhum arquivo de favoritos foi encontrado.", def.label)),
+            _ => log(rep, LogLevel::Warning, format!("{}: não está instalado para este usuário (nada a copiar).", def.label)),
+        }
+        browser_plans.push(bp);
+    }
+    if cancel.load(Ordering::SeqCst) {
+        return Err(cancelled());
+    }
+    let fav_files: u64 = browser_plans.iter().map(|p| p.files()).sum();
+    let fav_bytes: u64 = browser_plans.iter().map(|p| p.bytes()).sum();
+    let total_files: u64 = plan.iter().map(|p| p.1.files).sum::<u64>() + fav_files;
+    let total_bytes: u64 = plan.iter().map(|p| p.1.bytes).sum::<u64>() + fav_bytes;
     if total_files == 0 {
-        return Err(op_error("NOTHING_TO_COPY", "Nenhum arquivo foi encontrado nas pastas selecionadas.", true));
+        return Err(op_error("NOTHING_TO_COPY", "Nenhum arquivo foi encontrado nas pastas e navegadores selecionados.", true));
     }
     let need = required_bytes(total_bytes);
     if let Some(free) = dest.free_bytes {
@@ -612,10 +686,33 @@ fn run_backup(rep: &dyn Reporter, env: &Env, destination: &str, ids: &[String], 
         log(rep, LogLevel::Success, format!("{label}: {} arquivo(s), {:.1} MiB copiados e conferidos.", copier.folder_files, mib(copier.folder_bytes)));
         results.push(FolderResult { id: id.to_string(), label: label.to_string(), files: copier.folder_files, bytes: copier.folder_bytes });
     }
+
+    // 5. Favoritos dos navegadores: um navegador com falha não interrompe os demais (só o cancelamento).
+    let mut browser_results: Vec<BrowserResult> = Vec::new();
+    let mut readme: Vec<(&'static browsers::BrowserDef, Vec<(String, String)>)> = Vec::new();
+    for bp in &browser_plans {
+        match copy_browser(&mut copier, &root, bp) {
+            Ok((r, profiles)) => {
+                if !profiles.is_empty() {
+                    readme.push((bp.def, profiles));
+                }
+                browser_results.push(r);
+            }
+            Err(Cancelled) => {
+                log(rep, LogLevel::Warning, format!("Cancelado durante os favoritos do {}. Pasta parcial mantida em {root_s}.", bp.def.label));
+                return Err(cancelled());
+            }
+        }
+    }
+    if !readme.is_empty() {
+        if let Err(e) = write_new_text_file(&root.join(FAVORITES_DIR), "LEIA-ME.txt", &browsers::readme(&readme)) {
+            log(rep, LogLevel::Warning, format!("Favoritos copiados, mas o LEIA-ME não pôde ser gravado: {e}"));
+        }
+    }
     progress(rep, Some(100.0), "Concluído.");
 
-    let files: u64 = results.iter().map(|r| r.files).sum();
-    let bytes: u64 = results.iter().map(|r| r.bytes).sum();
+    let files: u64 = results.iter().map(|r| r.files).sum::<u64>() + browser_results.iter().map(|r| r.files).sum::<u64>();
+    let bytes: u64 = results.iter().map(|r| r.bytes).sum::<u64>() + browser_results.iter().map(|r| r.bytes).sum::<u64>();
     if files == 0 {
         return Err(op_error("NOTHING_COPIED", format!("Nenhum arquivo pôde ser copiado ({} falha(s)). Veja o console.", copier.failed), true));
     }
@@ -630,6 +727,7 @@ fn run_backup(rep: &dyn Reporter, env: &Env, destination: &str, ids: &[String], 
     Ok(BackupResult {
         folder: root_s,
         folders: results,
+        browsers: browser_results,
         files,
         bytes,
         failed: copier.failed,
@@ -638,6 +736,77 @@ fn run_backup(rep: &dyn Reporter, env: &Env, destination: &str, ids: &[String], 
         missing,
         duration_ms: started.elapsed().as_millis() as u64,
     })
+}
+
+/// Copia os favoritos de um navegador para `Favoritos_Navegadores\<navegador>\<perfil>`, preservando o
+/// nome da pasta de cada perfil. Falhas ficam no resultado (e no console); só o cancelamento interrompe.
+/// Devolve também (pasta, nome) dos perfis copiados, para o LEIA-ME.
+fn copy_browser(c: &mut Copier, root: &Path, plan: &BrowserPlan) -> Result<(BrowserResult, Vec<(String, String)>), Cancelled> {
+    let def = plan.def;
+    let empty = |status: &'static str, detail: &str| BrowserResult {
+        id: def.id.to_string(),
+        label: def.label.to_string(),
+        status,
+        profiles: Vec::new(),
+        files: 0,
+        bytes: 0,
+        detail: Some(detail.to_string()),
+    };
+    match plan.status() {
+        "not-installed" => return Ok((empty("not-installed", "Não está instalado para este usuário."), Vec::new())),
+        "no-bookmarks" => return Ok((empty("no-bookmarks", "Instalado, mas sem arquivos de favoritos."), Vec::new())),
+        _ => {}
+    }
+    let dir = root.join(FAVORITES_DIR).join(def.dir_name);
+    c.stage = format!("Copiando favoritos do {}…", def.label);
+    c.report(true);
+    log(c.rep, LogLevel::Info, format!("Copiando favoritos do {} → {}", def.label, dir.display()));
+    let failed_before = c.failed;
+    let mut profiles: Vec<ProfileResult> = Vec::new();
+    for p in &plan.profiles {
+        c.folder_files = 0;
+        c.folder_bytes = 0;
+        let pdir = dir.join(&p.dir);
+        for f in &p.files {
+            if c.cancel.load(Ordering::SeqCst) {
+                return Err(Cancelled);
+            }
+            let target = pdir.join(&f.rel);
+            if let Some(parent) = target.parent() {
+                if let Err(e) = std::fs::create_dir_all(parent) {
+                    c.fail(&f.src, format!("não foi possível criar a pasta no destino: {e}"));
+                    continue;
+                }
+            }
+            // Tamanho lido agora: com o navegador aberto, o arquivo pode ter mudado desde a contagem.
+            let expected = std::fs::metadata(&f.src).map(|m| m.len()).unwrap_or(f.bytes);
+            c.copy_file(&f.src, &target, expected);
+            c.report(false);
+        }
+        if c.folder_files > 0 {
+            profiles.push(ProfileResult { dir: p.dir.clone(), name: p.name.clone(), files: c.folder_files, bytes: c.folder_bytes });
+        }
+    }
+    let files: u64 = profiles.iter().map(|p| p.files).sum();
+    let bytes: u64 = profiles.iter().map(|p| p.bytes).sum();
+    let failed_here = c.failed - failed_before;
+    // Conferência: o que existe na pasta do navegador deve ser exatamente o que foi copiado.
+    let at_dest = if dir.is_dir() { dest_stats(&dir) } else { (0, 0) };
+    let (status, detail) = if at_dest != (files, bytes) {
+        ("failed", Some(format!("Conferência falhou: {files} arquivo(s) / {bytes} bytes copiados, mas {} / {} encontrados no destino.", at_dest.0, at_dest.1)))
+    } else if files == 0 {
+        ("failed", Some(format!("Nenhum arquivo de favoritos pôde ser copiado ({failed_here} falha(s)). Feche o navegador e tente de novo.")))
+    } else if failed_here > 0 {
+        ("partial", Some(format!("{failed_here} arquivo(s) não copiados (o navegador estava aberto?). Feche o navegador e faça outro backup.")))
+    } else {
+        ("copied", None)
+    };
+    match status {
+        "copied" => log(c.rep, LogLevel::Success, format!("{}: favoritos de {} perfil(is) copiados e conferidos ({files} arquivo(s), {:.1} MiB).", def.label, profiles.len(), mib(bytes))),
+        _ => log(c.rep, LogLevel::Warning, format!("{}: {}", def.label, detail.clone().unwrap_or_default())),
+    }
+    let names = profiles.iter().map(|p| (p.dir.clone(), p.name.clone())).collect();
+    Ok((BrowserResult { id: def.id.to_string(), label: def.label.to_string(), status, profiles, files, bytes, detail }, names))
 }
 
 #[cfg(test)]
@@ -664,6 +833,15 @@ mod tests {
         assert_eq!(std::fs::read(&b).unwrap()[3..], *b"dois");
         let _ = std::fs::remove_dir_all(&d);
     }
+
+    fn no_base(_: browsers::Base) -> Option<PathBuf> {
+        None
+    }
+    fn not_installed(_: &str) -> bool {
+        false
+    }
+    /// Sem navegadores (testes das pastas do usuário).
+    const NB: BrowserEnv<'static> = BrowserEnv { base: &no_base, installed: &not_installed };
 
     #[derive(Default)]
     struct Quiet(Mutex<Vec<String>>);
@@ -720,8 +898,8 @@ mod tests {
         let (src, dest) = fixture("copia");
         let before = snapshot(&src);
         let resolve = env_for(&src);
-        let env = Env { resolve: &resolve, windows_dir: None, computer: Some("PC-TESTE".into()), time: (2026, 10, 22, 9, 30) };
-        let r = run_backup(&Quiet::default(), &env, &dest.to_string_lossy(), &ids(&["documents", "desktop", "videos"]), &AtomicBool::new(false)).expect("deveria concluir");
+        let env = Env { resolve: &resolve, browsers: &NB, windows_dir: None, computer: Some("PC-TESTE".into()), time: (2026, 10, 22, 9, 30) };
+        let r = run_backup(&Quiet::default(), &env, &dest.to_string_lossy(), &ids(&["documents", "desktop", "videos"]), &[], &AtomicBool::new(false)).expect("deveria concluir");
         assert_eq!((r.files, r.bytes, r.failed), (4, 5 + 1000 + 3 + 4, 0));
         assert_eq!(r.missing, vec!["Vídeos".to_string()]);
         assert!(r.folder.ends_with("Usuario_PC-TESTE_2026-10-22_0930"));
@@ -736,9 +914,9 @@ mod tests {
     fn cada_backup_usa_uma_pasta_nova() {
         let (src, dest) = fixture("nova");
         let resolve = env_for(&src);
-        let env = Env { resolve: &resolve, windows_dir: None, computer: None, time: (2026, 1, 1, 0, 0) };
-        let a = run_backup(&Quiet::default(), &env, &dest.to_string_lossy(), &ids(&["desktop"]), &AtomicBool::new(false)).unwrap();
-        let b = run_backup(&Quiet::default(), &env, &dest.to_string_lossy(), &ids(&["desktop"]), &AtomicBool::new(false)).unwrap();
+        let env = Env { resolve: &resolve, browsers: &NB, windows_dir: None, computer: None, time: (2026, 1, 1, 0, 0) };
+        let a = run_backup(&Quiet::default(), &env, &dest.to_string_lossy(), &ids(&["desktop"]), &[], &AtomicBool::new(false)).unwrap();
+        let b = run_backup(&Quiet::default(), &env, &dest.to_string_lossy(), &ids(&["desktop"]), &[], &AtomicBool::new(false)).unwrap();
         assert_ne!(a.folder, b.folder);
         assert!(b.folder.ends_with("_2"));
         std::fs::remove_dir_all(src.parent().unwrap()).unwrap();
@@ -748,9 +926,9 @@ mod tests {
     fn destino_dentro_da_origem_e_recusado_sem_criar_nada() {
         let (src, _dest) = fixture("dentro");
         let resolve = env_for(&src);
-        let env = Env { resolve: &resolve, windows_dir: None, computer: None, time: (2026, 1, 1, 0, 0) };
+        let env = Env { resolve: &resolve, browsers: &NB, windows_dir: None, computer: None, time: (2026, 1, 1, 0, 0) };
         let inside = src.join("Documents").join("Sub");
-        let err = run_backup(&Quiet::default(), &env, &inside.to_string_lossy(), &ids(&["documents"]), &AtomicBool::new(false)).unwrap_err();
+        let err = run_backup(&Quiet::default(), &env, &inside.to_string_lossy(), &ids(&["documents"]), &[], &AtomicBool::new(false)).unwrap_err();
         assert_eq!(err.code, "INVALID_DESTINATION");
         assert_eq!(std::fs::read_dir(&inside).unwrap().count(), 2, "nada novo na pasta de origem");
         std::fs::remove_dir_all(src.parent().unwrap()).unwrap();
@@ -760,9 +938,9 @@ mod tests {
     fn destino_inexistente_sem_pastas_e_pasta_vazia() {
         let (src, dest) = fixture("erros");
         let resolve = env_for(&src);
-        let env = Env { resolve: &resolve, windows_dir: None, computer: None, time: (2026, 1, 1, 0, 0) };
+        let env = Env { resolve: &resolve, browsers: &NB, windows_dir: None, computer: None, time: (2026, 1, 1, 0, 0) };
         let never = AtomicBool::new(false);
-        let run = |d: &Path, i: &[&str]| run_backup(&Quiet::default(), &env, &d.to_string_lossy(), &ids(i), &never).unwrap_err().code;
+        let run = |d: &Path, i: &[&str]| run_backup(&Quiet::default(), &env, &d.to_string_lossy(), &ids(i), &[], &never).unwrap_err().code;
         assert_eq!(run(&dest.join("nao-existe"), &["documents"]), "INVALID_DESTINATION");
         assert_eq!(run(&dest, &[]), "NO_FOLDERS");
         assert_eq!(run(&dest, &["pictures"]), "NOTHING_TO_COPY", "pasta inexistente");
@@ -775,8 +953,8 @@ mod tests {
         let (src, dest) = fixture("cancela");
         let before = snapshot(&src);
         let resolve = env_for(&src);
-        let env = Env { resolve: &resolve, windows_dir: None, computer: None, time: (2026, 1, 1, 0, 0) };
-        let err = run_backup(&Quiet::default(), &env, &dest.to_string_lossy(), &ids(&["documents"]), &AtomicBool::new(true)).unwrap_err();
+        let env = Env { resolve: &resolve, browsers: &NB, windows_dir: None, computer: None, time: (2026, 1, 1, 0, 0) };
+        let err = run_backup(&Quiet::default(), &env, &dest.to_string_lossy(), &ids(&["documents"]), &[], &AtomicBool::new(true)).unwrap_err();
         assert_eq!(err.code, "CANCELLED");
         assert_eq!(snapshot(&src), before);
         std::fs::remove_dir_all(src.parent().unwrap()).unwrap();
@@ -819,6 +997,103 @@ mod tests {
         let none = scan_folder("videos", &resolve, &AtomicBool::new(false));
         assert!(!none.exists && none.files == 0);
         std::fs::remove_dir_all(src.parent().unwrap()).unwrap();
+    }
+
+    /// AppData falsa: Chrome com dois perfis (um sem favoritos), Firefox com um perfil; Edge só "instalado".
+    fn fake_appdata(base: &Path) -> (PathBuf, PathBuf) {
+        let (local, roaming) = (base.join("Local"), base.join("Roaming"));
+        let ud = local.join(r"Google\Chrome\User Data");
+        std::fs::create_dir_all(ud.join("Default")).unwrap();
+        std::fs::create_dir_all(ud.join("Profile 1")).unwrap();
+        std::fs::write(ud.join("Default").join("Bookmarks"), b"{\"roots\":{}}").unwrap();
+        std::fs::write(ud.join("Default").join("Bookmarks.bak"), b"{}").unwrap();
+        std::fs::write(ud.join("Default").join("History"), b"nao copiar").unwrap();
+        std::fs::write(ud.join("Local State"), r#"{"profile":{"info_cache":{"Default":{"name":"Pessoa 1"}}}}"#).unwrap();
+        let ff = roaming.join(r"Mozilla\Firefox");
+        let p = ff.join(r"Profiles\abcd.default-release");
+        std::fs::create_dir_all(p.join("bookmarkbackups")).unwrap();
+        std::fs::write(p.join("places.sqlite"), vec![9u8; 2048]).unwrap();
+        std::fs::write(p.join("bookmarkbackups").join("bookmarks-2026-12-15.jsonlz4"), b"lz4").unwrap();
+        std::fs::write(p.join("cache2"), b"nao copiar").unwrap();
+        std::fs::write(ff.join("profiles.ini"), "[Profile0]\nName=default-release\nIsRelative=1\nPath=Profiles/abcd.default-release\n").unwrap();
+        (local, roaming)
+    }
+
+    #[test]
+    fn favoritos_copiados_por_navegador_e_perfil_sem_interromper() {
+        let (src, dest) = fixture("favoritos");
+        let (local, roaming) = fake_appdata(src.parent().unwrap());
+        let before = snapshot(&local);
+        let base = |b: browsers::Base| Some(if b == browsers::Base::Local { local.clone() } else { roaming.clone() });
+        let inst = |exe: &str| exe == "msedge.exe";
+        let benv = BrowserEnv { base: &base, installed: &inst };
+        let resolve = env_for(&src);
+        let env = Env { resolve: &resolve, browsers: &benv, windows_dir: None, computer: Some("PC".into()), time: (2026, 12, 16, 10, 0) };
+        let bids = ids(&["chrome", "edge", "firefox", "brave"]);
+        let r = run_backup(&Quiet::default(), &env, &dest.to_string_lossy(), &ids(&["desktop"]), &bids, &AtomicBool::new(false)).expect("deveria concluir");
+        let st: Vec<_> = r.browsers.iter().map(|b| (b.id.as_str(), b.status)).collect();
+        assert_eq!(st, vec![("chrome", "copied"), ("edge", "no-bookmarks"), ("firefox", "copied"), ("brave", "not-installed")]);
+        let fav = PathBuf::from(&r.folder).join(FAVORITES_DIR);
+        assert_eq!(std::fs::read(fav.join(r"Google_Chrome\Default\Bookmarks")).unwrap(), b"{\"roots\":{}}");
+        assert!(fav.join(r"Google_Chrome\Default\Bookmarks.bak").is_file());
+        assert!(!fav.join(r"Google_Chrome\Default\History").exists(), "só favoritos");
+        assert!(!fav.join(r"Google_Chrome\Profile 1").exists(), "perfil sem favoritos não gera pasta");
+        assert_eq!(std::fs::metadata(fav.join(r"Mozilla_Firefox\abcd.default-release\places.sqlite")).unwrap().len(), 2048);
+        assert!(fav.join(r"Mozilla_Firefox\abcd.default-release\bookmarkbackups\bookmarks-2026-12-15.jsonlz4").is_file());
+        assert!(!fav.join(r"Mozilla_Firefox\abcd.default-release\cache2").exists());
+        let leia = std::fs::read_to_string(fav.join("LEIA-ME.txt")).unwrap();
+        assert!(leia.contains("Default  (perfil \"Pessoa 1\")") && leia.contains("COMO RESTAURAR"));
+        assert_eq!(r.browsers[0].profiles[0].name, "Pessoa 1");
+        // Totais = pastas + favoritos; originais intactos.
+        let fav_files: u64 = r.browsers.iter().map(|b| b.files).sum();
+        assert_eq!((fav_files, r.files), (4, 1 + 4));
+        assert_eq!(r.failed, 0);
+        assert_eq!(snapshot(&local), before, "os dados do navegador não podem mudar");
+        std::fs::remove_dir_all(src.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn so_favoritos_sem_pastas_e_nada_encontrado() {
+        let (src, dest) = fixture("so-favoritos");
+        let (local, roaming) = fake_appdata(src.parent().unwrap());
+        let base = |b: browsers::Base| Some(if b == browsers::Base::Local { local.clone() } else { roaming.clone() });
+        let benv = BrowserEnv { base: &base, installed: &not_installed };
+        let resolve = env_for(&src);
+        let env = Env { resolve: &resolve, browsers: &benv, windows_dir: None, computer: None, time: (2026, 1, 1, 0, 0) };
+        let never = AtomicBool::new(false);
+        let r = run_backup(&Quiet::default(), &env, &dest.to_string_lossy(), &[], &ids(&["chrome"]), &never).unwrap();
+        assert!(r.folders.is_empty() && r.files == 2 && r.browsers[0].status == "copied");
+        // Só navegadores sem favoritos: nada a copiar, nenhuma pasta criada.
+        let before = std::fs::read_dir(&dest).unwrap().count();
+        let err = run_backup(&Quiet::default(), &env, &dest.to_string_lossy(), &[], &ids(&["brave", "vivaldi"]), &never).unwrap_err();
+        assert_eq!(err.code, "NOTHING_TO_COPY");
+        assert_eq!(std::fs::read_dir(&dest).unwrap().count(), before);
+        assert_eq!(run_backup(&Quiet::default(), &env, &dest.to_string_lossy(), &[], &[], &never).unwrap_err().code, "NO_FOLDERS");
+        std::fs::remove_dir_all(src.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn falha_de_um_arquivo_de_favoritos_vira_parcial() {
+        let base = temp_dir("fav-falha");
+        let good = base.join("Bookmarks");
+        std::fs::write(&good, b"{}").unwrap();
+        let file = |src: PathBuf, rel: &str| browsers::BookmarkFile { src, rel: PathBuf::from(rel), bytes: 2 };
+        let plan = |files: Vec<browsers::BookmarkFile>| BrowserPlan {
+            def: browsers::browser_def("chrome").unwrap(),
+            installed: true,
+            data_path: Some(base.clone()),
+            profiles: vec![browsers::ProfilePlan { dir: "Default".into(), name: "Default".into(), files }],
+            empty_profiles: 0,
+        };
+        let rep = Quiet::default();
+        let cancel = AtomicBool::new(false);
+        let mut c = Copier { rep: &rep, cancel: &cancel, total_bytes: 4, done_bytes: 0, folder_files: 0, folder_bytes: 0, failed: 0, failures: vec![], links: 0, last_emit: Instant::now(), stage: String::new() };
+        let root = base.join("bkp1");
+        let (r, _) = copy_browser(&mut c, &root, &plan(vec![file(good.clone(), "Bookmarks"), file(base.join("sumiu"), "Bookmarks.bak")])).ok().unwrap();
+        assert_eq!((r.status, r.files, c.failed), ("partial", 1, 1));
+        let (r, names) = copy_browser(&mut c, &base.join("bkp2"), &plan(vec![file(base.join("sumiu"), "Bookmarks")])).ok().unwrap();
+        assert_eq!((r.status, r.files, names.len()), ("failed", 0, 0));
+        std::fs::remove_dir_all(&base).unwrap();
     }
 
     /// Contagem REAL das pastas do usuário (somente leitura): `cargo test --lib imprime_pastas -- --ignored --nocapture`

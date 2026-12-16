@@ -1,36 +1,49 @@
 @echo off
 setlocal
 
-REM | SCRIPT OTIMIZADO PARA ELIMINACAO DE ARQUIVOS TEMPORARIOS V4.1
-REM | Analise e melhorias aplicadas para maior eficiencia e legibilidade.
-REM | Principais Melhorias:
-REM | - Reducao drastica da repeticao de codigo usando sub-rotinas.
-REM | - Consolidacao de lacos para percorrer os perfis de usuario apenas uma vez.
-REM | - Uso de variaveis de ambiente (%SystemDrive%) para maior robustez.
-REM | - Deteccao dinamica de perfis de navegadores (nao limitado a "Profile 1-12").
-REM | - Comandos agrupados para melhor performance.
-REM | - Inclusao do comando para desativar a hibernacao e liberar espaco.
-REM | - Adicao do comando para desativar animacoes do Windows para maior desempenho.
-REM | - Adicao da limpeza da pasta Prefetch.
+REM | SCRIPT DE ELIMINACAO DE ARQUIVOS TEMPORARIOS V4.2 (C1 - Limpeza Completa)
+REM | - Sub-rotinas por tipo de limpeza; os perfis de usuario sao percorridos uma unica vez.
+REM | - Caminhos do Windows por variaveis de ambiente (%SystemRoot%, %ProgramData%...).
+REM | - Perfis de navegadores detectados dinamicamente (Default, Guest Profile, Profile N).
+REM | - Desativa a hibernacao (remove o hiberfil.sys) e limpa o Prefetch.
+REM | V4.2 (revisao):
+REM | - Cache do Firefox: o "del" nao aceita curinga no meio do caminho; agora cada perfil e percorrido.
+REM | - Logs em AppData\Local\Microsoft: so na raiz da pasta. O modo recursivo apagava os *.log do
+REM |   LevelDB do Edge (Local Storage, IndexedDB, Sync Data), que guardam dados do perfil.
+REM | - Navegadores e OneDrive sao fechados uma unica vez (antes, uma vez por perfil).
+REM | - Aviso quando o script nao esta rodando como administrador.
+REM | - Perfil "Default" dos navegadores: %%~P remove as aspas do item do FOR (antes o caminho saia
+REM |   com aspas duplicadas, quebrava no espaco de "User Data" e o cache desse perfil nao era limpo).
+REM | - Favoritos, senhas, historico e cookies dos navegadores NUNCA sao apagados (so caches).
 
 echo.
 echo [INICIANDO LIMPEZA DE ARQUIVOS TEMPORARIOS]
 echo ----------------------------------------------------
 
-REM --- ETAPA 1: LIMPEZA DO SISTEMA E OTIMIZACOES ---
+net session >nul 2>nul
+if errorlevel 1 (
+    echo.
+    echo [AVISO] Sem permissao de administrador: a Lixeira, o Temp do Windows, o Prefetch,
+    echo         a hibernacao e os perfis de outros usuarios NAO serao limpos.
+)
+
+REM --- ETAPA 1: LIMPEZA DO SISTEMA ---
 echo.
-echo [+] Limpando Lixeira, arquivos temporarios do Windows, desativando hibernacao e animacoes...
+echo [+] Limpando Lixeira, arquivos temporarios do Windows e desativando a hibernacao...
 call :Clean_System
-call :Performance_Tweaks
+call :Restart_Explorer
 
 REM --- ETAPA 2: LIMPEZA DOS PERFIS DE USUARIO ---
+echo.
+echo [+] Fechando navegadores e OneDrive para liberar os arquivos em uso...
+call :Close_Programs
 echo.
 echo [+] Limpando arquivos temporarios de TODOS os perfis de usuario...
 REM O laco principal percorre os usuarios APENAS UMA VEZ.
 for /d %%U in ("%SystemDrive%\Users\*") do (
-    if exist "%%U\AppData\Local" (
+    if exist "%%~U\AppData\Local" (
         echo    - Processando perfil: %%~nxU
-        call :Clean_User_Profile "%%U"
+        call :Clean_User_Profile "%%~U"
     )
 )
 
@@ -46,18 +59,18 @@ REM #                    INICIO DAS SUB-ROTINAS                           #
 REM #####################################################################
 
 :Clean_System
-    REM --- NOVO: Desativa a hibernacao para remover o arquivo hiberfil.sys ---
-    powercfg.exe /hibernate off
+    REM --- Desativa a hibernacao para remover o arquivo hiberfil.sys ---
+    powercfg.exe /hibernate off >nul 2>nul
 
     REM --- Lixeira e Temp do Windows ---
     PowerShell.exe -NoProfile -Command "Clear-RecycleBin -Force -ErrorAction SilentlyContinue"
-    del /f /s /q "%SystemDrive%\Windows\Temp\*" >nul 2>nul
-    del /f /s /q "%SystemDrive%\Windows\Logs\cbs\*.log" >nul 2>nul
-    del /f /s /q "%SystemDrive%\Windows\Panther\*.log" >nul 2>nul
-    del /f /s /q "%SystemDrive%\Windows\SoftwareDistribution\*.log" >nul 2>nul
-    del /f /q "%SystemDrive%\Windows\setupact.log" >nul 2>nul
+    del /f /s /q "%SystemRoot%\Temp\*" >nul 2>nul
+    del /f /s /q "%SystemRoot%\Logs\cbs\*.log" >nul 2>nul
+    del /f /s /q "%SystemRoot%\Panther\*.log" >nul 2>nul
+    del /f /s /q "%SystemRoot%\SoftwareDistribution\*.log" >nul 2>nul
+    del /f /q "%SystemRoot%\setupact.log" >nul 2>nul
 
-    REM --- NOVO: Limpeza da pasta Prefetch ---
+    REM --- Limpeza da pasta Prefetch ---
     echo    - Limpando cache do Prefetch...
     del /f /s /q "%SystemRoot%\Prefetch\*" >nul 2>nul
 
@@ -67,33 +80,33 @@ REM #####################################################################
     del /f /s /q "%ProgramFiles%\BraveSoftware\Brave-Browser\Application\SetupMetrics\*.pma" >nul 2>nul
     goto :eof
 
-:Performance_Tweaks
-
-    REM Opcional: Reiniciar o explorer para aplicar a mudanca imediatamente.
-    REM Esta etapa pode causar um piscar na tela, pois o Explorer.exe e reiniciado.
-    REM Se preferir que a mudanca seja aplicada apenas na proxima sessao, remova as linhas abaixo.
+:Restart_Explorer
+    REM Reinicia o Explorer para liberar o cache de miniaturas/icones (a tela pode piscar).
     echo    - Reiniciando o Explorer...
     taskkill /f /im explorer.exe >nul 2>nul
     start explorer.exe >nul 2>nul
     goto :eof
 
-:Clean_User_Profile
-    set "user_path=%~1"
-
-    REM --- Finaliza processos para evitar arquivos bloqueados ---
+:Close_Programs
+    REM --- Finaliza processos para evitar arquivos bloqueados (uma unica vez) ---
     taskkill /F /IM "msedge.exe" >nul 2>nul
     taskkill /F /IM "chrome.exe" >nul 2>nul
     taskkill /F /IM "firefox.exe" >nul 2>nul
     taskkill /F /IM "vivaldi.exe" >nul 2>nul
     taskkill /F /IM "brave.exe" >nul 2>nul
     taskkill /F /IM "OneDrive.exe" >nul 2>nul
+    goto :eof
+
+:Clean_User_Profile
+    set "user_path=%~1"
 
     REM --- Limpeza da Pasta Temp do Usuario ---
     del /f /s /q "%user_path%\AppData\Local\Temp\*" >nul 2>nul
 
     REM --- Limpeza Geral de Logs e Dumps ---
     del /f /s /q "%user_path%\AppData\Local\CrashDumps\*.dmp" >nul 2>nul
-    del /f /s /q "%user_path%\AppData\Local\Microsoft\*.log" >nul 2>nul
+    REM Sem /s: dentro de AppData\Local\Microsoft ficam os bancos LevelDB do Edge, cujos *.log sao dados.
+    del /f /q "%user_path%\AppData\Local\Microsoft\*.log" >nul 2>nul
     del /f /s /q "%user_path%\AppData\Local\Microsoft\Windows\Explorer\*.db" >nul 2>nul
     del /f /s /q "%user_path%\AppData\Local\Microsoft\Windows\WebCache\*.log" >nul 2>nul
 
@@ -103,15 +116,12 @@ REM #####################################################################
     call :Clean_OneDrive "%user_path%"
     call :Clean_TeamViewer "%user_path%"
 
-    REM --- Limpeza dos Navegadores ---
+    REM --- Limpeza dos Navegadores (so caches) ---
     call :Clean_Browser "%user_path%\AppData\Local\Microsoft\Edge\User Data"
     call :Clean_Browser "%user_path%\AppData\Local\Google\Chrome\User Data"
     call :Clean_Browser "%user_path%\AppData\Local\Vivaldi\User Data"
     call :Clean_Browser "%user_path%\AppData\Local\BraveSoftware\Brave-Browser\User Data"
-
-    REM --- Limpeza do Firefox (estrutura de pastas diferente) ---
-    del /f /s /q "%user_path%\AppData\local\Mozilla\Firefox\Profiles\*.default-release\cache2\entries\*" >nul 2>nul
-    del /f /s /q "%user_path%\AppData\local\Mozilla\Firefox\Profiles\*.default\cache2\entries\*" >nul 2>nul
+    call :Clean_Firefox "%user_path%\AppData\Local\Mozilla\Firefox\Profiles"
 
     goto :eof
 
@@ -121,15 +131,24 @@ REM #####################################################################
 
     REM Itera dinamicamente sobre todos os perfis (Default, Guest Profile, Profile 1, Profile 2, etc.)
     for /d %%P in ("%browser_data_path%\Default", "%browser_data_path%\Guest Profile", "%browser_data_path%\Profile *") do (
-        if exist "%%P" (
-            del /f /s /q "%%P\Cache\Cache_Data\*" >nul 2>nul
-            del /f /s /q "%%P\Code Cache\js\*" >nul 2>nul
-            del /f /s /q "%%P\Code Cache\wasm\*" >nul 2>nul
-            del /f /s /q "%%P\GPUCache\*" >nul 2>nul
-            del /f /s /q "%%P\Service Worker\CacheStorage\*" >nul 2>nul
-            del /f /s /q "%%P\Service Worker\Database\*" >nul 2>nul
-            del /f /s /q "%%P\Service Worker\ScriptCache\*" >nul 2>nul
+        if exist "%%~P" (
+            del /f /s /q "%%~P\Cache\Cache_Data\*" >nul 2>nul
+            del /f /s /q "%%~P\Code Cache\js\*" >nul 2>nul
+            del /f /s /q "%%~P\Code Cache\wasm\*" >nul 2>nul
+            del /f /s /q "%%~P\GPUCache\*" >nul 2>nul
+            del /f /s /q "%%~P\Service Worker\CacheStorage\*" >nul 2>nul
+            del /f /s /q "%%~P\Service Worker\Database\*" >nul 2>nul
+            del /f /s /q "%%~P\Service Worker\ScriptCache\*" >nul 2>nul
         )
+    )
+    goto :eof
+
+:Clean_Firefox
+    REM O cache do Firefox fica em AppData\Local\...\Profiles\<perfil>\cache2 (os dados do perfil ficam em Roaming).
+    set "firefox_profiles=%~1"
+    if not exist "%firefox_profiles%" goto :eof
+    for /d %%F in ("%firefox_profiles%\*") do (
+        if exist "%%~F\cache2\entries" del /f /s /q "%%~F\cache2\entries\*" >nul 2>nul
     )
     goto :eof
 

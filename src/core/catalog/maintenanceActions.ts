@@ -40,31 +40,27 @@ export const MAINTENANCE_TOOL_SPECS: Record<string, MaintenanceToolSpec> = {
   "limpeza-turbo": {
     id: "limpeza-turbo",
     objective:
-      "Liberar espaço removendo arquivos temporários e caches do sistema e otimizar as unidades de acordo com o tipo (TRIM em SSD, desfragmentação em HD).",
+      "Limpeza completa por script (limpeza.bat embutido): temporários, caches e logs do Windows e de TODOS os perfis de usuário, de uma vez. A limpeza medida por categoria e o TRIM/desfragmentação ficam na F4 (Limpeza de Sistema, aba Desempenho).",
     functionState:
-      "Implementada no desktop: medição do tamanho, limpeza das 5 categorias (com confirmação e cancelamento) e otimização das unidades (TRIM em SSD, desfragmentação em HD). As ações de sistema exigem o app aberto como administrador.",
+      "Implementada no desktop: executa o script em uma janela de console própria, com confirmação. Sem administrador o script avisa e limpa só o que o usuário atual pode apagar.",
     prerequisites: [
-      "Identificar o tipo de cada unidade antes de otimizar.",
-      "Fechar programas abertos (arquivos em uso são ignorados).",
-      "Revisar a prévia dos itens antes de confirmar.",
-      "Administrador para temporários do sistema, cache do Windows Update e otimização de unidades.",
+      "Salvar o trabalho: o script fecha Edge, Chrome, Firefox, Vivaldi, Brave e OneDrive.",
+      "Administrador para a Lixeira, o Temp do Windows, o Prefetch, a hibernação e os perfis de outros usuários.",
+      "Para limpar só algumas categorias, com o tamanho medido antes, usar a F4 (Limpeza de Sistema).",
     ],
     safetyRules: [
-      "Apresentar previamente cada categoria, com tamanho estimado, antes de remover qualquer arquivo.",
-      "Nunca incluir arquivos pessoais nem pastas do usuário.",
-      "Nunca desfragmentar SSD: em SSD, apenas TRIM (otimização do Windows).",
-      "Não otimizar unidade cujo tipo não foi identificado.",
+      "Pedir confirmação descrevendo tudo o que o script altera antes de executar.",
+      "Apagar apenas caches, temporários e logs: favoritos, senhas, histórico e cookies dos navegadores nunca são apagados.",
+      "Nunca apagar os *.log dos bancos LevelDB do Edge (só os logs da raiz de AppData\\Local\\Microsoft).",
     ],
     neverDoes: [
       "Excluir Documentos, Área de Trabalho, Downloads, Imagens, Vídeos ou Músicas.",
-      "Esvaziar a Lixeira sem seleção explícita.",
-      "Desfragmentar SSD.",
-      "Remover pontos de restauração ou arquivos de outros usuários.",
+      "Apagar favoritos, senhas ou o histórico dos navegadores.",
+      "Desfragmentar unidades (isso é feito pela F4, conforme o tipo do disco).",
+      "Remover pontos de restauração.",
     ],
     actions: [
-      { id: "analisar", label: "Analisar unidades e estimar limpeza", description: "Identifica o tipo das unidades e calcula o tamanho de cada categoria.", kind: "consulta", requiresAdmin: "parcial", requiresConfirmation: false, cancelPolicy: "safe" },
-      { id: "limpar", label: "Limpar itens selecionados", description: "Remove apenas as categorias marcadas na prévia.", kind: "alteracao", requiresAdmin: "parcial", requiresConfirmation: true, cancelPolicy: "between-steps" },
-      { id: "otimizar", label: "Otimizar unidades", description: "TRIM em SSD ou desfragmentação em HD, conforme o tipo identificado.", kind: "alteracao", requiresAdmin: "sim", requiresConfirmation: true, cancelPolicy: "safe" },
+      { id: "script", label: "Executar limpeza completa (script)", description: "Lixeira, Temp e logs do Windows, Prefetch e caches de navegadores e programas em todos os perfis; desativa a hibernação e reinicia o Explorer.", kind: "alteracao", requiresAdmin: "parcial", requiresConfirmation: true, cancelPolicy: "unsafe" },
     ],
   },
 

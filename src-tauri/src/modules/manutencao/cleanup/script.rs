@@ -54,5 +54,42 @@ mod tests {
     #[test]
     fn script_embutido_tem_as_etapas_principais() {
         assert!(SCRIPT.contains(":Clean_System") && SCRIPT.contains(":Clean_User_Profile") && SCRIPT.contains(":Clean_Browser"));
+        assert!(SCRIPT.contains(":Clean_Firefox") && SCRIPT.contains(":Close_Programs"));
+    }
+
+    /// Linhas de comando (sem comentários `REM`), em minúsculas.
+    fn commands() -> Vec<String> {
+        SCRIPT.lines().map(|l| l.trim().to_lowercase()).filter(|l| !l.is_empty() && !l.starts_with("rem")).collect()
+    }
+
+    #[test]
+    fn del_nunca_tem_curinga_no_meio_do_caminho() {
+        // `del` só aceita curinga no último nível: "Profiles\*.default\cache2\*" não apaga nada.
+        for l in commands().iter().filter(|l| l.starts_with("del ") || l.contains(" del ")) {
+            let path = l.split('"').nth(1).unwrap_or("");
+            let dirs = path.rsplit_once('\\').map(|p| p.0).unwrap_or("");
+            assert!(!dirs.contains('*'), "curinga no meio do caminho: {l}");
+        }
+    }
+
+    #[test]
+    fn variavel_do_for_entre_aspas_usa_til() {
+        // `for /d %%P in ("...\Default")` mantém as aspas em %%P: "%%P\Cache" vira ""...\Default"\Cache" e
+        // quebra no espaço de "User Data". Dentro de aspas, só %%~P (sem aspas).
+        for var in ["%%P", "%%F", "%%U"] {
+            assert!(!SCRIPT.contains(&format!("\"{var}\\")), "use {} entre aspas", var.replace("%%", "%%~"));
+        }
+    }
+
+    #[test]
+    fn logs_do_edge_e_dados_dos_navegadores_sao_preservados() {
+        let cmds = commands();
+        // O modo recursivo em AppData\Local\Microsoft apagaria os *.log do LevelDB do Edge (dados do perfil).
+        assert!(!cmds.iter().any(|l| l.contains("/s") && l.contains(r"appdata\local\microsoft\*.log")));
+        for file in ["bookmarks", "places.sqlite", "login data", "cookies", "history"] {
+            assert!(!cmds.iter().any(|l| l.starts_with("del ") && l.contains(file)), "o script não pode apagar {file}");
+        }
+        // Navegadores fechados uma única vez (fora do laço dos perfis).
+        assert_eq!(cmds.iter().filter(|l| l.contains("taskkill /f /im \"chrome.exe\"")).count(), 1);
     }
 }

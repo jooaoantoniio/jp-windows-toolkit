@@ -178,6 +178,7 @@ pub fn run() {
             cleanup::optimize::list_optimization,
             cleanup::optimize::run_optimization,
             userbackup::scan_user_folders,
+            userbackup::scan_browser_bookmarks,
             userbackup::check_user_backup,
             userbackup::export_user_backup,
             userbackup::cancel_user_backup,

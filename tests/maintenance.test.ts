@@ -1,6 +1,6 @@
 import { MAINTENANCE_TOOL_SPECS } from "../src/core/catalog/maintenanceActions";
-import { CLEANUP_CATEGORIES, PROTECTED_LOCATIONS, planOptimization } from "../src/modules/manutencao/data/cleanupPlan";
-import { SECTIONS } from "../src/core/registry";
+import { CLEAN_CATEGORIES } from "../src/modules/desempenho/view";
+import { ALL_SECTIONS, SECTIONS } from "../src/core/registry";
 
 let fail = 0;
 const check = (n: string, c: boolean) => {
@@ -8,14 +8,17 @@ const check = (n: string, c: boolean) => {
   console.log(`${c ? "PASS" : "FAIL"}  ${n}`);
 };
 
-const c = SECTIONS.find((s) => s.id === "manutencao")!;
+const c = ALL_SECTIONS.find((s) => s.id === "manutencao")!;
+const cFull = SECTIONS.find((s) => s.id === "manutencao")!;
 const specs = Object.values(MAINTENANCE_TOOL_SPECS);
 const allActions = specs.flatMap((s) => s.actions.map((a) => ({ tool: s.id, ...a })));
 
 console.log("--- Cartões da aba C ---");
-check(`5 cartões (tem ${c.features.length})`, c.features.length === 5);
-const expected = ["Limpeza / Otimização", "Acesso Remoto (AnyDesk)", "Buscar Drivers", "BitLocker Check", "Licença e Ativação"];
-check("títulos e ordem conforme o pedido", JSON.stringify(c.features.map((f) => f.title)) === JSON.stringify(expected));
+check(`6 cartões definidos (tem ${c.features.length}), 3 atalhos só para o Manutencao.exe`, c.features.length === 6 && c.features.filter((f) => f.opens).length === 3);
+const expected = ["Limpeza Completa (Script)", "Acesso Remoto (AnyDesk)", "Buscar Drivers", "BitLocker Check", "Licença e Ativação", "Limpeza de Sistema"];
+check("títulos e ordem", JSON.stringify(c.features.map((f) => f.title)) === JSON.stringify(expected));
+check("app completo: C1, C2 e C3 (sem atalhos duplicados)", JSON.stringify(cFull.features.map((f) => f.code)) === '["C1","C2","C3"]');
+check("o atalho F4 abre a Limpeza de Sistema do Desempenho", c.features.find((f) => f.code === "F4")?.opens === "desempenho-limpeza");
 for (const f of c.features.filter((x) => !x.opens)) {
   check(`${f.code} "${f.id}" tem especificação`, Boolean(MAINTENANCE_TOOL_SPECS[f.id]));
 }
@@ -43,15 +46,14 @@ check("Ativação: proíbe explicitamente ferramentas não oficiais", MAINTENANC
 check("Drivers: nenhuma ação instala sem confirmação", MAINTENANCE_TOOL_SPECS["buscar-drivers"].actions.filter((a) => a.kind === "instalacao").every((a) => a.requiresConfirmation));
 check("Drivers: prioridade começa pelo Windows Update", /Windows Update/.test(MAINTENANCE_TOOL_SPECS["buscar-drivers"].safetyRules[0]));
 
-console.log("--- Limpeza Turbo ---");
-check("SSD -> TRIM", planOptimization("SSD").kind === "trim");
-check("HDD -> desfragmentação", planOptimization("HDD").kind === "defrag");
-check("tipo desconhecido -> nenhuma otimização", planOptimization("Desconhecido").kind === "none");
-const personal = /(documents|documentos|desktop|área de trabalho|downloads|pictures|imagens|videos|vídeos|music|músicas|recycle|lixeira|\\users\\)/i;
-for (const cat of CLEANUP_CATEGORIES) check(`categoria "${cat.label}" não toca pastas pessoais`, !personal.test(cat.location));
-for (const p of ["Documentos", "Área de Trabalho", "Downloads", "Imagens", "Vídeos", "Lixeira"]) {
-  check(`"${p}" está na lista de protegidos`, PROTECTED_LOCATIONS.includes(p));
-}
+console.log("--- Limpeza (C1 script; categorias na F4) ---");
+const c1 = MAINTENANCE_TOOL_SPECS["limpeza-turbo"];
+check("C1: uma única ação (o script), com confirmação", c1.actions.length === 1 && c1.actions[0].id === "script" && c1.actions[0].requiresConfirmation);
+check("C1: aponta para a F4 para limpeza por categoria e TRIM/desfragmentação", /F4/.test(c1.objective) && c1.neverDoes.some((n) => /F4/.test(n)));
+check("C1: nunca apaga favoritos, senhas ou histórico", c1.neverDoes.some((n) => /favoritos/.test(n)));
+const personal = /(documents|documentos|desktop|área de trabalho|downloads|pictures|imagens|videos|vídeos|music|músicas|\\users\\)/i;
+for (const cat of CLEAN_CATEGORIES) check(`F4: categoria "${cat.label}" não toca pastas pessoais`, !personal.test(cat.location));
+check("F4: a Lixeira exige autorização explícita", CLEAN_CATEGORIES.find((c) => c.id === "lixeira")?.needsAuthorization === true);
 
 console.log(fail === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${fail} FALHA(S)`);
 process.exit(fail ? 1 : 0);

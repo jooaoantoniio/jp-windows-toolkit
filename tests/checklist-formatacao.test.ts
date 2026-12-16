@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
 import { buildEquipmentReport, equipmentFileName } from "../src/modules/formatacao/checklist/report";
 import { CHECKLIST_ITEMS, computeItems, markChecklistDone, progress, resetChecklist, toggleChecklist, useChecklistState } from "../src/core/checklist/store";
-import { MODULES, SECTIONS } from "../src/core/registry";
+import { ALL_MODULES, ALL_SECTIONS, MODULES, SECTIONS, hideRedundantShortcuts, selectModules } from "../src/core/registry";
 import { findFeature, resolveFeature } from "../src/core/registry/shortcuts";
 import { FEATURE_PAGES } from "../src/core/registry";
 import { buildChips } from "../src/core/summary/chips";
@@ -26,9 +26,12 @@ const state = () => {
 };
 
 console.log("--- Cartões da aba Formatação ---");
-const a = SECTIONS.find((s) => s.id === "formatacao")!;
+// Definição completa (com os atalhos, que só aparecem no Formatacao.exe) e o que o app completo mostra.
+const a = ALL_SECTIONS.find((s) => s.id === "formatacao")!;
 const ids = a.features.map((f) => f.id);
-check("SOMENTE os 7 cartões pedidos, na ordem do trabalho", JSON.stringify(ids) === JSON.stringify(["backup-usuario", "backup-drivers", "programas-atalho", "bitlocker", "baixar-isos", "pendrive-instalacao", "buscar-drivers-formatacao"]));
+check("7 cartões definidos, na ordem do trabalho", JSON.stringify(ids) === JSON.stringify(["backup-usuario", "backup-drivers", "programas-atalho", "bitlocker", "baixar-isos", "pendrive-instalacao", "buscar-drivers-formatacao"]));
+check("app completo: só os 4 cartões próprios (sem duplicar Programas, Pendrive e Buscar Drivers)", JSON.stringify(SECTIONS.find((s) => s.id === "formatacao")!.features.map((f) => f.id)) === JSON.stringify(["backup-usuario", "backup-drivers", "bitlocker", "baixar-isos"]));
+check("Formatacao.exe: os 7 cartões, atalhos incluídos", hideRedundantShortcuts(selectModules(ALL_MODULES, "formatacao"), ALL_MODULES)[0].features.length === 7);
 check("Saúde do HD em Sistema, Pendrive Bootável em Úteis e Remover Boot removido do app", [["sistema", "saude-hd"], ["uteis", "pendrive-bootavel"]].every(([s, id]) => SECTIONS.find((x) => x.id === s)!.features.some((f) => f.id === id)) && !SECTIONS.some((s) => s.features.some((f) => f.id === "remover-boot")) && !ids.some((i) => ["saude-hd", "pendrive-bootavel"].includes(i)));
 const get = (id: string) => a.features.find((f) => f.id === id)!;
 check(
@@ -42,22 +45,24 @@ check("Pendrive de Instalação tem ícone vermelho (tag disco)", get("pendrive-
 check(
   "descrições pedidas",
   get("backup-drivers").description === "Todos os de terceiros (DISM) ou só o de rede." &&
-    get("programas-atalho").description === "Lista para reinstalar depois. Também em Sistema." &&
+    get("programas-atalho").description === "Lista para reinstalar depois." &&
     get("baixar-isos").description === "Imagens oficiais do Windows." &&
-    get("pendrive-instalacao").description === "Escolher a ISO e o pendrive e gravar pelo Rufus. Também em Úteis.",
+    get("pendrive-instalacao").description === "Escolher a ISO e o pendrive e gravar pelo Rufus.",
 );
-check("descrição do Backup Usuário bate com as pastas copiadas (sem 'favoritos')", !/favorit/i.test(get("backup-usuario").description) && /Imagens/.test(get("backup-usuario").description));
+check("descrição do Backup Usuário bate com o que é copiado (pastas e favoritos dos navegadores)", /favoritos dos navegadores/i.test(get("backup-usuario").description) && /Imagens/.test(get("backup-usuario").description));
 check("o card do BitLocker não promete salvar a chave", !/salvar a chave/i.test(get("bitlocker").description));
 
 console.log("--- Atalhos ---");
-check("Programas Instalados abre a MESMA ferramenta de Sistema (sem cópia)", resolveFeature(SECTIONS, get("programas-atalho")).id === "programas" && findFeature(SECTIONS, "programas")!.section.id === "sistema");
-check("Pendrive de Instalação resolve para o Pendrive Bootável", resolveFeature(SECTIONS, get("pendrive-instalacao")).id === "pendrive-bootavel");
-const man = SECTIONS.find((s) => s.id === "manutencao")!.features.find((f) => f.id === "bitlocker-manutencao")!;
-check("BitLocker: o card de Manutenção é só atalho para a MESMA ferramenta (sem tela duplicada)", man.opens === "bitlocker" && resolveFeature(SECTIONS, man).id === "bitlocker" && !FEATURE_PAGES[man.id] && FEATURE_PAGES.bitlocker !== undefined);
+check("Programas Instalados abre a MESMA ferramenta de Sistema (sem cópia)", resolveFeature(ALL_SECTIONS, get("programas-atalho")).id === "programas" && findFeature(SECTIONS, "programas")!.section.id === "sistema");
+check("Pendrive de Instalação resolve para o Pendrive Bootável", resolveFeature(ALL_SECTIONS, get("pendrive-instalacao")).id === "pendrive-bootavel");
+const man = ALL_SECTIONS.find((s) => s.id === "manutencao")!.features.find((f) => f.id === "bitlocker-manutencao")!;
+check("BitLocker: o card de Manutenção é só atalho para a MESMA ferramenta (sem tela duplicada)", man.opens === "bitlocker" && resolveFeature(ALL_SECTIONS, man).id === "bitlocker" && !FEATURE_PAGES[man.id] && FEATURE_PAGES.bitlocker !== undefined);
 check("BitLocker: os dois cards falam da chave de recuperação e têm a etiqueta [admin]", [man, get("bitlocker")].every((f) => f.description.startsWith("Ver status e conferir onde está a chave de recuperação")) && JSON.stringify(man.tags) === '["admin"]' && JSON.stringify(get("bitlocker").tags) === '["admin"]');
 check("atalhos não têm tela própria (não há cópia)", !FEATURE_PAGES["programas-atalho"] && !FEATURE_PAGES["bitlocker-manutencao"] && !FEATURE_PAGES["pendrive-instalacao"]);
-check("todo atalho aponta para uma tela registrada", SECTIONS.flatMap((s) => s.features).filter((f) => f.opens).every((f) => Boolean(FEATURE_PAGES[f.opens!])));
-check("cada item do checklist abre um cartão existente", CHECKLIST_ITEMS.every((i) => findFeature(SECTIONS, i.card) !== null));
+check("todo atalho aponta para uma tela registrada", ALL_SECTIONS.flatMap((s) => s.features).filter((f) => f.opens).every((f) => Boolean(FEATURE_PAGES[f.opens!])));
+check("cada item do checklist abre um cartão visível no app completo (nunca um atalho escondido)", CHECKLIST_ITEMS.every((i) => findFeature(SECTIONS, i.card) !== null && !findFeature(SECTIONS, i.card)!.feature.opens));
+check("BitLocker: no app completo só existe o cartão da Formatação", SECTIONS.flatMap((s) => s.features).filter((f) => f.id === "bitlocker" || f.opens === "bitlocker").length === 1);
+check("Buscar Drivers: no app completo só existe o cartão da Manutenção", SECTIONS.flatMap((s) => s.features).filter((f) => f.id === "buscar-drivers" || f.opens === "buscar-drivers").length === 1);
 
 console.log("--- Checklist ---");
 resetChecklist();

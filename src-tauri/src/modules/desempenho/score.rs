@@ -80,7 +80,7 @@ pub fn assess(d: &Diagnosis) -> Assessment {
         add(30, "critico", "Armazenamento", format!("Disco '{}' com saúde: {}.", disk.model, disk.health.as_deref().unwrap_or("?")), Some("Faça backup imediatamente e confira a Saúde do HD (B7)."), Some("saude-hd"));
     }
     if d.system_disk_kind.as_deref() == Some("HDD") {
-        add(10, "atencao", "Armazenamento", "O Windows está num HD mecânico.".into(), Some("Trocar por SSD é a melhoria de desempenho mais perceptível. Enquanto isso, desfragmente o HD."), Some("limpeza-turbo"));
+        add(10, "atencao", "Armazenamento", "O Windows está num HD mecânico.".into(), Some("Trocar por SSD é a melhoria de desempenho mais perceptível. Enquanto isso, desfragmente o HD."), Some("desempenho-limpeza"));
     }
 
     // Segurança

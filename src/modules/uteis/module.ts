@@ -5,7 +5,7 @@ import { ProgramPage } from "./pages/ProgramPage";
 
 /**
  * D — Úteis: programas de terceiros e recursos auxiliares. A tela genérica de programa é alimentada por
- * core/catalog/utilityTools.ts e data/appCatalog.ts. O HWMonitor também aparece em Sistema (atalho).
+ * core/catalog/utilityTools.ts e data/appCatalog.ts. No Sistema.exe, o HWMonitor aparece também como atalho.
  */
 export default defineModule({
   id: "uteis",
@@ -16,7 +16,7 @@ export default defineModule({
   features: [
     { id: "pack-apps", code: "D1", title: "Pack Apps", description: "Navegadores, leitor de PDF e utilitários pelo winget.", icon: "package", risk: "escrita", status: "disponivel", tags: ["admin", "internet"] },
     { id: "pendrive-bootavel", code: "D2", title: "Pendrive Bootável", description: "Escolher a ISO e o pendrive e gravar pelo Rufus.", icon: "usb", risk: "critico", status: "disponivel", tags: ["admin", "disco"] },
-    { id: "hwmonitor", code: "D3", title: "HWMonitor", description: "Temperaturas e voltagens. Também em Sistema.", icon: "thermometer", risk: "leitura", status: "disponivel", tags: ["offline"] },
+    { id: "hwmonitor", code: "D3", title: "HWMonitor", description: "Temperaturas e voltagens.", icon: "thermometer", risk: "leitura", status: "disponivel", tags: ["offline"] },
   ],
   pages: {
     "pack-apps": PackAppsPage,

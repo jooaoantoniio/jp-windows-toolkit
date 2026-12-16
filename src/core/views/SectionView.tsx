@@ -10,8 +10,6 @@ interface SectionViewProps {
   onActivate: (feature: Feature) => void;
   /** Painel ao lado dos cartões (ex.: checklist da Formatação); em janela estreita vai para baixo. */
   aside?: ReactNode;
-  /** Faixa acima dos cartões (ex.: indicadores do computador). */
-  top?: ReactNode;
 }
 
 /** Legenda única das etiquetas dos cartões: a mesma cor significa a mesma coisa em todos os módulos. */
@@ -27,7 +25,7 @@ export function TagLegend() {
   );
 }
 
-export function SectionView({ section, onActivate, aside, top }: SectionViewProps) {
+export function SectionView({ section, onActivate, aside }: SectionViewProps) {
   const cards = section.groups ? (
     <div className="section-view__groups">
       {section.groups.map((group) => {
@@ -69,8 +67,6 @@ export function SectionView({ section, onActivate, aside, top }: SectionViewProp
           <p className="section-view__subtitle">{section.subtitle}</p>
         </div>
       </header>
-
-      {top}
 
       {aside ? (
         <div className="section-view__layout">

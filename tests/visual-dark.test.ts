@@ -12,7 +12,6 @@ import { ALL_MODULES, SECTIONS } from "../src/core/registry";
 import { TAG_ORDER } from "../src/core/registry/featureTags";
 import { searchFeatures } from "../src/core/registry/search";
 import { unavailableProvider } from "../src/core/services/system/providers";
-import { MachineSummaryBar } from "../src/core/summary/MachineSummaryBar";
 import { buildComputer, diskUsageTone, shortCpuName } from "../src/core/summary/computer";
 import { SectionView } from "../src/core/views/SectionView";
 
@@ -110,22 +109,16 @@ check("módulo ativo marcado", /class="sidebar__item is-active" aria-current="pa
 const sideNone = html(createElement(Sidebar, { sections: SECTIONS, activeId: "formatacao", privilege: "user", online: false, onSelect: () => {}, onRestartClick: () => {} }));
 check("sem leituras: 'Carregando…' e nenhum percentual", sideNone.includes("Carregando…") && !sideNone.includes("usado"));
 
-console.log("--- Indicadores do topo ---");
-const sources = { snapshot: snapshot(), health: { status: "loading" }, license: { status: "unavailable", reason: "sem acesso" }, bitlocker: { status: "loading" } } as any;
-const bar = html(createElement(MachineSummaryBar, { sources, onReload: () => {} }));
-check("seis cartões: Windows, CPU, RAM, Disco, Ativação, BitLocker", ["Windows", "CPU", "RAM", "Disco", "Ativação", "BitLocker"].every((t) => bar.includes(`${t}<`)) && (bar.match(/class="summary-chip /g) ?? []).length === 6);
-check("valor real, carregando e indisponível (com o motivo na dica)", bar.includes("Windows 11 Pro · 24H2") && bar.includes("Carregando…") && bar.includes("Indisponível") && bar.includes("sem acesso"));
-
 console.log("--- Módulos e cartões ---");
 for (const m of ALL_MODULES) {
-  const view = html(createElement(SectionView, { section: m, onActivate: () => {}, top: m.machineSummary ? createElement("div", { id: "indicadores" }) : undefined }));
+  const view = html(createElement(SectionView, { section: m, onActivate: () => {} }));
   const ok =
     view.includes('class="section-view__icon"') &&
     view.includes(`>${m.label}</h1>`) &&
     view.includes(m.subtitle) &&
     view.includes("Ferramentas</h2>") &&
-    (!m.machineSummary || view.indexOf('id="indicadores"') < view.indexOf("section-view__tools"));
-  check(`[${m.key}] ${m.label}: ícone, título, descrição, painel de ferramentas${m.machineSummary ? " e indicadores no topo" : ""}`, ok);
+    !view.includes("summary-chip");
+  check(`[${m.key}] ${m.label}: ícone, título, descrição e painel de ferramentas (sem faixa de indicadores)`, ok);
 }
 const legend = html(createElement(SectionView, { section: ALL_MODULES[0], onActivate: () => {} }));
 check("legenda única: offline, internet, admin, altera o disco", ["Funciona offline", "Usa internet", "Requer admin", "Altera o disco"].every((t, i, a) => legend.indexOf(t) > -1 && (i === 0 || legend.indexOf(a[i - 1]) < legend.indexOf(t))) && TAG_ORDER.join() === "offline,internet,admin,disco");

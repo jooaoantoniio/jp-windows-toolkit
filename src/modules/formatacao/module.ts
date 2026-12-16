@@ -32,5 +32,4 @@ export default defineModule({
     "baixar-isos": BaixarIsosPage,
   },
   aside: ChecklistPanel,
-  machineSummary: true,
 });

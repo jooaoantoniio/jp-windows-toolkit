@@ -214,7 +214,6 @@ Modelos para copiar:
 - **Visual Dark Professional** (padrão; o botão da barra superior alterna para o tema claro). Cores, fontes e medidas ficam só em `src/core/styles/theme.css`.
 - **Barra superior:** logotipo, busca global (`Ctrl+K`: ferramenta, código como "A1" ou nome do módulo), tema e data/hora.
 - **Barra lateral:** módulos e, embaixo, o painel **Computador** (Windows, processador, RAM, disco principal e % usado), o status de administrador e internet e o botão Reiniciar PC.
-- **Formatação e Sistema** mostram no topo os indicadores do computador (Windows, CPU, RAM, disco, ativação, BitLocker). Os valores vêm das leituras reais; o que não foi lido aparece como "Indisponível".
 - **Cartões** iguais em todos os módulos (3, 2 ou 1 coluna conforme a largura). Etiquetas com legenda única: verde = funciona offline, azul = usa internet, amarelo = requer admin, vermelho = altera o disco (o ícone do cartão também fica vermelho).
 - O app não tem mais o console inferior de eventos; os resultados aparecem nas próprias telas. Os eventos continuam sendo registrados internamente (módulo `logging`).
 

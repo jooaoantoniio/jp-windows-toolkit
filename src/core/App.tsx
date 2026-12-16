@@ -8,7 +8,6 @@ import { TopBar } from "./components/layout/TopBar";
 import { useOnline } from "./lib/online";
 import { privilegeState } from "./summary/privilege";
 import { findFeature, resolveFeature } from "./registry/shortcuts";
-import { MachineSummaryBar } from "./summary/MachineSummaryBar";
 import { SummaryContext } from "./summary/SummaryContext";
 import { useMachineSummary } from "./summary/useMachineSummary";
 import { ALL_SECTIONS, EDITION, FEATURE_PAGES, MODULES, SECTIONS } from "./registry";
@@ -287,7 +286,6 @@ export default function App() {
           section={activeSection}
           onActivate={handleFeature}
           aside={Aside ? <Aside onOpenTool={openToolById} /> : undefined}
-          top={activeSection.machineSummary ? <MachineSummaryBar sources={summary.sources} onReload={summary.reload} /> : undefined}
         />
       )}
     </AppShell>
